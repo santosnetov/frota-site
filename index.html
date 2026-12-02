@@ -132,6 +132,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .kpi.alert .big{color:var(--bad)}
 .hcgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px}
 .hch{background:var(--side);color:var(--sideink);text-align:center;font:700 20px "Barlow Condensed",sans-serif;padding:8px;border-radius:6px}
+.hco{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:12px 18px;margin-top:12px;align-items:start}
 .hcc{display:grid;gap:12px;align-content:start}.hce{color:var(--mute);text-align:center;padding:10px}
 .hcb{width:100%;border-collapse:collapse;font-size:14px;border:1.5px solid light-dark(#000,#9aa8a4)}
 .hcb th,.hcb td{border:1px dotted light-dark(#000,#9aa8a4);padding:5px 8px;text-align:left}
@@ -140,7 +141,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .hcb .tu{width:42px;text-align:center}.hcb td.tu{background:#000;color:#fff;font-weight:700}
 .hcb tbody tr{cursor:pointer}.hcb tbody tr:hover td:not(.tu){background:var(--panel)}
 .hcb tfoot td{font-size:12px;color:var(--mute);text-align:right;border-top:1.5px solid light-dark(#000,#9aa8a4)}
-.hcl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}.hcl ul{margin:0;padding-left:18px}.hcl li{font-size:14px}
+.hcl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px}.hcl ul{margin:0;padding-left:18px}.hcl li{font-size:14px}
 @media(max-width:760px){.hcgrid{grid-template-columns:minmax(0,1fr)}.hch:nth-child(2){display:none}.hcc:nth-of-type(odd)::before{}}
 .grid-esc{min-width:760px;border-collapse:separate;border-spacing:0}
 .grid-esc th,.grid-esc td{border-bottom:1px solid var(--line);padding:6px;vertical-align:top}
@@ -452,7 +453,7 @@ function renderHC(){
   <div class="kpi ${vag?'alert':''}"><div class="l">Falta contratar</div><div class="big">${vag}</div><div class="s">vagas em aberto</div></div>
   <div class="kpi"><div class="l">Fora da operação hoje</div><div class="big">${fer.length+sit('Afastado').length}</div><div class="s">${fer.length} férias · ${sit('Afastado').length} afastados</div></div>
  </div>
- ${pairs.length?`<div class="hcgrid"><div class="hch">DIA</div><div class="hch">NOITE</div>${pairs.map(x=>`<div class="hcc">${col(x.d)}</div><div class="hcc">${col(x.n)}</div>`).join('')}</div>`
+ ${pairs.length?`<div class="hcgrid"><div class="hch">DIA</div><div class="hch">NOITE</div>${pairs.filter(x=>Object.keys(x.d).length&&Object.keys(x.n).length).map(x=>`<div class="hcc">${col(x.d)}</div><div class="hcc">${col(x.n)}</div>`).join('')}</div>${(()=>{const o=pairs.filter(x=>!(Object.keys(x.d).length&&Object.keys(x.n).length)).flatMap(x=>[...Object.entries(x.d).map(e=>[...e,'Dia']),...Object.entries(x.n).map(e=>[...e,'Noite'])]);return o.length?`<div class="hch" style="margin-top:16px">OUTROS ROTEIROS</div><div class="hco">${o.map(([g,ps])=>blk(g,ps)).join('')}</div>`:''})()}`
  :'<div class="empty">O quadro é montado pela escala fixa. Importe a escala do Excel em Operacional › Escala, ou use “+ Posto / vaga”.</div>'}
  <h2 style="margin:28px 0 12px">Importante</h2>
  <div class="hcl">${lists.map(([l,ns])=>`<div class="card"><h3>${l} <span class="note">${ns.length}</span></h3>${ns.length?`<ul>${ns.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`:'<p class="note">Ninguém.</p>'}</div>`).join('')}</div>
