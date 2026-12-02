@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gestão da Frota</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#16231f">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+/* ===== CONFIGURAÇÃO: cole aqui os dados do seu projeto Supabase (Project Settings > API) ===== */
+window.FROTA_CONFIG={
+  SUPABASE_URL:'https://ddaosgjpbtemfwqyprbr.supabase.co',
+  SUPABASE_KEY:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRkYW9zZ2pwYnRlbWZ3cXlwcmJyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyMjc3ODgsImV4cCI6MjExMTgwMzc4OH0.IJGCoSC6E9-6uVGhpVzNu-XuJke1NAF1K_Y6KO5ONOo',
+  DOMINIO_USUARIO:'frota.app' /* quem digitar só "joao" entra como joao@frota.app */
+};
+</script>
+<style>
+/* VOICE: painel de operação, direto, de quem coordena a frota todo dia
+   IDEA: quadro de expedição de uma garagem de frota, com placas e fichas
+   PICTURE: o próprio painel: números do mês, gráficos e alertas em destaque
+   COLOUR and TYPE: barra em tom "rio negro" escuro, chão branco, laranja de sinalização; Barlow Condensed (letra de placa) + Barlow
+   LAYOUT: menu lateral no computador, barra de abas embaixo no celular; tabelas que viram fichas no telefone */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#101615);--panel:light-dark(#f4f5f4,#18201f);--line:light-dark(#dfe3e1,#2a3533);
+--ink:light-dark(#141a19,#e9eeec);--mute:light-dark(#5b6764,#9aa8a4);
+--side:light-dark(#16231f,#0b1110);--sideink:#e8efec;--acc:#e8531f;--acc2:light-dark(#1f6f8b,#5fb4d1);
+--ok:light-dark(#1d7a46,#4cc483);--warn:light-dark(#a66300,#f0a640);--bad:light-dark(#b3261e,#ff7a70)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0}
+h1{font-size:clamp(30px,4vw,44px);text-wrap:balance}h2{font-size:22px}h3{font-size:18px;font-weight:600}
+.app{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:100vh}
+nav.side{background:var(--side);color:var(--sideink);padding:22px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px}
+.brand{font-family:"Barlow Condensed";font-weight:700;font-size:24px;line-height:1;padding:0 10px 18px}
+.brand small{display:block;font:500 13px Barlow;opacity:.7;margin-top:4px}
+nav a{color:inherit;text-decoration:none;padding:11px 12px;border-radius:8px;font-weight:500;display:flex;align-items:center;gap:10px;min-height:44px}
+nav a:hover{background:#ffffff14}nav a.on{background:var(--acc);color:#fff}
+nav svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8}
+main{padding:clamp(18px,3vw,40px) max(3vw,16px) 100px;max-width:1300px;width:100%}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between;margin-bottom:22px}
+.top p{margin:6px 0 0;color:var(--mute)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,.btn{font:600 15px Barlow;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}button.danger{color:var(--bad)}
+button.danger.arm{background:var(--bad);color:#fff;border-color:var(--bad)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,nav a:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+input,select,textarea{font:16px Barlow;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+textarea{min-height:80px}
+.search{width:220px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:22px}
+.kpi{background:var(--panel);border-radius:12px;padding:16px}
+.kpi .l{color:var(--mute);font-size:14px}.kpi .big{font-size:clamp(30px,3.4vw,40px);margin:4px 0 2px;white-space:nowrap}
+.kpi .s{font-size:14px;color:var(--mute)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px}
+.card{border:1px solid var(--line);border-radius:12px;padding:18px}
+.card h3{margin-bottom:12px}
+.cols{display:flex;align-items:end;gap:8px;height:190px;padding-top:20px}
+.col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:end;height:100%;gap:4px;font-size:13px}
+.col i{display:block;width:100%;max-width:46px;background:var(--acc2);border-radius:5px 5px 0 0;min-height:2px}
+.col i.cur{background:var(--acc)}.col b{font-weight:600;white-space:nowrap}
+.bars{display:grid;gap:9px}
+.bar{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
+.bar .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar .tr{background:var(--panel);border-radius:4px;height:14px}.bar .tr i{display:block;height:100%;background:var(--acc2);border-radius:4px}
+.bar .v{white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
+.alerts{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.alerts li{display:flex;gap:10px;align-items:baseline;padding:8px 10px;background:var(--panel);border-radius:8px;font-size:15px}
+.tag{font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;white-space:nowrap;border:1px solid currentColor}
+.t-bad{color:var(--bad)}.t-warn{color:var(--warn)}.t-ok{color:var(--ok)}.t-info{color:var(--acc2)}
+.empty{color:var(--mute);padding:24px;text-align:center;background:var(--panel);border-radius:12px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:600;color:var(--mute);font-size:13px;padding:8px;border-bottom:2px solid var(--line);white-space:nowrap}
+td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+tbody tr{cursor:pointer}tbody tr:hover{background:var(--panel)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pill{display:inline-block;padding:1px 9px;border-radius:99px;background:var(--panel);font-size:13px;font-weight:600;white-space:nowrap}
+.ov{position:fixed;inset:0;background:#0009;display:none;align-items:flex-start;justify-content:center;z-index:20;overflow:auto;padding:4vh 12px}
+.ov.show{display:flex}
+.modal{background:var(--bg);border-radius:14px;width:min(640px,100%);padding:22px;box-shadow:0 20px 60px #0006}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px;margin:16px 0}
+.form label{display:grid;gap:4px;font-size:14px;font-weight:600}.form .w{grid-column:1/-1}
+.mfoot{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between}
+.msg{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:8px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+.msg.show{opacity:1}
+.banner{padding:10px 14px;border-radius:8px;background:var(--panel);margin-bottom:16px;font-size:15px}
+.banner:empty{display:none}
+.scroll{overflow-x:auto}
+.note{color:var(--mute);font-size:14px}
+.login{position:fixed;inset:0;z-index:40;background:var(--side);display:flex;align-items:center;justify-content:center;padding:16px}
+.login.hide{display:none}
+.lbox{background:var(--bg);border-radius:16px;padding:28px;width:min(400px,100%);display:grid;gap:14px}
+.lbox h1{font-size:34px}.lbox label{display:grid;gap:4px;font-weight:600;font-size:14px}
+.lerr{color:var(--bad);font-size:14px;min-height:1.2em;margin:0}
+nav a.out{margin-top:auto;opacity:.8}
+@media(max-width:860px){
+ .app{grid-template-columns:minmax(0,1fr)}
+ nav.side{position:fixed;top:auto;bottom:0;left:0;right:0;height:auto;flex-direction:row;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:10;overflow-x:auto;gap:2px;scrollbar-width:none}
+ .brand{display:none}
+ nav a{flex-direction:column;gap:2px;font-size:12px;padding:6px 8px;flex:1 0 auto;justify-content:center}
+ .search{width:100%}
+}
+@media(max-width:600px){
+ .form{grid-template-columns:minmax(0,1fr)}
+ .tools{width:100%}.tools button{flex:1}
+ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}
+ .stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}
+ .stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-size:13px}
+ .stack td:empty{display:none}
+ .bar{grid-template-columns:minmax(0,6.5em) minmax(0,1fr) auto}
+}
+@media(prefers-reduced-motion:reduce){.msg{transition:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="login" id="login"><form class="lbox" id="lf"><div><h1>Off Road Rio Negro</h1><p class="note" style="margin:6px 0 0">Gestão da frota e equipe</p></div>
+<label>Usuário<input id="lu" autocomplete="username" required autocapitalize="none"></label>
+<label>Senha<input id="lp" type="password" autocomplete="current-password" required></label>
+<button class="pri" id="lb">Entrar</button><p class="lerr" id="le" role="alert"></p></form></div>
+<div class="app">
+<nav class="side" id="nav"><div class="brand">Off Road Rio Negro<small>Gestão da frota e equipe</small></div></nav>
+<main>
+<div class="banner" id="banner">Carregando dados…</div>
+<div id="view"></div>
+</main>
+</div>
+<div class="ov" id="ov"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mt"><form id="mf"><h2 id="mt"></h2><div class="form" id="mfields"></div><div class="mfoot"><div><button type="button" class="danger" id="mdel">Excluir</button></div><div class="tools"><button type="button" id="mcancel">Cancelar</button><button class="pri" id="msave">Salvar</button></div></div></form></div></div>
+<input type="file" id="fileIn" accept=".xlsx,.xls,.csv" hidden>
+<div class="msg" id="msg" role="status"></div>
+<script>
+{
+const ICO={painel:'<path d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-4H4zM14 4v4h6V4z"/>',motoristas:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 4.5a3.5 3.5 0 010 7M18 14.8c2 .7 3.2 2.5 3.5 5.2"/>',veiculos:'<path d="M3 16V9l2.5-4h9L18 9h2.5L22 12v4M3 16h19M6.5 19a2 2 0 100-4 2 2 0 000 4zM17.5 19a2 2 0 100-4 2 2 0 000 4zM5.5 9H18"/>',abastecimentos:'<path d="M4 21V5a2 2 0 012-2h6a2 2 0 012 2v16M3 21h12M6 8h6M14 10h2.5a1.5 1.5 0 011.5 1.5V17a1.5 1.5 0 003 0V8l-3-3"/>',manutencoes:'<path d="M14.5 6.5a4 4 0 00-5.3 5.3L3.5 17.5l3 3 5.7-5.7a4 4 0 005.3-5.3l-2.5 2.5-2.5-.5-.5-2.5z"/>',horas:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',ferias:'<path d="M4 20h16M12 20V9M12 9c-3-4-7-3-8-1 3-1 5 0 8 1zM12 9c3-4 7-3 8-1-3-1-5 0-8 1zM12 9c0-3 2-5 4-5"/>',treinamentos:'<path d="M2 9l10-5 10 5-10 5zM6 11v5c3 2.5 9 2.5 12 0v-5M22 9v6"/>'};
+const today=()=>new Date().toISOString().slice(0,10);
+const S={
+ motoristas:{t:'Equipe',sub:'Quadro de funcionários e headcount',one:'pessoa',sort:'nome',f:[
+  ['nome','Nome completo','text',{req:1}],['matricula','Matrícula','text'],
+  ['funcao','Função','sel',['Motorista','Motorista líder','Mecânico','Supervisor','Administrativo','Outro']],
+  ['status','Situação','sel',['Ativo','Férias','Afastado','Desligado']],
+  ['admissao','Data de admissão','date'],['telefone','Telefone','text'],
+  ['cnh_cat','Categoria da CNH','sel',['','B','C','D','E','AB','AC','AD','AE']],['cnh_val','Validade da CNH','date'],
+  ['veiculo','Veículo habitual','ref','veiculos'],['obs','Observações','area']],
+  cols:['nome','matricula','funcao','status','cnh_val','veiculo']},
+ veiculos:{t:'Veículos',sub:'Frota, quilometragem e documentação',one:'veículo',sort:'placa',f:[
+  ['placa','Placa','text',{req:1}],['modelo','Modelo','text'],['ano','Ano','num'],
+  ['tipo','Tipo','sel',['Caminhonete 4x4','Caminhão','Van','Ônibus','Carro','Moto','Outro']],
+  ['status','Situação','sel',['Em operação','Em manutenção','Parado','Vendido']],
+  ['km_atual','Km atual','num'],['prox_rev_km','Próxima revisão (km)','num'],['licenc','Licenciamento vence em','date'],
+  ['obs','Observações','area']],
+  cols:['placa','modelo','tipo','status','km_atual','prox_rev_km','licenc']},
+ abastecimentos:{t:'Abastecimentos',sub:'Litros, custos e consumo',one:'abastecimento',sort:'-data',f:[
+  ['data','Data','date',{req:1,def:today}],['veiculo','Veículo','ref','veiculos',{req:1}],['motorista','Motorista','ref','motoristas'],
+  ['km','Km no painel','num'],['litros','Litros','num'],['valor','Valor total (R$)','brl'],
+  ['combustivel','Combustível','sel',['Diesel S10','Diesel S500','Gasolina','Etanol','Arla 32']],['posto','Posto','text']],
+  cols:['data','veiculo','motorista','km','litros','valor','preco_l'],
+  calc:{preco_l:['R$/litro',r=>r.litros&&r.valor?r.valor/r.litros:'','brl']}},
+ manutencoes:{t:'Manutenções',sub:'Preventivas, corretivas e custos',one:'manutenção',sort:'-data',f:[
+  ['data','Data','date',{req:1,def:today}],['veiculo','Veículo','ref','veiculos',{req:1}],
+  ['tipo','Tipo','sel',['Preventiva','Corretiva','Revisão','Pneus','Funilaria','Elétrica','Outro']],
+  ['status','Situação','sel',['Agendada','Em andamento','Concluída']],
+  ['km','Km','num'],['custo','Custo (R$)','brl'],['oficina','Oficina','text'],['descricao','Descrição do serviço','area']],
+  cols:['data','veiculo','tipo','status','km','custo','oficina']},
+ horas:{t:'Horas extras',sub:'Lançamentos e aprovação',one:'lançamento',sort:'-data',f:[
+  ['data','Data','date',{req:1,def:today}],['motorista','Funcionário','ref','motoristas',{req:1}],
+  ['horas','Horas','num',{req:1}],['tipo','Tipo','sel',['50%','100%','Noturna','Banco de horas']],
+  ['aprov','Aprovação','sel',['Pendente','Aprovada','Recusada']],['motivo','Motivo','area']],
+  cols:['data','motorista','horas','tipo','aprov','motivo']},
+ ferias:{t:'Férias',sub:'Programação e quem está fora',one:'período de férias',sort:'-inicio',f:[
+  ['motorista','Funcionário','ref','motoristas',{req:1}],['inicio','Início','date',{req:1}],['fim','Fim','date',{req:1}],
+  ['periodo','Período aquisitivo','text'],['obs','Observações','area']],
+  cols:['motorista','inicio','fim','dias','sit'],
+  calc:{dias:['Dias',r=>r.inicio&&r.fim?Math.round((new Date(r.fim)-new Date(r.inicio))/864e5)+1:'','num'],
+        sit:['Situação',r=>{const t=today();return !r.inicio?'':t<r.inicio?'Programada':t>r.fim?'Concluída':'Em gozo'},'tag']}},
+ treinamentos:{t:'Treinamentos',sub:'Cursos, certificados e validades',one:'treinamento',sort:'-data',f:[
+  ['motorista','Funcionário','ref','motoristas',{req:1}],
+  ['curso','Curso','sel',['Direção defensiva','Direção off-road 4x4','MOPP','Primeiros socorros','Transporte coletivo','NR-11','NR-35','Integração','Outro']],
+  ['data','Data de realização','date',{def:today}],['validade','Válido até','date'],['carga','Carga horária (h)','num'],['obs','Observações','area']],
+  cols:['motorista','curso','data','validade','sit'],
+  calc:{sit:['Situação',r=>venc(r.validade),'tag']}}
+};
+const ORDER=['painel','motoristas','veiculos','abastecimentos','manutencoes','horas','ferias','treinamentos'];
+const D={};for(const k in S)D[k]=[];
+let sb=null,user=null,canWrite=true,loaded=0,cur='painel',month=today().slice(0,7);
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=new Intl.NumberFormat('pt-BR',{maximumFractionDigits:1}),bf=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
+const fd=d=>d&&/^\d{4}-\d\d-\d\d/.test(d)?d.slice(8,10)+'/'+d.slice(5,7)+'/'+d.slice(0,4):(d||'');
+const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
+function venc(d){if(!d)return '';const t=today();return d<t?'Vencido':d<=addDays(30)?'Vence em 30 dias':'Válido'}
+const byId=(k,id)=>D[k].find(r=>r.id===id);
+const refName=(k,id)=>{const r=byId(k,id);if(!r)return '';return k==='veiculos'?(r.placa||'')+(r.modelo?' · '+r.modelo:''):(r.nome||'')};
+const num=v=>{if(v===''||v==null)return '';if(typeof v==='number')return v;const s=String(v).trim().replace(/[R$\s]/g,'');const n=Number(s.includes(',')?s.replace(/\./g,'').replace(',','.'):s);return isFinite(n)?n:''};
+function toast(t){const m=$('msg');m.textContent=t;m.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>m.classList.remove('show'),2600)}
+const TAGC={'Vencido':'bad','Vence em 30 dias':'warn','Válido':'ok','Em gozo':'info','Programada':'warn','Concluída':'ok','Ativo':'ok','Férias':'info','Afastado':'warn','Desligado':'bad','Em operação':'ok','Em manutenção':'warn','Parado':'bad','Pendente':'warn','Aprovada':'ok','Recusada':'bad','Agendada':'warn','Em andamento':'info'};
+const tag=v=>v?`<span class="tag t-${TAGC[v]||'info'}">${esc(v)}</span>`:'';
+function cell(k,c,r){
+ const sc=S[k],cf=sc.calc?.[c];
+ if(cf){const v=cf[1](r);return cf[2]==='tag'?tag(v):cf[2]==='brl'?(v===''?'':bf.format(v)):esc(v)}
+ const f=sc.f.find(x=>x[0]===c),v=r[c];if(!f||v===''||v==null)return '';
+ if(f[2]==='date'){const vv=(c==='cnh_val'||c==='licenc')?venc(v):'';return esc(fd(v))+(vv&&vv!=='Válido'?' '+tag(vv):'')}
+ if(f[2]==='ref')return esc(refName(f[3],v));
+ if(f[2]==='brl')return esc(bf.format(v));
+ if(f[2]==='num')return esc(c==='ano'?v:nf.format(v));
+ if(f[2]==='sel'&&TAGC[v])return tag(v);
+ return esc(v);
+}
+const isNum=(k,c)=>{const cf=S[k].calc?.[c];if(cf)return cf[2]==='num'||cf[2]==='brl';const f=S[k].f.find(x=>x[0]===c);return f&&['num','brl'].includes(f[2])};
+const label=(k,c)=>S[k].calc?.[c]?.[0]||S[k].f.find(x=>x[0]===c)?.[1]||c;
+function sorted(k){const s=S[k].sort,desc=s[0]==='-',f=desc?s.slice(1):s;return [...D[k]].sort((a,b)=>String(a[f]??'').localeCompare(String(b[f]??''),'pt-BR')*(desc?-1:1))}
+
+/* ---------- navegação ---------- */
+$('nav').insertAdjacentHTML('beforeend',ORDER.map(k=>`<a href="#${k}" id="nv-${k}"><svg viewBox="0 0 24 24">${ICO[k]}</svg><span>${k==='painel'?'Painel':S[k].t}</span></a>`).join('')+'<a href="#sair" class="out" id="nv-sair"><svg viewBox="0 0 24 24"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg><span>Sair</span></a>');
+function route(){const h=location.hash.slice(1);if(h==='sair'){history.replaceState(null,'',location.pathname);logout();return}cur=ORDER.includes(h)?h:'painel';for(const k of ORDER)$('nv-'+k).classList.toggle('on',k===cur);render();window.scrollTo(0,0)}
+window.addEventListener('hashchange',route);
+const q={};
+function render(){cur==='painel'?renderDash():renderList(cur)}
+
+/* ---------- listas ---------- */
+function renderList(k){
+ const sc=S[k],term=(q[k]||'').toLowerCase();
+ let rows=sorted(k);
+ if(term)rows=rows.filter(r=>sc.cols.map(c=>cell(k,c,r).replace(/<[^>]+>/g,'')).join(' ').toLowerCase().includes(term));
+ $('view').innerHTML=`<div class="top"><div><h1>${esc(sc.t)}</h1><p>${esc(sc.sub)} · ${D[k].length} registro${D[k].length===1?'':'s'}</p></div>
+ <div class="tools"><input class="search" id="sq" type="search" placeholder="Buscar…" value="${esc(q[k]||'')}" aria-label="Buscar">
+ <button id="bimp" ${canWrite?'':'disabled'}>Importar planilha</button><button id="bexp">Exportar Excel</button><button class="pri" id="bnew" ${canWrite?'':'disabled'}>+ Novo</button></div></div>
+ ${rows.length?`<div class="scroll"><table class="stack"><thead><tr>${sc.cols.map(c=>`<th class="${isNum(k,c)?'n':''}">${esc(label(k,c))}</th>`).join('')}</tr></thead>
+ <tbody>${rows.map(r=>`<tr data-id="${esc(r.id)}" tabindex="0">${sc.cols.map(c=>`<td class="${isNum(k,c)?'n':''}">${cell(k,c,r)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`
+ :`<div class="empty">${term?'Nada encontrado para essa busca.':`Nenhum ${esc(sc.one)} cadastrado ainda. Toque em “+ Novo” ou importe uma planilha.`}</div>`}
+ ${k==='abastecimentos'||k==='manutencoes'?'<p class="note">Ao salvar com km maior que o do veículo, o km atual do veículo é atualizado.</p>':''}
+ <p class="note">Importar: a planilha deve ter na primeira linha os nomes das colunas iguais aos campos (ex.: ${esc(sc.f.slice(0,4).map(f=>f[1]).join(', '))}).</p>`;
+ const sq=$('sq');sq.oninput=()=>{q[k]=sq.value;const p=sq.selectionStart;renderList(k);const n=$('sq');n.focus();n.setSelectionRange(p,p)};
+ $('bnew').onclick=()=>openForm(k);$('bexp').onclick=()=>exportX([k]);
+ $('bimp').onclick=()=>{fileTarget=k;$('fileIn').value='';$('fileIn').click()};
+ for(const tr of document.querySelectorAll('tbody tr')){const o=()=>openForm(k,tr.dataset.id);tr.onclick=o;tr.onkeydown=e=>{if(e.key==='Enter')o()}}
+}
+
+/* ---------- formulário ---------- */
+let fk=null,fid=null,armed=false;
+function opts(f,v){
+ if(f[2]==='sel')return f[3].map(o=>`<option ${o===v?'selected':''} value="${esc(o)}">${esc(o||'—')}</option>`).join('');
+ const rs=[...D[f[3]]].sort((a,b)=>refName(f[3],a.id).localeCompare(refName(f[3],b.id),'pt-BR'));
+ return '<option value="">—</option>'+rs.map(r=>`<option ${r.id===v?'selected':''} value="${esc(r.id)}">${esc(refName(f[3],r.id))}</option>`).join('');
+}
+function openForm(k,id){
+ fk=k;fid=id||null;armed=false;const r=id?byId(k,id)||{}:{};
+ $('mt').textContent=(id?'Editar ':'Novo: ')+S[k].one;
+ $('mfields').innerHTML=S[k].f.map(f=>{const o=(Array.isArray(f[3])||typeof f[3]==='string')?f[4]||{}:f[3]||{};
+  let v=r[f[0]];if(v==null&&!id&&o.def)v=o.def();v=v??'';
+  const req=o.req?'required':'',idn='f-'+f[0],lab=`${esc(f[1])}${o.req?' *':''}`;
+  const ctl=f[2]==='area'?`<textarea id="${idn}" name="${f[0]}">${esc(v)}</textarea>`
+   :f[2]==='sel'||f[2]==='ref'?`<select id="${idn}" name="${f[0]}" ${req}>${opts(f,v)}</select>`
+   :`<input id="${idn}" name="${f[0]}" ${req} type="${f[2]==='date'?'date':'text'}" ${f[2]==='num'||f[2]==='brl'?'inputmode="decimal"':''} value="${esc(f[2]==='brl'||f[2]==='num'?(v===''?'':String(v).replace('.',',')):v)}">`;
+  return `<label class="${f[2]==='area'?'w':''}">${lab}${ctl}</label>`}).join('');
+ $('mdel').style.visibility=id&&canWrite?'visible':'hidden';$('mdel').textContent='Excluir';$('mdel').classList.remove('arm');
+ $('msave').disabled=!canWrite;
+ $('ov').classList.add('show');setTimeout(()=>$('mfields').querySelector('input,select')?.focus(),30);
+}
+const closeForm=()=>{$('ov').classList.remove('show')};
+$('mcancel').onclick=closeForm;$('ov').onclick=e=>{if(e.target===$('ov'))closeForm()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('ov').classList.contains('show'))closeForm()});
+function readForm(k){const o={};for(const f of S[k].f){const el=$('f-'+f[0]);let v=el.value.trim();if(f[2]==='num'||f[2]==='brl')v=num(v);o[f[0]]=v}return o}
+async function bumpKm(o){if(!o.veiculo||o.km==='')return;const v=byId('veiculos',o.veiculo);if(v&&(Number(v.km_atual)||0)<o.km){try{await api.patch('veiculos',v.id,{km_atual:o.km})}catch(e){}}}
+$('mf').onsubmit=async e=>{e.preventDefault();if(!sb)return toast('Sem conexão com o banco de dados.');
+ const k=fk,o=readForm(k);if(k==='ferias'&&o.fim<o.inicio)return toast('A data de fim está antes do início.');
+ o.atualizado=new Date().toISOString();$('msave').disabled=true;
+ try{if(fid)await api.set(k,fid,o);else await api.add(k,o);
+  if(k==='abastecimentos'||k==='manutencoes')await bumpKm(o);closeForm();render();toast('Salvo.')}
+ catch(err){toast(err?.code==='quota_exceeded'?'Limite do banco atingido.':'Não foi possível salvar. Tente de novo.')}
+ $('msave').disabled=false};
+$('mdel').onclick=async()=>{if(!armed){armed=true;$('mdel').textContent='Confirmar exclusão';$('mdel').classList.add('arm');return}
+ try{await api.del(fk,fid);closeForm();render();toast('Excluído.')}catch(e){toast('Não foi possível excluir.')}};
+
+/* ---------- painel ---------- */
+const inM=(d,m)=>d&&d.slice(0,7)===m;
+const mName=m=>{const [y,mm]=m.split('-');return ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'][mm-1]+'/'+y.slice(2)};
+function lastMonths(n){const out=[];const [y,m]=month.split('-').map(Number);for(let i=n-1;i>=0;i--){const d=new Date(y,m-1-i,1);out.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'))}return out}
+function hbars(items,fmt){const mx=Math.max(...items.map(i=>i[1]),0)||1;
+ return items.length?`<div class="bars">${items.map(i=>`<div class="bar"><span class="t" title="${esc(i[0])}">${esc(i[0])}</span><span class="tr"><i style="width:${(i[1]/mx*100).toFixed(1)}%"></i></span><span class="v">${esc(fmt(i[1]))}${i[2]?' <span class="note">'+esc(i[2])+'</span>':''}</span></div>`).join('')}</div>`:'<div class="empty">Sem lançamentos neste mês.</div>'}
+function consumo(){ // km/l por veículo no mês, pelo método tanque cheio entre abastecimentos
+ const out={};for(const v of D.veiculos){const a=D.abastecimentos.filter(r=>r.veiculo===v.id&&r.km!==''&&r.km!=null&&r.combustivel!=='Arla 32').sort((x,y)=>x.km-y.km);
+  let km=0,l=0;for(let i=1;i<a.length;i++)if(inM(a[i].data,month)&&a[i].litros){km+=a[i].km-a[i-1].km;l+=a[i].litros}
+  out[v.id]={km,kml:l?km/l:0}}return out}
+function renderDash(){
+ const t=today(),ppl=D.motoristas.filter(p=>p.status!=='Desligado'),mot=ppl.filter(p=>/Motorista/.test(p.funcao||''));
+ const fer=D.ferias.filter(f=>f.inicio<=t&&f.fim>=t);
+ const he=D.horas.filter(h=>inM(h.data,month)&&h.aprov!=='Recusada'),heT=he.reduce((s,h)=>s+(+h.horas||0),0),heP=D.horas.filter(h=>h.aprov==='Pendente').length;
+ const ab=D.abastecimentos.filter(a=>inM(a.data,month)),abV=ab.reduce((s,a)=>s+(+a.valor||0),0),abL=ab.reduce((s,a)=>s+(+a.litros||0),0);
+ const mn=D.manutencoes.filter(a=>inM(a.data,month)),mnV=mn.reduce((s,a)=>s+(+a.custo||0),0),mnA=D.manutencoes.filter(m=>m.status&&m.status!=='Concluída').length;
+ const cs=consumo(),kmT=Object.values(cs).reduce((s,c)=>s+c.km,0),lit=D.abastecimentos.filter(a=>inM(a.data,month)).length;
+ const vOp=D.veiculos.filter(v=>v.status==='Em operação'||!v.status).length;
+ const kmlAll=(()=>{let k=0,l=0;for(const v of D.veiculos){const c=cs[v.id];if(c.kml){k+=c.km;l+=c.km/c.kml}}return l?k/l:0})();
+ const ms=lastMonths(6),heM=ms.map(m=>D.horas.filter(h=>inM(h.data,m)&&h.aprov!=='Recusada').reduce((s,h)=>s+(+h.horas||0),0)),heMx=Math.max(...heM,0)||1;
+ const perP={};for(const h of he){perP[h.motorista]=(perP[h.motorista]||0)+(+h.horas||0)}
+ const topHe=Object.entries(perP).map(([id,v])=>[refName('motoristas',id)||'—',v]).sort((a,b)=>b[1]-a[1]).slice(0,8);
+ const perV={};for(const a of ab){perV[a.veiculo]=(perV[a.veiculo]||0)+(+a.valor||0)}
+ const fuelV=Object.entries(perV).map(([id,v])=>[byId('veiculos',id)?.placa||'—',v,cs[id]?.kml?nf.format(cs[id].kml)+' km/l':'']).sort((a,b)=>b[1]-a[1]);
+ const fun={};for(const p of ppl){const f=p.funcao||'Sem função';fun[f]=(fun[f]||0)+1}
+ const st={};for(const p of D.motoristas){const s=p.status||'Ativo';st[s]=(st[s]||0)+1}
+ // alertas
+ const A=[],lim=addDays(30);
+ for(const p of ppl){if(p.cnh_val&&p.cnh_val<=lim)A.push([p.cnh_val<t?'bad':'warn',`CNH de ${p.nome}`,p.cnh_val<t?'vencida em '+fd(p.cnh_val):'vence em '+fd(p.cnh_val),p.cnh_val])}
+ for(const r of D.treinamentos){const v=venc(r.validade);if(v&&v!=='Válido')A.push([v==='Vencido'?'bad':'warn',`${r.curso||'Treinamento'} de ${refName('motoristas',r.motorista)}`,(v==='Vencido'?'vencido em ':'vence em ')+fd(r.validade),r.validade])}
+ for(const v of D.veiculos){if(v.licenc&&v.licenc<=lim)A.push([v.licenc<t?'bad':'warn',`Licenciamento ${v.placa}`,(v.licenc<t?'venceu em ':'vence em ')+fd(v.licenc),v.licenc]);
+  if(v.prox_rev_km&&v.km_atual!==''&&v.prox_rev_km-v.km_atual<=1000)A.push([v.km_atual>=v.prox_rev_km?'bad':'warn',`Revisão ${v.placa}`,v.km_atual>=v.prox_rev_km?'passou '+nf.format(v.km_atual-v.prox_rev_km)+' km':'faltam '+nf.format(v.prox_rev_km-v.km_atual)+' km','0'])}
+ for(const f of D.ferias){if(f.inicio>t&&f.inicio<=addDays(15))A.push(['info',`Férias de ${refName('motoristas',f.motorista)}`,'começam em '+fd(f.inicio),f.inicio])}
+ for(const m of D.manutencoes){if(m.status==='Agendada')A.push(['info',`Manutenção ${byId('veiculos',m.veiculo)?.placa||''}`,(m.tipo||'')+' agendada para '+fd(m.data),m.data])}
+ A.sort((a,b)=>({bad:0,warn:1,info:2}[a[0]]-{bad:0,warn:1,info:2}[b[0]])||String(a[3]).localeCompare(String(b[3])));
+ const mopts=lastMonths(13).reverse().map(m=>`<option value="${m}" ${m===month?'selected':''}>${mName(m)}</option>`).join('');
+ $('view').innerHTML=`<div class="top"><div><h1>Painel da operação</h1><p>${ppl.length} pessoas no quadro, ${D.veiculos.length} veículos, ${A.filter(a=>a[0]!=='info').length} pendências de documentos e revisões</p></div>
+ <div class="tools"><select id="msel" aria-label="Mês" style="width:auto">${mopts}</select><button class="pri" id="bexpall">Exportar tudo (Excel)</button></div></div>
+ <div class="kpis">
+  <div class="kpi"><div class="l">Headcount ativo</div><div class="big">${ppl.length}</div><div class="s">${mot.length} motoristas · ${ppl.length-mot.length} outros</div></div>
+  <div class="kpi"><div class="l">Em férias hoje</div><div class="big">${fer.length}</div><div class="s">${D.motoristas.filter(p=>p.status==='Afastado').length} afastados</div></div>
+  <div class="kpi"><div class="l">Horas extras em ${mName(month)}</div><div class="big">${nf.format(heT)} h</div><div class="s">${heP} lançamento${heP===1?'':'s'} pendente${heP===1?'':'s'}</div></div>
+  <div class="kpi"><div class="l">Combustível em ${mName(month)}</div><div class="big">${bf.format(abV).replace(/,\d\d$/,'')}</div><div class="s">${nf.format(abL)} litros · ${lit} abastecimentos</div></div>
+  <div class="kpi"><div class="l">Km rodados no mês</div><div class="big">${nf.format(kmT)}</div><div class="s">${kmlAll?'média '+nf.format(kmlAll)+' km/l':'consumo aparece com 2+ abastecimentos'}</div></div>
+  <div class="kpi"><div class="l">Manutenção em ${mName(month)}</div><div class="big">${bf.format(mnV).replace(/,\d\d$/,'')}</div><div class="s">${vOp} de ${D.veiculos.length} veículos rodando · ${mnA} em aberto</div></div>
+ </div>
+ <div class="grid2">
+  <div class="card"><h3>Alertas e próximos vencimentos</h3>${A.length?`<ul class="alerts">${A.slice(0,12).map(a=>`<li><span class="tag t-${a[0]}">${a[0]==='bad'?'Atrasado':a[0]==='warn'?'Atenção':'Agenda'}</span><span><b>${esc(a[1])}</b> ${esc(a[2])}</span></li>`).join('')}</ul>${A.length>12?`<p class="note">e mais ${A.length-12}.</p>`:''}`:'<div class="empty">Nada vencendo nos próximos 30 dias.</div>'}</div>
+  <div class="card"><h3>Horas extras, últimos 6 meses</h3><div class="cols">${ms.map((m,i)=>`<div class="col"><b>${nf.format(heM[i])}</b><i class="${m===month?'cur':''}" style="height:${(heM[i]/heMx*100).toFixed(1)}%"></i><span>${mName(m)}</span></div>`).join('')}</div></div>
+  <div class="card"><h3>Horas extras por pessoa em ${mName(month)}</h3>${hbars(topHe,v=>nf.format(v)+' h')}</div>
+  <div class="card"><h3>Combustível por veículo em ${mName(month)}</h3>${hbars(fuelV,v=>bf.format(v))}</div>
+  <div class="card"><h3>Quadro por função</h3>${hbars(Object.entries(fun).sort((a,b)=>b[1]-a[1]),v=>v)}</div>
+  <div class="card"><h3>Situação da equipe</h3>${hbars(Object.entries(st).sort((a,b)=>b[1]-a[1]),v=>v)}</div>
+ </div>`;
+ $('msel').onchange=e=>{month=e.target.value;renderDash()};
+ $('bexpall').onclick=()=>exportX(Object.keys(S));
+}
+
+/* ---------- exportar / importar ---------- */
+function sheetRows(k){const sc=S[k],keys=[...sc.f.map(f=>f[0]),...Object.keys(sc.calc||{})];
+ return sorted(k).map(r=>{const o={};for(const c of keys){const cf=sc.calc?.[c];const f=sc.f.find(x=>x[0]===c);let v=cf?cf[1](r):r[c];
+  if(f?.[2]==='ref')v=refName(f[3],v);else if(f?.[2]==='date')v=fd(v);o[label(k,c)]=v??''}return o})}
+async function exportX(keys){
+ if(!window.XLSX)return toast('Gerador de planilha não carregou. Recarregue a página.');
+ const wb=XLSX.utils.book_new();for(const k of keys){const rows=sheetRows(k);const ws=rows.length?XLSX.utils.json_to_sheet(rows):XLSX.utils.aoa_to_sheet([S[k].f.map(f=>f[1])]);XLSX.utils.book_append_sheet(wb,ws,S[k].t.slice(0,31))}
+ const buf=XLSX.write(wb,{bookType:'xlsx',type:'array'}),name=(keys.length>1?'frota-completo':keys[0])+'-'+today()+'.xlsx';
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);toast('Planilha gerada.')}
+let fileTarget=null;
+const norm=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+function parseDate(v){if(v instanceof Date&&!isNaN(v))return v.toISOString().slice(0,10);const s=String(v).trim();let m=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})$/);
+ if(m){const y=m[3].length===2?'20'+m[3]:m[3];return y+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0')}m=s.match(/^\d{4}-\d\d-\d\d/);return m?m[0]:''}
+$('fileIn').onchange=async e=>{const file=e.target.files[0],k=fileTarget;if(!file||!k||!sb)return;
+ try{if(!window.XLSX)throw 0;const wb=XLSX.read(await file.arrayBuffer(),{cellDates:true});const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''});
+  const map={};for(const f of S[k].f){map[norm(f[1])]=f;map[norm(f[0])]=f}
+  let n=0;for(const row of rows){const o={};let any=false;
+   for(const [h,v] of Object.entries(row)){const f=map[norm(h)];if(!f||v==='')continue;let x=v;
+    if(f[2]==='num'||f[2]==='brl')x=num(v);else if(f[2]==='date')x=parseDate(v);
+    else if(f[2]==='ref'){const t=norm(v);const hit=D[f[3]].find(r=>norm(r.nome||'')===t||norm(r.placa||'')===t||norm(refName(f[3],r.id))===t);x=hit?hit.id:''}
+    else x=String(v).trim();if(x!==''){o[f[0]]=x;any=true}}
+   if(!any)continue;for(const f of S[k].f)if(!(f[0] in o))o[f[0]]='';o.atualizado=new Date().toISOString();
+   await api.add(k,o);n++}
+  render();toast(n?`${n} registro${n===1?'':'s'} importado${n===1?'':'s'}.`:'Nenhuma coluna reconhecida na planilha.')}
+ catch(err){toast(err?.code==='quota_exceeded'?'Limite do banco atingido.':'Não consegui ler essa planilha.')}};
+
+/* ---------- dados (Supabase) ---------- */
+const T='registros';
+const api={
+ async add(k,o){const {data,error}=await sb.from(T).insert({colecao:k,dados:o}).select('id').single();if(error)throw error;D[k].push({id:data.id,...o})},
+ async set(k,id,o){const {error}=await sb.from(T).update({dados:o,atualizado:new Date().toISOString()}).eq('id',id);if(error)throw error;const i=D[k].findIndex(r=>r.id===id);if(i>=0)D[k][i]={id,...o}},
+ async patch(k,id,p){const r=byId(k,id);if(!r)return;const o={...r,...p};delete o.id;await api.set(k,id,o)},
+ async del(k,id){const {error}=await sb.from(T).delete().eq('id',id);if(error)throw error;D[k]=D[k].filter(r=>r.id!==id)}
+};
+const banner=t=>{$('banner').textContent=t};
+async function loadAll(){
+ const all=[];for(let from=0;;from+=1000){const {data,error}=await sb.from(T).select('id,colecao,dados').order('id').range(from,from+999);if(error)throw error;all.push(...data);if(data.length<1000)break}
+ for(const k in S)D[k]=[];for(const r of all)if(D[r.colecao])D[r.colecao].push({id:r.id,...(r.dados||{})});
+}
+async function refresh(silent){if(!user||$('ov').classList.contains('show'))return;try{await loadAll();banner('');const a=document.activeElement?.id==='sq';render();if(a)$('sq')?.focus()}catch(e){if(!silent)banner('Não foi possível carregar os dados. Verifique a internet e recarregue a página.')}}
+async function logout(){try{await sb?.auth.signOut()}catch(e){}user=null;for(const k in S)D[k]=[];render();$('login').classList.remove('hide');$('lp').value='';$('lu').focus()}
+async function enter(u){user=u;$('login').classList.add('hide');banner('Carregando dados…');await refresh();route()}
+const C=window.FROTA_CONFIG||{};
+if(!window.supabase||!C.SUPABASE_URL||/COLE_AQUI/.test(C.SUPABASE_URL)){$('le').textContent='Site ainda não configurado: preencha SUPABASE_URL e SUPABASE_KEY no início do arquivo index.html.';$('lb').disabled=true}
+else{
+ sb=window.supabase.createClient(C.SUPABASE_URL,C.SUPABASE_KEY);
+ sb.auth.getSession().then(({data})=>{if(data?.session)enter(data.session.user)});
+ $('lf').onsubmit=async e=>{e.preventDefault();$('le').textContent='';$('lb').disabled=true;
+  let u=$('lu').value.trim().toLowerCase();if(!u.includes('@'))u+='@'+(C.DOMINIO_USUARIO||'frota.app');
+  const {data,error}=await sb.auth.signInWithPassword({email:u,password:$('lp').value});$('lb').disabled=false;
+  if(error){$('le').textContent=/invalid/i.test(error.message)?'Usuário ou senha incorretos.':'Não foi possível entrar. Verifique a internet.';return}
+  enter(data.user)};
+ setInterval(()=>refresh(true),60000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh(true)});
+}
+route();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+}
+</script>
+</body>
+</html>
