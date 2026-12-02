@@ -260,12 +260,12 @@ const S={
   ['obs','Observações','area']],
   cols:['nome','matricula','funcao','status','admissao','telefone']},
  veiculos:{t:'Veículos',sub:'Frota, quilometragem e documentação',one:'veículo',sort:'placa',f:[
-  ['placa','Placa','text',{req:1}],['modelo','Modelo','text'],['ano','Ano','num'],
+  ['tag','TAG','text'],['placa','Placa','text',{req:1}],['modelo','Modelo','text'],['ano','Ano','num'],
   ['tipo','Tipo','sel',['Caminhonete 4x4','Caminhão','Van','Ônibus','Carro','Moto','Outro']],
   ['status','Situação','sel',['Em operação','Em manutenção','Parado','Vendido']],
   ['km_atual','Km atual','num'],['prox_rev_km','Próxima revisão (km)','num'],['licenc','Licenciamento vence em','date'],
   ['obs','Observações','area']],
-  cols:['placa','modelo','tipo','status','km_atual','prox_rev_km','licenc']},
+  cols:['tag','placa','modelo','tipo','status','km_atual','prox_rev_km','licenc']},
  inspecoes:{t:'Inspeção 360',sub:'Checklist interno e externo do veículo',one:'inspeção',sort:'-data',f:[
   ['data','Data','date',{req:1,def:today}],['veiculo','Número (veículo)','ref','veiculos',{req:1}],['km','Km atual','num'],['km_prev','Km preventiva','num'],
   ['motorista','Inspetor','ref','motoristas'],['obs','Observações gerais','area']],
@@ -318,7 +318,7 @@ const S={
   calc:{sit:['Situação',r=>venc(r.validade),'tag']}}
 };
 const ORDER=['painel','rh','operacional','frota','inspecoes','cftv','escala','postos','headcount','motoristas','veiculos','abastecimentos','manutencoes','horas','ferias','treinamentos'];
-const NAV=['painel','rh','operacional','frota','abastecimentos','manutencoes','treinamentos'],RHK=['motoristas','ferias','horas'],OPK=['escala','postos','headcount'],FRK=['veiculos','inspecoes','cftv'];
+const NAV=['painel','rh','operacional','frota','abastecimentos','treinamentos'],RHK=['motoristas','ferias','horas'],OPK=['escala','postos','headcount'],FRK=['veiculos','manutencoes','inspecoes','cftv'];
 const D={};for(const k in S)D[k]=[];
 let sb=null,user=null,canWrite=true,loaded=0,cur='painel',month=today().slice(0,7);
 const $=id=>document.getElementById(id);
@@ -328,7 +328,7 @@ const fd=d=>d&&/^\d{4}-\d\d-\d\d/.test(d)?d.slice(8,10)+'/'+d.slice(5,7)+'/'+d.s
 const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return ld(d)};
 function venc(d){if(!d)return '';const t=today();return d<t?'Vencido':d<=addDays(30)?'Vence em 30 dias':'Válido'}
 const byId=(k,id)=>D[k].find(r=>r.id===id);
-const refName=(k,id)=>{const r=byId(k,id);if(!r)return '';return k==='veiculos'?(r.placa||'')+(r.modelo?' · '+r.modelo:''):(r.nome||'')};
+const refName=(k,id)=>{const r=byId(k,id);if(!r)return '';return k==='veiculos'?[r.tag,r.placa,r.modelo].filter(Boolean).join(' · '):(r.nome||'')};
 const num=v=>{if(v===''||v==null)return '';if(typeof v==='number')return v;const s=String(v).trim().replace(/[R$\s]/g,'');const n=Number(s.includes(',')?s.replace(/\./g,'').replace(',','.'):s);return isFinite(n)?n:''};
 function toast(t){const m=$('msg');m.textContent=t;m.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>m.classList.remove('show'),2600)}
 const TAGC={'Sem pendências':'ok','Com pendências':'bad','Incompleta':'warn','Aprovado':'ok','Aprovado com ressalvas':'warn','Reprovado':'bad','Funcionando':'ok','Sem gravação':'warn','Com defeito':'bad','Com problema':'bad','OK':'ok','Vencido':'bad','Vence em 30 dias':'warn','Válido':'ok','Em gozo':'info','Programada':'warn','Concluída':'ok','Ativo':'ok','Férias':'info','Afastado':'warn','Desligado':'bad','Em operação':'ok','Em manutenção':'warn','Parado':'bad','Pendente':'warn','Aprovada':'ok','Recusada':'bad','Agendada':'warn','Treinamento mina / teste':'info','Contratação / teste':'warn','Treinamento garagem':'info','Reserva urbano':'info','Reserva Itabirito':'info','Em andamento':'info','Folga':'bad','Plantão':'warn','Manhã':'info','Tarde':'info','Noite':'info','Integral':'ok'};
@@ -361,10 +361,11 @@ function renderFrota(){
  const vs=D.veiculos,op=vs.filter(v=>v.status==='Em operação'||!v.status).length,mt=vs.filter(v=>v.status==='Em manutenção').length;
  const m=today().slice(0,7),ins=D.inspecoes.filter(r=>(r.data||'').slice(0,7)===m),rep=D.inspecoes.filter(r=>inspRes(r)==='Com pendências').length;
  const cOk=D.cftv.filter(r=>r.status==='Funcionando').length,cBad=D.cftv.filter(r=>r.status&&r.status!=='Funcionando').length;
- const tiles=[['veiculos','Veículos',`${vs.length} veículos`,`${op} em operação · ${mt} em manutenção`],
+ const mnA=D.manutencoes.filter(r=>r.status&&r.status!=='Concluída').length,mnM=D.manutencoes.filter(r=>(r.data||'').slice(0,7)===m).length;
+ const tiles=[['veiculos','Veículos',`${vs.length} veículos`,`${op} em operação · ${mt} em manutenção`],['manutencoes','Manutenções',`${mnA} em aberto`,`${mnM} neste mês`],
   ['inspecoes','Inspeção 360',`${ins.length} neste mês`,`${rep} com pendências`],
   ['cftv','CFTV',`${cOk} funcionando`,`${cBad} com problema`]];
- $('view').innerHTML=`<div class="top"><div><h1>Frota</h1><p>Veículos, inspeção 360 e CFTV</p></div></div>
+ $('view').innerHTML=`<div class="top"><div><h1>Frota</h1><p>Veículos, manutenções, inspeção 360 e CFTV</p></div></div>
  <div class="hub">${tiles.map(x=>`<a class="tile" href="#${x[0]}"><svg viewBox="0 0 24 24">${ICO[x[0]]}</svg><b>${x[1]}</b><span>${esc(x[2])}</span><small>${esc(x[3])}</small></a>`).join('')}</div>`;
 }
 function renderOP(){
@@ -704,16 +705,16 @@ function renderDash(){
  const perP={};for(const h of he){perP[h.motorista]=(perP[h.motorista]||0)+(+h.horas||0)}
  const topHe=Object.entries(perP).map(([id,v])=>[refName('motoristas',id)||'—',v]).sort((a,b)=>b[1]-a[1]).slice(0,8);
  const perV={};for(const a of ab){perV[a.veiculo]=(perV[a.veiculo]||0)+(+a.valor||0)}
- const fuelV=Object.entries(perV).map(([id,v])=>[byId('veiculos',id)?.placa||'—',v,cs[id]?.kml?nf.format(cs[id].kml)+' km/l':'']).sort((a,b)=>b[1]-a[1]);
+ const fuelV=Object.entries(perV).map(([id,v])=>[(byId('veiculos',id)?.tag||byId('veiculos',id)?.placa)||'—',v,cs[id]?.kml?nf.format(cs[id].kml)+' km/l':'']).sort((a,b)=>b[1]-a[1]);
  const fun={};for(const p of ppl){const f=p.funcao||'Sem função';fun[f]=(fun[f]||0)+1}
  const st={};for(const p of D.motoristas){const s=p.status||'Ativo';st[s]=(st[s]||0)+1}
  // alertas
  const A=[],lim=addDays(30);
  for(const r of D.treinamentos){const v=venc(r.validade);if(v&&v!=='Válido')A.push([v==='Vencido'?'bad':'warn',`${r.curso||'Treinamento'} de ${refName('motoristas',r.motorista)}`,(v==='Vencido'?'vencido em ':'vence em ')+fd(r.validade),r.validade])}
- for(const v of D.veiculos){if(v.licenc&&v.licenc<=lim)A.push([v.licenc<t?'bad':'warn',`Licenciamento ${v.placa}`,(v.licenc<t?'venceu em ':'vence em ')+fd(v.licenc),v.licenc]);
-  if(v.prox_rev_km&&v.km_atual!==''&&v.prox_rev_km-v.km_atual<=1000)A.push([v.km_atual>=v.prox_rev_km?'bad':'warn',`Revisão ${v.placa}`,v.km_atual>=v.prox_rev_km?'passou '+nf.format(v.km_atual-v.prox_rev_km)+' km':'faltam '+nf.format(v.prox_rev_km-v.km_atual)+' km','0'])}
+ for(const v of D.veiculos){if(v.licenc&&v.licenc<=lim)A.push([v.licenc<t?'bad':'warn',`Licenciamento ${v.tag||v.placa}`,(v.licenc<t?'venceu em ':'vence em ')+fd(v.licenc),v.licenc]);
+  if(v.prox_rev_km&&v.km_atual!==''&&v.prox_rev_km-v.km_atual<=1000)A.push([v.km_atual>=v.prox_rev_km?'bad':'warn',`Revisão ${v.tag||v.placa}`,v.km_atual>=v.prox_rev_km?'passou '+nf.format(v.km_atual-v.prox_rev_km)+' km':'faltam '+nf.format(v.prox_rev_km-v.km_atual)+' km','0'])}
  for(const f of D.ferias){if(f.inicio>t&&f.inicio<=addDays(15))A.push(['info',`Férias de ${refName('motoristas',f.motorista)}`,'começam em '+fd(f.inicio),f.inicio])}
- for(const m of D.manutencoes){if(m.status==='Agendada')A.push(['info',`Manutenção ${byId('veiculos',m.veiculo)?.placa||''}`,(m.tipo||'')+' agendada para '+fd(m.data),m.data])}
+ for(const m of D.manutencoes){if(m.status==='Agendada')A.push(['info',`Manutenção ${(byId('veiculos',m.veiculo)?.tag||byId('veiculos',m.veiculo)?.placa)||''}`,(m.tipo||'')+' agendada para '+fd(m.data),m.data])}
  A.sort((a,b)=>({bad:0,warn:1,info:2}[a[0]]-{bad:0,warn:1,info:2}[b[0]])||String(a[3]).localeCompare(String(b[3])));
  const mopts=lastMonths(13).reverse().map(m=>`<option value="${m}" ${m===month?'selected':''}>${mName(m)}</option>`).join('');
  $('view').innerHTML=`<div class="top"><div><h1>Painel da operação</h1><p>${ppl.length} pessoas no quadro, ${D.veiculos.length} veículos, ${A.filter(a=>a[0]!=='info').length} pendências de documentos e revisões</p></div>
@@ -758,7 +759,7 @@ $('fileIn').onchange=async e=>{const file=e.target.files[0],k=fileTarget;if(!fil
   let n=0;for(const row of rows){const o={};let any=false;
    for(const [h,v] of Object.entries(row)){const f=map[norm(h)];if(!f||v==='')continue;let x=v;
     if(f[2]==='num'||f[2]==='brl')x=num(v);else if(f[2]==='date')x=parseDate(v);
-    else if(f[2]==='ref'){const t=norm(v);const hit=D[f[3]].find(r=>norm(r.nome||'')===t||norm(r.placa||'')===t||norm(refName(f[3],r.id))===t);x=hit?hit.id:''}
+    else if(f[2]==='ref'){const t=norm(v);const hit=D[f[3]].find(r=>norm(r.nome||'')===t||norm(r.placa||'')===t||norm(r.tag||'')===t||norm(refName(f[3],r.id))===t);x=hit?hit.id:''}
     else x=String(v).trim();if(x!==''){o[f[0]]=x;any=true}}
    if(!any)continue;for(const f of S[k].f)if(!(f[0] in o))o[f[0]]='';o.atualizado=new Date().toISOString();
    await api.add(k,o);n++}
