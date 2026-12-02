@@ -406,7 +406,7 @@ async function importEscala(file){
   if(!mot){await api.add('motoristas',{nome,matricula:'',funcao:'Motorista',status:'Ativo',admissao:'',deslig:'',telefone:'',obs:'',atualizado:new Date().toISOString()});mot=fnd(nome);nf++}
   const dd=x=>ym+'-'+String(x).padStart(2,'0');
   const posto={grupo,contrato:String(r[0]).trim(),turma:String(r[1]).trim(),motorista:mot.id,turno,regime,base:dd(base),
-   inicio:days[0]>1?dd(days[0]):'',fim:days[days.length-1]<last?dd(days[days.length-1]):'',ordem:++ordem,obs:'',atualizado:new Date().toISOString()};
+   inicio:days[0]>1?dd(days[0]):'',fim:'',ordem:++ordem,obs:'',atualizado:new Date().toISOString()};
   const old=D.postos.find(p=>p.motorista===mot.id&&norm(p.grupo||'')===norm(grupo));
   if(old)await api.set('postos',old.id,posto);else await api.add('postos',posto);np++;
   for(const d of days){const c=codes[d],ds=dd(d);if(c!==patternFor(posto,ds)&&CODES[c==='FÉ'?'FE':c]&&!D.escala.some(e=>e.motorista===mot.id&&e.data===ds)){await api.add('escala',{data:ds,motorista:mot.id,codigo:c==='FÉ'?'FE':c,obs:'Importado da planilha',atualizado:new Date().toISOString()});nx++}}
