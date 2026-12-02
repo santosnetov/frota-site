@@ -161,6 +161,8 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .xs .blk.solo tr>:nth-child(n+4){display:none}
 .xs .gap td{border:0;height:16px;background:var(--bg)}
 .xl .fer{width:75%;margin-top:22px}.xs .fh{background:#92d050;font-weight:400;text-align:center}.xs .fh2 th{background:var(--gr);font-weight:400}.xs .fh2 th.tn{background:#ddebf7}
+.xs.fer td.ed{cursor:text;text-transform:uppercase}.xs.fer td.ed:focus{outline:2px solid #1f6f8b;outline-offset:-2px;background:#fffbe6}
+.xs.fer td.nm2,.xs.fer td.tn2{padding:0;text-align:left}.xs.fer td.ed{vertical-align:middle}.xs .cs{width:100%;height:19px;min-height:0;line-height:19px;vertical-align:middle;border:0;background:transparent;color:#000;font:inherit;font-size:12.5px;text-transform:uppercase;padding:0 4px;cursor:pointer;appearance:none;-webkit-appearance:none;border-radius:0}.xs .cs:focus{outline:2px solid #1f6f8b;outline-offset:-2px;background:#fffbe6}.xs.fer td.tn2 .cs{text-align:center;text-align-last:center}
 .xs.fer td{text-align:center}.xs.fer td.nm{text-align:left}
 .xl .imp{width:68%;margin:26px 0 14px 10%;background:#d9d9d9;border:1px solid var(--bk);text-align:center;font:700 32px/1.2 Calibri,Carlito,Arial,sans-serif}
 .xl .impt{width:45%;margin-left:10%}.xs.impt th{background:#fff;font-size:12px;text-align:center;vertical-align:middle;font-weight:700}
@@ -476,7 +478,7 @@ function renderHC(){
  const [yy,mm]=t.split('-');
  const IMP=[['TREINAMENTO MINA / TESTE','Treinamento mina / teste'],['AFASTADO','Afastado'],['CONTRATAÇÃO / TESTE','Contratação / teste'],['TREINAMENTO GARAGEM','Treinamento garagem'],['RESERVA URBANO','Reserva urbano'],['RESERVA ITABIRITO','Reserva Itabirito']];
  const imp=IMP.map(([l,st])=>[l,D.motoristas.filter(m=>m.status===st)]);
- const ferHoje=D.ferias.filter(f=>f.inicio<=t&&f.fim>=t);
+ const mots=D.motoristas.filter(m=>m.status!=='Desligado').sort((a,b)=>String(a.nome).localeCompare(b.nome,'pt-BR')),TNO=[['M','DIA'],['N','NOITE'],['T/N','TARDE/NOITE']];
  $('view').innerHTML=`<a class="crumb" href="#operacional">‹ Operacional</a>
  <div class="tools" style="margin:4px 0 14px"><button class="pri" id="bnv" ${canWrite?'':'disabled'}>+ Posto / vaga</button><button id="bexp">Exportar Excel</button><span class="note">${live.length} postos · ${live.length-vag} preenchidos · <b style="color:var(--bad)">${vag} falta contratar</b></span></div>
  <div class="scroll esc-wrap"><div class="xl">
@@ -486,19 +488,35 @@ function renderHC(){
  </table>
  <table class="xs fer"><colgroup><col class="c-ct"><col class="c-tu"><col class="c-nm"><col class="c-tu"></colgroup>
  <tr><th colspan="4" class="fh">FERISTAS - 3 SAÍDAS POR MÊS</th></tr><tr class="fh2"><th colspan="2">MINA</th><th>MOTORISTA</th><th class="tn">TURNO</th></tr>
- ${[...fer,...Array(Math.max(0,5-fer.length)).fill(null)].map(p=>p?`<tr><td colspan="2">${esc(p.contrato||'')}</td><td class="nm" data-p="${esc(p.id)}">${nm(p)}</td><td>${esc(p.turma||p.turno||'')}</td></tr>`:'<tr><td colspan="2"></td><td></td><td></td></tr>').join('')}</table>
+ ${[...fer,...Array(Math.max(1,5-fer.length)).fill(null)].map(p=>{const id=p?esc(p.id):'';
+  return `<tr data-fp="${id}"><td colspan="2" class="ed" contenteditable="${canWrite}" data-f="contrato">${esc(p?.contrato||'')}</td>
+  <td class="nm2"><select class="cs" data-f="motorista" ${canWrite?'':'disabled'}><option value="">${p?'— VAGA —':''}</option>${mots.map(m=>`<option value="${esc(m.id)}" ${p&&m.id===p.motorista?'selected':''}>${esc(m.nome)}</option>`).join('')}</select></td>
+  <td class="tn2"><select class="cs" data-f="turno" ${canWrite?'':'disabled'}>${p?'':'<option value=""></option>'}${TNO.map(([v,l])=>`<option value="${v}" ${p&&(p.turno||'')===v?'selected':''}>${l}</option>`).join('')}</select></td></tr>`}).join('')}</table>
  </div></div>
- <p class="note">Toque num motorista ou numa vaga (vermelho) para editar o posto.</p>`;
+ <p class="note">Toque num motorista ou numa vaga (vermelho) para editar o posto. Na tabela de Feristas dá para mudar Mina, Motorista e Turno direto na célula.</p>`;
  $('bnv').onclick=()=>openForm('postos');
  for(const td of document.querySelectorAll('.xl td[data-p]'))td.onclick=()=>openForm('postos',td.dataset.p);
+ for(const tr of document.querySelectorAll('.fer tr[data-fp]'))fedit(tr);
  const wr=document.querySelector('.esc-wrap');if(wr)dragScroll(wr);
  $('bexp').onclick=()=>{if(!window.XLSX)return toast('Gerador de planilha não carregou.');
   const aoa=[[`PREVISÃO ESCALA OFF ROAD - ${mm}/${yy}`],['DIA','','','NOITE']];
   const nmx=p=>p?(p.motorista?refName('motoristas',p.motorista):'VAGA'):'';
   for(const b of blocks){aoa.push(['ROTEIRO / CONTRATO',b.L?.[0]||'','MOTORISTA',...(b.R?['ROTEIRO / CONTRATO',b.R[0],'MOTORISTA']:[])]);
    const n=Math.max(b.L?.[1].length||0,b.R?.[1].length||0);for(let i=0;i<n;i++){const a=b.L?.[1][i],c=b.R?.[1][i];aoa.push([a?.contrato||'',a?.turma||'',nmx(a),...(b.R?[c?.contrato||'',c?.turma||'',nmx(c)]:[])])}aoa.push([])}
-  aoa.push(['FERISTAS - 3 SAÍDAS POR MÊS']);aoa.push(['MINA','','MOTORISTA','TURNO']);for(const p of fer)aoa.push([p.contrato||'','',nmx(p),p.turma||p.turno||'']);aoa.push([]);
+  aoa.push(['FERISTAS - 3 SAÍDAS POR MÊS']);aoa.push(['MINA','','MOTORISTA','TURNO']);for(const p of fer)aoa.push([p.contrato||'','',nmx(p),({M:'DIA',N:'NOITE','T/N':'TARDE/NOITE'})[p.turno]||p.turno||'']);aoa.push([]);
   const wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet(aoa);ws['!cols']=[{wch:20},{wch:15},{wch:40},{wch:20},{wch:15},{wch:40}];XLSX.utils.book_append_sheet(wb,ws,'Headcount');saveX(wb,'headcount-'+t+'.xlsx')};
+}
+
+/* edição direto na célula (Feristas) */
+async function fsave(tr,f,v){const id=tr.dataset.fp;
+ try{if(id){const r=byId('postos',id);if(!r||(r[f]||'')===v)return;await api.patch('postos',id,{[f]:v,atualizado:new Date().toISOString()})}
+  else{if(!v)return;const mx=Math.max(0,...D.postos.map(p=>+p.ordem||0));
+   await api.add('postos',{grupo:'FERISTA',contrato:'',turma:'',motorista:'',turno:'M',regime:'3x3',base:today(),inicio:'',fim:'',ordem:mx+1,obs:'',[f]:v,atualizado:new Date().toISOString()})}
+  toast('Salvo.')}catch(e){toast('Não foi possível salvar.')}render()}
+function fedit(tr){
+ const ed=tr.querySelector('.ed');ed.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ed.blur()}if(e.key==='Escape'){render()}};
+ ed.onblur=()=>fsave(tr,'contrato',ed.textContent.trim().toUpperCase());
+ for(const sl of tr.querySelectorAll('select'))sl.onchange=()=>fsave(tr,sl.dataset.f,sl.value);
 }
 
 function renderRH(){
