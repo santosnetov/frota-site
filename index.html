@@ -237,7 +237,7 @@ nav a.out{margin-top:auto;opacity:.8}
 <div class="msg" id="msg" role="status"></div>
 <script>
 {
-const ICO={escala:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h3M14 14h3M7 17.5h3"/>',headcount:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',operacional:'<path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/><circle cx="12" cy="12" r="3.5"/>',rh:'<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M9 6V4h6v2M3 12h18M11 12v2h2v-2"/>',painel:'<path d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-4H4zM14 4v4h6V4z"/>',motoristas:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 4.5a3.5 3.5 0 010 7M18 14.8c2 .7 3.2 2.5 3.5 5.2"/>',veiculos:'<path d="M3 16V9l2.5-4h9L18 9h2.5L22 12v4M3 16h19M6.5 19a2 2 0 100-4 2 2 0 000 4zM17.5 19a2 2 0 100-4 2 2 0 000 4zM5.5 9H18"/>',abastecimentos:'<path d="M4 21V5a2 2 0 012-2h6a2 2 0 012 2v16M3 21h12M6 8h6M14 10h2.5a1.5 1.5 0 011.5 1.5V17a1.5 1.5 0 003 0V8l-3-3"/>',manutencoes:'<path d="M14.5 6.5a4 4 0 00-5.3 5.3L3.5 17.5l3 3 5.7-5.7a4 4 0 005.3-5.3l-2.5 2.5-2.5-.5-.5-2.5z"/>',horas:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',ferias:'<path d="M4 20h16M12 20V9M12 9c-3-4-7-3-8-1 3-1 5 0 8 1zM12 9c3-4 7-3 8-1-3-1-5 0-8 1zM12 9c0-3 2-5 4-5"/>',treinamentos:'<path d="M2 9l10-5 10 5-10 5zM6 11v5c3 2.5 9 2.5 12 0v-5M22 9v6"/>'};
+const ICO={frota:'<path d="M2 7h11v9H2zM13 10h4.5L21 13.5V16h-8"/><circle cx="6" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>',inspecoes:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.5h6V4M8.5 12.5l2.2 2.2 4.8-4.8"/>',cftv:'<path d="M3 7l13 4-1.5 4.5L2 11.5zM14.5 15.5l1.5 3.5h4M20 15v8M6 12.5V17"/>',escala:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h3M14 14h3M7 17.5h3"/>',headcount:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',operacional:'<path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/><circle cx="12" cy="12" r="3.5"/>',rh:'<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M9 6V4h6v2M3 12h18M11 12v2h2v-2"/>',painel:'<path d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-4H4zM14 4v4h6V4z"/>',motoristas:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 4.5a3.5 3.5 0 010 7M18 14.8c2 .7 3.2 2.5 3.5 5.2"/>',veiculos:'<path d="M3 16V9l2.5-4h9L18 9h2.5L22 12v4M3 16h19M6.5 19a2 2 0 100-4 2 2 0 000 4zM17.5 19a2 2 0 100-4 2 2 0 000 4zM5.5 9H18"/>',abastecimentos:'<path d="M4 21V5a2 2 0 012-2h6a2 2 0 012 2v16M3 21h12M6 8h6M14 10h2.5a1.5 1.5 0 011.5 1.5V17a1.5 1.5 0 003 0V8l-3-3"/>',manutencoes:'<path d="M14.5 6.5a4 4 0 00-5.3 5.3L3.5 17.5l3 3 5.7-5.7a4 4 0 005.3-5.3l-2.5 2.5-2.5-.5-.5-2.5z"/>',horas:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',ferias:'<path d="M4 20h16M12 20V9M12 9c-3-4-7-3-8-1 3-1 5 0 8 1zM12 9c3-4 7-3 8-1-3-1-5 0-8 1zM12 9c0-3 2-5 4-5"/>',treinamentos:'<path d="M2 9l10-5 10 5-10 5zM6 11v5c3 2.5 9 2.5 12 0v-5M22 9v6"/>'};
 const ld=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const today=()=>ld(new Date());
 const S={
@@ -255,6 +255,18 @@ const S={
   ['km_atual','Km atual','num'],['prox_rev_km','Próxima revisão (km)','num'],['licenc','Licenciamento vence em','date'],
   ['obs','Observações','area']],
   cols:['placa','modelo','tipo','status','km_atual','prox_rev_km','licenc']},
+ inspecoes:{t:'Inspeção 360',sub:'Checklist de volta completa no veículo',one:'inspeção',sort:'-data',f:[
+  ['data','Data','date',{req:1,def:today}],['veiculo','Veículo','ref','veiculos',{req:1}],['motorista','Motorista / inspetor','ref','motoristas'],['km','Km','num'],
+  ['pneus','Pneus e estepe','sel',['OK','Com problema','']],['luzes','Faróis, setas e luzes','sel',['OK','Com problema','']],['freios','Freios','sel',['OK','Com problema','']],['lataria','Lataria e vidros','sel',['OK','Com problema','']],
+  ['interior','Interior e cintos','sel',['OK','Com problema','']],['fluidos','Óleo, água e vazamentos','sel',['OK','Com problema','']],['seguranca','Extintor, triângulo, macaco','sel',['OK','Com problema','']],['documentos','Documentos','sel',['OK','Com problema','']],
+  ['resultado','Resultado','sel',['Aprovado','Aprovado com ressalvas','Reprovado']],['avarias','Avarias / observações','area']],
+  cols:['data','veiculo','motorista','km','pend','resultado'],
+  calc:{pend:['Itens com problema',r=>['pneus','luzes','freios','lataria','interior','fluidos','seguranca','documentos'].filter(c=>r[c]==='Com problema').length,'num']}},
+ cftv:{t:'CFTV',sub:'Câmeras e gravação dos veículos',one:'equipamento de CFTV',sort:'veiculo',f:[
+  ['veiculo','Veículo','ref','veiculos',{req:1}],['equipamento','Equipamento (DVR / MDVR)','text'],['cameras','Nº de câmeras','num'],
+  ['status','Situação','sel',['Funcionando','Sem gravação','Com defeito','Desligado']],['verif','Última verificação','date',{def:today}],
+  ['chip','Chip / operadora','text'],['obs','Observações','area']],
+  cols:['veiculo','equipamento','cameras','status','verif']},
  abastecimentos:{t:'Abastecimentos',sub:'Litros, custos e consumo',one:'abastecimento',sort:'-data',f:[
   ['data','Data','date',{req:1,def:today}],['veiculo','Veículo','ref','veiculos',{req:1}],['motorista','Motorista','ref','motoristas'],
   ['km','Km no painel','num'],['litros','Litros','num'],['valor','Valor total (R$)','brl'],
@@ -296,8 +308,8 @@ const S={
   cols:['motorista','curso','data','validade','sit'],
   calc:{sit:['Situação',r=>venc(r.validade),'tag']}}
 };
-const ORDER=['painel','rh','operacional','escala','postos','headcount','motoristas','veiculos','abastecimentos','manutencoes','horas','ferias','treinamentos'];
-const NAV=['painel','rh','operacional','veiculos','abastecimentos','manutencoes','treinamentos'],RHK=['motoristas','ferias','horas'],OPK=['escala','postos','headcount'];
+const ORDER=['painel','rh','operacional','frota','inspecoes','cftv','escala','postos','headcount','motoristas','veiculos','abastecimentos','manutencoes','horas','ferias','treinamentos'];
+const NAV=['painel','rh','operacional','frota','abastecimentos','manutencoes','treinamentos'],RHK=['motoristas','ferias','horas'],OPK=['escala','postos','headcount'],FRK=['veiculos','inspecoes','cftv'];
 const D={};for(const k in S)D[k]=[];
 let sb=null,user=null,canWrite=true,loaded=0,cur='painel',month=today().slice(0,7);
 const $=id=>document.getElementById(id);
@@ -310,7 +322,7 @@ const byId=(k,id)=>D[k].find(r=>r.id===id);
 const refName=(k,id)=>{const r=byId(k,id);if(!r)return '';return k==='veiculos'?(r.placa||'')+(r.modelo?' · '+r.modelo:''):(r.nome||'')};
 const num=v=>{if(v===''||v==null)return '';if(typeof v==='number')return v;const s=String(v).trim().replace(/[R$\s]/g,'');const n=Number(s.includes(',')?s.replace(/\./g,'').replace(',','.'):s);return isFinite(n)?n:''};
 function toast(t){const m=$('msg');m.textContent=t;m.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>m.classList.remove('show'),2600)}
-const TAGC={'Vencido':'bad','Vence em 30 dias':'warn','Válido':'ok','Em gozo':'info','Programada':'warn','Concluída':'ok','Ativo':'ok','Férias':'info','Afastado':'warn','Desligado':'bad','Em operação':'ok','Em manutenção':'warn','Parado':'bad','Pendente':'warn','Aprovada':'ok','Recusada':'bad','Agendada':'warn','Treinamento mina / teste':'info','Contratação / teste':'warn','Treinamento garagem':'info','Reserva urbano':'info','Reserva Itabirito':'info','Em andamento':'info','Folga':'bad','Plantão':'warn','Manhã':'info','Tarde':'info','Noite':'info','Integral':'ok'};
+const TAGC={'Aprovado':'ok','Aprovado com ressalvas':'warn','Reprovado':'bad','Funcionando':'ok','Sem gravação':'warn','Com defeito':'bad','Com problema':'bad','OK':'ok','Vencido':'bad','Vence em 30 dias':'warn','Válido':'ok','Em gozo':'info','Programada':'warn','Concluída':'ok','Ativo':'ok','Férias':'info','Afastado':'warn','Desligado':'bad','Em operação':'ok','Em manutenção':'warn','Parado':'bad','Pendente':'warn','Aprovada':'ok','Recusada':'bad','Agendada':'warn','Treinamento mina / teste':'info','Contratação / teste':'warn','Treinamento garagem':'info','Reserva urbano':'info','Reserva Itabirito':'info','Em andamento':'info','Folga':'bad','Plantão':'warn','Manhã':'info','Tarde':'info','Noite':'info','Integral':'ok'};
 const tag=v=>v?`<span class="tag t-${TAGC[v]||'info'}">${esc(v)}</span>`:'';
 function cell(k,c,r){
  const sc=S[k],cf=sc.calc?.[c];
@@ -328,14 +340,24 @@ const label=(k,c)=>S[k].calc?.[c]?.[0]||S[k].f.find(x=>x[0]===c)?.[1]||c;
 function sorted(k){const s=S[k].sort,desc=s[0]==='-',f=desc?s.slice(1):s;return [...D[k]].sort((a,b)=>String(a[f]??'').localeCompare(String(b[f]??''),'pt-BR')*(desc?-1:1))}
 
 /* ---------- navegação ---------- */
-$('nav').insertAdjacentHTML('beforeend',NAV.map(k=>`<a href="#${k}" id="nv-${k}"><svg viewBox="0 0 24 24">${ICO[k]}</svg><span>${k==='painel'?'Painel':k==='rh'?'RH':k==='operacional'?'Operacional':S[k].t}</span></a>`).join('')+'<a href="#sair" class="out" id="nv-sair"><svg viewBox="0 0 24 24"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg><span>Sair</span></a>');
-function route(){const h=location.hash.slice(1);if(h==='sair'){history.replaceState(null,'',location.pathname);logout();return}cur=ORDER.includes(h)?h:'painel';for(const k of NAV)$('nv-'+k).classList.toggle('on',k===cur||(k==='rh'&&RHK.includes(cur))||(k==='operacional'&&OPK.includes(cur)));render();window.scrollTo(0,0)}
+$('nav').insertAdjacentHTML('beforeend',NAV.map(k=>`<a href="#${k}" id="nv-${k}"><svg viewBox="0 0 24 24">${ICO[k]}</svg><span>${k==='painel'?'Painel':k==='rh'?'RH':k==='operacional'?'Operacional':k==='frota'?'Frota':S[k].t}</span></a>`).join('')+'<a href="#sair" class="out" id="nv-sair"><svg viewBox="0 0 24 24"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg><span>Sair</span></a>');
+function route(){const h=location.hash.slice(1);if(h==='sair'){history.replaceState(null,'',location.pathname);logout();return}cur=ORDER.includes(h)?h:'painel';for(const k of NAV)$('nv-'+k).classList.toggle('on',k===cur||(k==='rh'&&RHK.includes(cur))||(k==='operacional'&&OPK.includes(cur))||(k==='frota'&&FRK.includes(cur)));render();window.scrollTo(0,0)}
 window.addEventListener('hashchange',route);
 const menu=o=>{document.body.classList.toggle('menu',o);$('mbtn').setAttribute('aria-expanded',o)};
 $('mbtn').onclick=()=>menu(!document.body.classList.contains('menu'));$('scrim').onclick=()=>menu(false);
 $('nav').addEventListener('click',e=>{if(e.target.closest('a'))menu(false)});
 const q={};let fTab='at';
-function render(){cur==='painel'?renderDash():cur==='rh'?renderRH():cur==='operacional'?renderOP():cur==='escala'?renderEscala():cur==='headcount'?renderHC():renderList(cur)}
+function render(){cur==='painel'?renderDash():cur==='rh'?renderRH():cur==='operacional'?renderOP():cur==='frota'?renderFrota():cur==='escala'?renderEscala():cur==='headcount'?renderHC():renderList(cur)}
+function renderFrota(){
+ const vs=D.veiculos,op=vs.filter(v=>v.status==='Em operação'||!v.status).length,mt=vs.filter(v=>v.status==='Em manutenção').length;
+ const m=today().slice(0,7),ins=D.inspecoes.filter(r=>(r.data||'').slice(0,7)===m),rep=D.inspecoes.filter(r=>r.resultado==='Reprovado').length;
+ const cOk=D.cftv.filter(r=>r.status==='Funcionando').length,cBad=D.cftv.filter(r=>r.status&&r.status!=='Funcionando').length;
+ const tiles=[['veiculos','Veículos',`${vs.length} veículos`,`${op} em operação · ${mt} em manutenção`],
+  ['inspecoes','Inspeção 360',`${ins.length} neste mês`,`${rep} reprovada${rep===1?'':'s'} no total`],
+  ['cftv','CFTV',`${cOk} funcionando`,`${cBad} com problema`]];
+ $('view').innerHTML=`<div class="top"><div><h1>Frota</h1><p>Veículos, inspeção 360 e CFTV</p></div></div>
+ <div class="hub">${tiles.map(x=>`<a class="tile" href="#${x[0]}"><svg viewBox="0 0 24 24">${ICO[x[0]]}</svg><b>${x[1]}</b><span>${esc(x[2])}</span><small>${esc(x[3])}</small></a>`).join('')}</div>`;
+}
 function renderOP(){
  const t=today(),cs=D.postos.map(p=>codeFor(p,t)).filter(Boolean),trab=cs.filter(c=>WORK.includes(c)).length,folga=cs.filter(c=>c==='F').length;
  const ppl=D.motoristas.filter(p=>p.status!=='Desligado');
@@ -536,7 +558,7 @@ function renderList(k){
  const isIn=r=>r.status==='Desligado',nIn=D.motoristas.filter(isIn).length;
  if(k==='motoristas')rows=rows.filter(r=>fTab==='in'?isIn(r):!isIn(r));
  if(term)rows=rows.filter(r=>sc.cols.map(c=>cell(k,c,r).replace(/<[^>]+>/g,'')).join(' ').toLowerCase().includes(term));
- $('view').innerHTML=`${RHK.includes(k)?'<a class="crumb" href="#rh">‹ RH</a>':OPK.includes(k)?'<a class="crumb" href="#operacional">‹ Operacional</a>':''}<div class="top"><div><h1>${esc(sc.t)}</h1><p>${esc(sc.sub)} · ${D[k].length} registro${D[k].length===1?'':'s'}</p></div>
+ $('view').innerHTML=`${RHK.includes(k)?'<a class="crumb" href="#rh">‹ RH</a>':OPK.includes(k)?'<a class="crumb" href="#operacional">‹ Operacional</a>':FRK.includes(k)?'<a class="crumb" href="#frota">‹ Frota</a>':''}<div class="top"><div><h1>${esc(sc.t)}</h1><p>${esc(sc.sub)} · ${D[k].length} registro${D[k].length===1?'':'s'}</p></div>
  <div class="tools"><input class="search" id="sq" type="search" placeholder="Buscar…" value="${esc(q[k]||'')}" aria-label="Buscar">
  <button id="bimp" ${canWrite?'':'disabled'}>Importar planilha</button><button id="bexp">Exportar Excel</button><button class="pri" id="bnew" ${canWrite?'':'disabled'}>+ Novo</button></div></div>
  ${k==='motoristas'?`<div class="seg" role="tablist"><button role="tab" data-t="at" class="${fTab==='at'?'on':''}" aria-selected="${fTab==='at'}">Ativos <span>${D.motoristas.length-nIn}</span></button><button role="tab" data-t="in" class="${fTab==='in'?'on':''}" aria-selected="${fTab==='in'}">Inativos <span>${nIn}</span></button></div>`:''}
