@@ -350,13 +350,13 @@ function sorted(k){const s=S[k].sort,desc=s[0]==='-',f=desc?s.slice(1):s;return 
 
 /* ---------- navegação ---------- */
 $('nav').insertAdjacentHTML('beforeend',NAV.map(k=>`<a href="#${k}" id="nv-${k}"><svg viewBox="0 0 24 24">${ICO[k]}</svg><span>${k==='painel'?'Painel':k==='rh'?'RH':k==='operacional'?'Operacional':k==='frota'?'Frota':S[k].t}</span></a>`).join('')+'<a href="#sair" class="out" id="nv-sair"><svg viewBox="0 0 24 24"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg><span>Sair</span></a>');
-function route(){IR=null;const h=location.hash.slice(1);if(h==='sair'){history.replaceState(null,'',location.pathname);logout();return}cur=ORDER.includes(h)?h:'painel';for(const k of NAV)$('nv-'+k).classList.toggle('on',k===cur||(k==='rh'&&RHK.includes(cur))||(k==='operacional'&&OPK.includes(cur))||(k==='frota'&&FRK.includes(cur)));render();window.scrollTo(0,0)}
+function route(){IR=null;insList=false;const h=location.hash.slice(1);if(h==='sair'){history.replaceState(null,'',location.pathname);logout();return}cur=ORDER.includes(h)?h:'painel';for(const k of NAV)$('nv-'+k).classList.toggle('on',k===cur||(k==='rh'&&RHK.includes(cur))||(k==='operacional'&&OPK.includes(cur))||(k==='frota'&&FRK.includes(cur)));render();window.scrollTo(0,0)}
 window.addEventListener('hashchange',route);
 const menu=o=>{document.body.classList.toggle('menu',o);$('mbtn').setAttribute('aria-expanded',o)};
 $('mbtn').onclick=()=>menu(!document.body.classList.contains('menu'));$('scrim').onclick=()=>menu(false);
 $('nav').addEventListener('click',e=>{if(e.target.closest('a'))menu(false)});
 const q={};let fTab='at';
-function render(){cur==='painel'?renderDash():cur==='rh'?renderRH():cur==='operacional'?renderOP():cur==='frota'?renderFrota():cur==='escala'?renderEscala():cur==='headcount'?renderHC():cur==='inspecoes'&&IR?renderInsp():renderList(cur)}
+function render(){cur==='painel'?renderDash():cur==='rh'?renderRH():cur==='operacional'?renderOP():cur==='frota'?renderFrota():cur==='escala'?renderEscala():cur==='headcount'?renderHC():cur==='inspecoes'&&!insList?(IR?renderInsp():openInsp(null)):renderList(cur)}
 function renderFrota(){
  const vs=D.veiculos,op=vs.filter(v=>v.status==='Em operação'||!v.status).length,mt=vs.filter(v=>v.status==='Em manutenção').length;
  const m=today().slice(0,7),ins=D.inspecoes.filter(r=>(r.data||'').slice(0,7)===m),rep=D.inspecoes.filter(r=>inspRes(r)==='Com pendências').length;
@@ -569,17 +569,17 @@ const ikey=(s,g,i)=>(s+'|'+g+'|'+i);
 const IKEYS=[];for(const [sn,cols] of INSP)if(cols)for(const col of cols)for(const [g,its] of col)for(const i of its)IKEYS.push(ikey(sn,g,i));
 function inspCount(r){const it=r.itens||{};let ok=0,nok=0;for(const k of IKEYS){if(it[k]==='ok')ok++;else if(it[k]==='nok')nok++}return {ok,nok,vazio:IKEYS.length-ok-nok}}
 function inspRes(r){const c=inspCount(r);return c.nok?'Com pendências':c.vazio?'Incompleta':'Sem pendências'}
-let IR=null;
-function openInsp(id){const r=id?byId('inspecoes',id):null;IR={id:id||null,data:r?.data||today(),veiculo:r?.veiculo||'',km:r?.km??'',km_prev:r?.km_prev??'',motorista:r?.motorista||'',obs:r?.obs||'',itens:{...(r?.itens||{})}};renderInsp()}
+let IR=null,insList=false;
+function openInsp(id){insList=false;const r=id?byId('inspecoes',id):null;IR={id:id||null,data:r?.data||today(),veiculo:r?.veiculo||'',km:r?.km??'',km_prev:r?.km_prev??'',motorista:r?.motorista||'',obs:r?.obs||'',itens:{...(r?.itens||{})}};renderInsp()}
 function renderInsp(){
  const r=IR,vs=[...D.veiculos].sort((a,b)=>refName('veiculos',a.id).localeCompare(refName('veiculos',b.id),'pt-BR')),ms=D.motoristas.filter(m=>m.status!=='Desligado'||m.id===r.motorista).sort((a,b)=>String(a.nome).localeCompare(b.nome,'pt-BR'));
  const v=byId('veiculos',r.veiculo);
  const grp=(sn,g,its,yn)=>`<table class="ck"><tr><th>${esc(g)}${yn?'<small>Alguma luz acesa?</small>':''}</th><th class="o">${yn?'NÃO':'OK'}</th><th class="o">${yn?'SIM':'NÃO OK'}</th></tr>${its.map(i=>{const k=ikey(sn,g,i),val=r.itens[k];return `<tr><td>${esc(i)}</td><td class="o ${val==='ok'?'on-ok':''}" data-k="${esc(k)}" data-v="ok">${val==='ok'?'X':''}</td><td class="o ${val==='nok'?'on-nok':''}" data-k="${esc(k)}" data-v="nok">${val==='nok'?'X':''}</td></tr>`}).join('')}</table>`;
  const sec=([sn,cols,big])=>!cols?`<h2 class="ckh big">${esc(sn)}</h2>`:`<h2 class="ckh${big?' big':''}">${esc(sn)}</h2><div class="ckg">${cols.map(col=>`<div>${col.map(([g,its,yn])=>grp(sn,g,its,yn)).join('')}</div>`).join('')}</div>`;
  const c=inspCount(r);
- $('view').innerHTML=`<a class="crumb" href="#inspecoes" id="ibk">‹ Inspeção 360</a>
+ $('view').innerHTML=`<a class="crumb" href="#frota">‹ Frota</a>
  <div class="top"><div><h1>${r.id?'Inspeção 360':'Nova inspeção 360'}</h1><p id="icnt">${c.ok} OK · ${c.nok} NÃO OK · ${c.vazio} sem marcar</p></div>
- <div class="tools"><button id="iall" ${canWrite?'':'disabled'}>Marcar vazios como OK</button>${r.id&&canWrite?'<button class="danger" id="idel">Excluir</button>':''}<button class="pri" id="isave" ${canWrite?'':'disabled'}>Salvar</button></div></div>
+ <div class="tools"><button id="ilst">Inspeções salvas (${D.inspecoes.length})</button>${r.id?'<button id="inew">+ Nova inspeção</button>':''}<button id="iall" ${canWrite?'':'disabled'}>Marcar vazios como OK</button>${r.id&&canWrite?'<button class="danger" id="idel">Excluir</button>':''}<button class="pri" id="isave" ${canWrite?'':'disabled'}>Salvar</button></div></div>
  <div class="ckform">
   <div class="ckhd">
    <label>Número (veículo) *<select id="i-veiculo"><option value="">—</option>${vs.map(x=>`<option value="${esc(x.id)}" ${x.id===r.veiculo?'selected':''}>${esc(refName('veiculos',x.id))}</option>`).join('')}</select></label>
@@ -604,11 +604,11 @@ function renderInsp(){
   const o={data:r.data,veiculo:r.veiculo,km:num(r.km),km_prev:num(r.km_prev),motorista:r.motorista,obs:r.obs.trim(),itens:r.itens,atualizado:new Date().toISOString()};
   try{if(r.id)await api.set('inspecoes',r.id,o);else await api.add('inspecoes',o);await bumpKm(o);
    if(o.km_prev!==''){const vv=byId('veiculos',o.veiculo);if(vv&&vv.prox_rev_km!==o.km_prev)try{await api.patch('veiculos',vv.id,{prox_rev_km:o.km_prev})}catch(e){}}
-   IR=null;toast('Inspeção salva.');location.hash==='#inspecoes'?render():location.hash='#inspecoes'}catch(e){toast('Não foi possível salvar. Tente de novo.')}};
+   IR=null;insList=true;toast('Inspeção salva.');render()}catch(e){toast('Não foi possível salvar. Tente de novo.')}};
  $('isave').onclick=save;$('isave2').onclick=save;
- $('ibk').onclick=e=>{e.preventDefault();IR=null;render()};
+ $('ilst').onclick=()=>{IR=null;insList=true;render();window.scrollTo(0,0)};if($('inew'))$('inew').onclick=()=>openInsp(null);
  if($('idel')){let arm=false;$('idel').onclick=async()=>{if(!arm){arm=true;$('idel').textContent='Confirmar exclusão';$('idel').classList.add('arm');return}
-  try{await api.del('inspecoes',r.id);IR=null;render();toast('Excluída.')}catch(e){toast('Não foi possível excluir.')}}}
+  try{await api.del('inspecoes',r.id);IR=null;insList=true;render();toast('Excluída.')}catch(e){toast('Não foi possível excluir.')}}}
  window.scrollTo(0,0);
 }
 
