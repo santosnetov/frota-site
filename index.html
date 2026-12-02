@@ -324,15 +324,12 @@ function renderEscala(){
  const wl=d=>WL[new Date(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10)).getDay()];
  const head=g=>`<tr class="gh"><th class="sx s3" colspan="3">${esc(g.n)}</th>${ds.map(d=>`<th class="${d===t?'hoje':''} ${wl(d)==='D'?'dom':''}">${wl(d)}<br>${+d.slice(8)}</th>`).join('')}</tr>`;
  const row=p=>`<tr><td class="sx c1">${esc(p.contrato||'')}</td><td class="sx c2">${esc(p.turma||'')}</td><th class="sx c3"><button class="pn" data-p="${esc(p.id)}" title="${esc(refName('motoristas',p.motorista))}">${esc(refName('motoristas',p.motorista)||'—')}</button></th>${ds.map(d=>{const c=codeFor(p,d),ex=D.escala.some(e=>e.motorista===p.motorista&&e.data===d);return `<td class="${d===t?'hoje':''}"><button class="cd ${cc(c)} ${ex?'ex':''}" data-p="${esc(p.id)}" data-d="${d}" title="${esc(CODES[c]||'')}">${esc(c)}</button></td>`}).join('')}</tr>`;
- const tot=k=>ds.map(d=>D.postos.filter(p=>codeFor(p,d)===k).length);
  const [y,mm]=em.split('-');
  $('view').innerHTML=`<a class="crumb" href="#operacional">‹ Operacional</a><div class="top"><div><h1>Escala de ${mName(em).split('/')[0]}/${y}</h1><p>${D.postos.length} motoristas na escala · ${G.length} roteiros</p></div>
  <div class="tools"><button id="wp">‹ Mês anterior</button><button id="wt">Este mês</button><button id="wn">Próximo ›</button></div></div>
  <div class="tools" style="margin:-8px 0 16px"><button class="pri" id="bnp" ${canWrite?'':'disabled'}>+ Motorista na escala</button><button id="bimpx" ${canWrite?'':'disabled'}>Importar escala do Excel</button><button id="bexpx">Exportar Excel</button><a class="btn" href="#postos" style="display:inline-flex;align-items:center;text-decoration:none">Escala fixa (lista)</a></div>
  <div class="leg">${Object.entries(CODES).map(([k,v])=>`<span><i class="cd ${cc(k)}">${k}</i>${v}</span>`).join('')}</div>
- ${D.postos.length?`<div class="scroll esc-wrap"><table class="mes">${G.map(g=>head(g)+g.ps.map(row).join('')).join('<tr class="sp"><td colspan="3"></td></tr>')}
- <tr class="sp"><td colspan="3"></td></tr><tr class="gh"><th class="sx s3" colspan="3">Total do dia</th>${ds.map(d=>`<th class="${d===t?'hoje':''}">${+d.slice(8)}</th>`).join('')}</tr>
- ${[['M','Dia (M)'],['N','Noite (N)'],['T/N','Tarde/Noite'],['F','Folga']].map(([k,l])=>`<tr class="tot"><th class="sx s3" colspan="3">${l}</th>${tot(k).map((v,i)=>`<td class="${ds[i]===t?'hoje':''}">${v}</td>`).join('')}</tr>`).join('')}</table></div>
+ ${D.postos.length?`<div class="scroll esc-wrap"><table class="mes">${G.map(g=>head(g)+g.ps.map(row).join('')).join('<tr class="sp"><td colspan="3"></td></tr>')}</table></div>
  <p class="note">Toque num dia para trocar o código (falta, atestado, troca de turno…). Toque no nome para mudar roteiro, turma, regime ou início do ciclo. Férias lançadas em RH aparecem sozinhas como FE.</p>`
  :`<div class="empty">A escala ainda está vazia. Use “Importar escala do Excel” para trazer a sua planilha (ex.: a aba da escala do mês), ou “+ Motorista na escala”.</div>`}`;
  const mv=n=>{const d=new Date(+y,+mm-1+n,1);em=ld(d).slice(0,7);renderEscala()};
