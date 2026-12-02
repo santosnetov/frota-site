@@ -487,12 +487,8 @@ function renderHC(){
  <table class="xs fer"><colgroup><col class="c-ct"><col class="c-tu"><col class="c-nm"><col class="c-tu"></colgroup>
  <tr><th colspan="4" class="fh">FERISTAS - 3 SAÍDAS POR MÊS</th></tr><tr class="fh2"><th colspan="2">MINA</th><th>MOTORISTA</th><th class="tn">TURNO</th></tr>
  ${[...fer,...Array(Math.max(0,5-fer.length)).fill(null)].map(p=>p?`<tr><td colspan="2">${esc(p.contrato||'')}</td><td class="nm" data-p="${esc(p.id)}">${nm(p)}</td><td>${esc(p.turma||p.turno||'')}</td></tr>`:'<tr><td colspan="2"></td><td></td><td></td></tr>').join('')}</table>
- <div class="imp">IMPORTANTE</div>
- <table class="xs impt"><colgroup><col class="c-lb"><col class="c-nm"></colgroup>
- ${[['FÉRIAS HOJE',ferHoje.map(f=>({nome:refName('motoristas',f.motorista),obs:'até '+fd(f.fim)}))],...imp].map(([l,ms])=>{const rows=[...ms,...Array(Math.max(0,4-ms.length)).fill(null)];
-  return `<tbody class="ib">${rows.map((m,i)=>`<tr>${i?'':`<th rowspan="${rows.length}">${l}</th>`}<td>${m?esc(m.nome)+(m.obs?' - '+esc(m.obs):''):''}</td></tr>`).join('')}</tbody><tbody class="gap"><tr><td colspan="2"></td></tr></tbody>`}).join('')}
- </table></div></div>
- <p class="note">Toque num motorista ou numa vaga (vermelho) para editar o posto. As listas do “Importante” vêm da Situação no cadastro do funcionário (RH › Funcionários); a observação do funcionário aparece ao lado do nome.</p>`;
+ </div></div>
+ <p class="note">Toque num motorista ou numa vaga (vermelho) para editar o posto.</p>`;
  $('bnv').onclick=()=>openForm('postos');
  for(const td of document.querySelectorAll('.xl td[data-p]'))td.onclick=()=>openForm('postos',td.dataset.p);
  const wr=document.querySelector('.esc-wrap');if(wr)dragScroll(wr);
@@ -502,7 +498,6 @@ function renderHC(){
   for(const b of blocks){aoa.push(['ROTEIRO / CONTRATO',b.L?.[0]||'','MOTORISTA',...(b.R?['ROTEIRO / CONTRATO',b.R[0],'MOTORISTA']:[])]);
    const n=Math.max(b.L?.[1].length||0,b.R?.[1].length||0);for(let i=0;i<n;i++){const a=b.L?.[1][i],c=b.R?.[1][i];aoa.push([a?.contrato||'',a?.turma||'',nmx(a),...(b.R?[c?.contrato||'',c?.turma||'',nmx(c)]:[])])}aoa.push([])}
   aoa.push(['FERISTAS - 3 SAÍDAS POR MÊS']);aoa.push(['MINA','','MOTORISTA','TURNO']);for(const p of fer)aoa.push([p.contrato||'','',nmx(p),p.turma||p.turno||'']);aoa.push([]);
-  aoa.push(['IMPORTANTE']);for(const [l,ms] of imp){aoa.push([l,'',ms[0]?.nome||'']);for(const m of ms.slice(1))aoa.push(['','',m.nome])}
   const wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet(aoa);ws['!cols']=[{wch:20},{wch:15},{wch:40},{wch:20},{wch:15},{wch:40}];XLSX.utils.book_append_sheet(wb,ws,'Headcount');saveX(wb,'headcount-'+t+'.xlsx')};
 }
 
