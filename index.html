@@ -94,22 +94,69 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .banner:empty{display:none}
 .scroll{overflow-x:auto}
 .note{color:var(--mute);font-size:14px}
+.seg{display:inline-flex;background:var(--panel);border-radius:10px;padding:4px;gap:4px;margin:-6px 0 16px}
+.seg button{border:0;background:none;min-width:120px}.seg button.on{background:var(--bg);box-shadow:0 1px 3px #0002;color:var(--acc)}
+.seg span{font-size:13px;color:var(--mute);margin-left:4px}
+.esc-wrap{cursor:grab;user-select:none}.esc-wrap.drag{cursor:grabbing}.esc-wrap.drag *{cursor:grabbing}
+.mes{border-collapse:separate;border-spacing:0;font-size:13px;min-width:100%}
+.mes th,.mes td{padding:1px;text-align:center;border-bottom:1px solid var(--line)}
+.mes .gh th{background:var(--side);color:var(--sideink);font-size:11px;font-weight:600;line-height:1.15;padding:4px 1px;min-width:30px}
+.mes .gh th.dom{color:#ffb199}.mes .gh th.hoje{background:var(--acc)}
+.mes th.sx{position:sticky;left:0;z-index:2;text-align:left;min-width:190px;max-width:230px;background:var(--bg);padding:2px 6px}
+.mes .gh th.sx{background:var(--side);font-size:13px;font-family:"Barlow Condensed",sans-serif;font-weight:700;letter-spacing:.2px}
+.mes td.hoje{background:color-mix(in srgb,var(--acc) 14%,transparent)}
+.mes .sp td{border:0;height:14px}
+.mes .tot th,.mes .tot td{font-weight:600;color:var(--mute);font-variant-numeric:tabular-nums}
+.pn{all:unset;cursor:pointer;display:block;width:100%}.pn b{display:block;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pn small{color:var(--mute);font-size:11px}
+.pn:focus-visible{outline:2px solid var(--acc2)}
+.cd{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;min-height:0;padding:0;border-radius:5px;border:0;font:700 11px Barlow,sans-serif;cursor:pointer;background:transparent;color:var(--ink)}
+.cd.ex{box-shadow:inset 0 0 0 2px var(--acc)}
+.c-M{background:#ffe08a;color:#3d2e00}.c-N{background:#2c3f7a;color:#fff}.c-TN{background:#8e6bd1;color:#fff}.c-F{background:light-dark(#e9ecea,#2a3331);color:var(--mute)}
+.c-FE{background:#2e9e5b;color:#fff}.c-AT{background:#f2a33a;color:#2b1800}.c-FA{background:#d93b2b;color:#fff}.c-TR{background:#3a8fd9;color:#fff}.c-AF{background:#7d5a3c;color:#fff}
+.leg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-bottom:12px;font-size:13px;color:var(--mute)}.leg span{display:inline-flex;align-items:center;gap:5px}.leg .cd{cursor:default;width:26px;height:22px}
+.pkb{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin:14px 0}
+.pkb .cd{width:auto;height:58px;flex-direction:column;font-size:16px;gap:2px}.pkb .cd small{font:500 12px Barlow,sans-serif;opacity:.9}
+.grid-esc{min-width:760px;border-collapse:separate;border-spacing:0}
+.grid-esc th,.grid-esc td{border-bottom:1px solid var(--line);padding:6px;vertical-align:top}
+.grid-esc thead th{text-align:center}.grid-esc tbody th{text-align:left;font-weight:600;color:var(--ink);font-size:14px;white-space:normal;min-width:120px;position:sticky;left:0;background:var(--bg);z-index:1}
+.grid-esc tbody tr{cursor:default}.grid-esc tbody tr:hover{background:none}
+.grid-esc .hoje{background:color-mix(in srgb,var(--acc) 9%,transparent)}
+.grid-esc .tot th,.grid-esc .tot td{font-weight:600;text-align:center;color:var(--mute)}
+.esc{display:block;width:100%;min-height:36px;padding:4px 6px;margin-bottom:4px;font-size:13px;border-radius:6px;background:var(--panel);border:1px solid var(--line);line-height:1.2}
+.esc small{display:block;font-weight:500;color:var(--mute);font-size:12px}
+.esc.off{opacity:.55}.esc.add{border-style:dashed;color:var(--mute);background:none;min-height:32px}
+.hub{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px}
+.tile{display:grid;gap:4px;padding:22px;border-radius:14px;background:var(--panel);color:var(--ink);text-decoration:none;border:2px solid transparent;min-height:180px;align-content:start}
+.tile:hover,.tile:focus-visible{border-color:var(--acc);outline:none}
+.tile svg{width:52px;height:52px;fill:none;stroke:var(--acc);stroke-width:1.6;margin-bottom:10px}
+.tile b{font:700 26px/1.1 "Barlow Condensed",sans-serif}.tile span{font-weight:600}.tile small{color:var(--mute);font-size:14px}
+.crumb{display:inline-flex;align-items:center;min-height:44px;color:var(--acc2);font-weight:600;text-decoration:none;margin:-10px 0 4px}
+.mbar{display:none;position:sticky;top:0;z-index:30;background:var(--side);color:var(--sideink);align-items:center;gap:8px;padding:6px 10px;padding-top:calc(6px + env(safe-area-inset-top))}
+.mbar button{background:none;border:0;color:inherit;font-size:26px;min-width:44px;padding:0}
+.mbar b{font:700 20px "Barlow Condensed",sans-serif}
+.scrim{display:none;position:fixed;inset:0;background:#0007;z-index:34}
+@media(prefers-reduced-motion:reduce){nav.side{transition:none}}
 .login{position:fixed;inset:0;z-index:40;background:var(--side);display:flex;align-items:center;justify-content:center;padding:16px}
 .login.hide{display:none}
 .lbox{background:var(--bg);border-radius:16px;padding:28px;width:min(400px,100%);display:grid;gap:14px}
 .lbox h1{font-size:34px}.lbox label{display:grid;gap:4px;font-weight:600;font-size:14px}
 .lerr{color:var(--bad);font-size:14px;min-height:1.2em;margin:0}
 nav a.out{margin-top:auto;opacity:.8}
-@media(max-width:860px){
+@media(max-width:860px){.app{grid-template-columns:190px minmax(0,1fr)}nav.side{padding:18px 8px}.brand{font-size:20px}}
+@media(max-width:600px){
  .app{grid-template-columns:minmax(0,1fr)}
- nav.side{position:fixed;top:auto;bottom:0;left:0;right:0;height:auto;flex-direction:row;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:10;overflow-x:auto;gap:2px;scrollbar-width:none}
- .brand{display:none}
- nav a{flex-direction:column;gap:2px;font-size:12px;padding:6px 8px;flex:1 0 auto;justify-content:center}
+ .mbar{display:flex}
+ nav.side{position:fixed;top:0;left:0;bottom:0;width:min(280px,82vw);height:100dvh;z-index:35;transform:translateX(-105%);transition:transform .2s;overflow-y:auto;padding:22px 14px calc(14px + env(safe-area-inset-bottom))}
+ body.menu nav.side{transform:none;box-shadow:0 0 40px #0008}
+ body.menu .scrim{display:block}
+ main{padding-bottom:40px}
  .search{width:100%}
 }
 @media(max-width:600px){
+ .tools>*{flex:1 1 calc(50% - 8px)}.tools .search{flex-basis:100%}.tools .btn{justify-content:center}
+ .mes th.sx{min-width:120px;max-width:130px}.pn b{font-size:12px}.pn small{display:none}
  .form{grid-template-columns:minmax(0,1fr)}
- .tools{width:100%}.tools button{flex:1}
+ .tools{width:100%}
  table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}
  .stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}
  .stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-size:13px}
@@ -125,6 +172,7 @@ nav a.out{margin-top:auto;opacity:.8}
 <label>Usuário<input id="lu" autocomplete="username" required autocapitalize="none"></label>
 <label>Senha<input id="lp" type="password" autocomplete="current-password" required></label>
 <button class="pri" id="lb">Entrar</button><p class="lerr" id="le" role="alert"></p></form></div>
+<div class="mbar"><button id="mbtn" aria-label="Abrir menu" aria-expanded="false">☰</button><b>Off Road Rio Negro</b></div><div class="scrim" id="scrim"></div>
 <div class="app">
 <nav class="side" id="nav"><div class="brand">Off Road Rio Negro<small>Gestão da frota e equipe</small></div></nav>
 <main>
@@ -133,21 +181,23 @@ nav a.out{margin-top:auto;opacity:.8}
 </main>
 </div>
 <div class="ov" id="ov"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mt"><form id="mf"><h2 id="mt"></h2><div class="form" id="mfields"></div><div class="mfoot"><div><button type="button" class="danger" id="mdel">Excluir</button></div><div class="tools"><button type="button" id="mcancel">Cancelar</button><button class="pri" id="msave">Salvar</button></div></div></form></div></div>
+<div class="ov" id="pk"><div class="modal"><h2 id="pkT"></h2><p class="note" id="pkN"></p><div class="pkb" id="pkB"></div><div class="mfoot"><button type="button" id="pkR">Voltar ao padrão</button><button type="button" id="pkX">Fechar</button></div></div></div>
+<input type="file" id="fileEsc" accept=".xlsx,.xls" hidden>
 <input type="file" id="fileIn" accept=".xlsx,.xls,.csv" hidden>
 <div class="msg" id="msg" role="status"></div>
 <script>
 {
-const ICO={painel:'<path d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-4H4zM14 4v4h6V4z"/>',motoristas:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 4.5a3.5 3.5 0 010 7M18 14.8c2 .7 3.2 2.5 3.5 5.2"/>',veiculos:'<path d="M3 16V9l2.5-4h9L18 9h2.5L22 12v4M3 16h19M6.5 19a2 2 0 100-4 2 2 0 000 4zM17.5 19a2 2 0 100-4 2 2 0 000 4zM5.5 9H18"/>',abastecimentos:'<path d="M4 21V5a2 2 0 012-2h6a2 2 0 012 2v16M3 21h12M6 8h6M14 10h2.5a1.5 1.5 0 011.5 1.5V17a1.5 1.5 0 003 0V8l-3-3"/>',manutencoes:'<path d="M14.5 6.5a4 4 0 00-5.3 5.3L3.5 17.5l3 3 5.7-5.7a4 4 0 005.3-5.3l-2.5 2.5-2.5-.5-.5-2.5z"/>',horas:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',ferias:'<path d="M4 20h16M12 20V9M12 9c-3-4-7-3-8-1 3-1 5 0 8 1zM12 9c3-4 7-3 8-1-3-1-5 0-8 1zM12 9c0-3 2-5 4-5"/>',treinamentos:'<path d="M2 9l10-5 10 5-10 5zM6 11v5c3 2.5 9 2.5 12 0v-5M22 9v6"/>'};
-const today=()=>new Date().toISOString().slice(0,10);
+const ICO={escala:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h3M14 14h3M7 17.5h3"/>',headcount:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',operacional:'<path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/><circle cx="12" cy="12" r="3.5"/>',rh:'<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M9 6V4h6v2M3 12h18M11 12v2h2v-2"/>',painel:'<path d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-4H4zM14 4v4h6V4z"/>',motoristas:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 4.5a3.5 3.5 0 010 7M18 14.8c2 .7 3.2 2.5 3.5 5.2"/>',veiculos:'<path d="M3 16V9l2.5-4h9L18 9h2.5L22 12v4M3 16h19M6.5 19a2 2 0 100-4 2 2 0 000 4zM17.5 19a2 2 0 100-4 2 2 0 000 4zM5.5 9H18"/>',abastecimentos:'<path d="M4 21V5a2 2 0 012-2h6a2 2 0 012 2v16M3 21h12M6 8h6M14 10h2.5a1.5 1.5 0 011.5 1.5V17a1.5 1.5 0 003 0V8l-3-3"/>',manutencoes:'<path d="M14.5 6.5a4 4 0 00-5.3 5.3L3.5 17.5l3 3 5.7-5.7a4 4 0 005.3-5.3l-2.5 2.5-2.5-.5-.5-2.5z"/>',horas:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',ferias:'<path d="M4 20h16M12 20V9M12 9c-3-4-7-3-8-1 3-1 5 0 8 1zM12 9c3-4 7-3 8-1-3-1-5 0-8 1zM12 9c0-3 2-5 4-5"/>',treinamentos:'<path d="M2 9l10-5 10 5-10 5zM6 11v5c3 2.5 9 2.5 12 0v-5M22 9v6"/>'};
+const ld=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>ld(new Date());
 const S={
- motoristas:{t:'Equipe',sub:'Quadro de funcionários e headcount',one:'pessoa',sort:'nome',f:[
+ motoristas:{t:'Funcionários',sub:'Quadro de funcionários e headcount',one:'pessoa',sort:'nome',f:[
   ['nome','Nome completo','text',{req:1}],['matricula','Matrícula','text'],
   ['funcao','Função','sel',['Motorista','Motorista líder','Mecânico','Supervisor','Administrativo','Outro']],
   ['status','Situação','sel',['Ativo','Férias','Afastado','Desligado']],
-  ['admissao','Data de admissão','date'],['telefone','Telefone','text'],
-  ['cnh_cat','Categoria da CNH','sel',['','B','C','D','E','AB','AC','AD','AE']],['cnh_val','Validade da CNH','date'],
-  ['veiculo','Veículo habitual','ref','veiculos'],['obs','Observações','area']],
-  cols:['nome','matricula','funcao','status','cnh_val','veiculo']},
+  ['admissao','Data de admissão','date'],['deslig','Data de desligamento','date'],['telefone','Telefone','text'],
+  ['obs','Observações','area']],
+  cols:['nome','matricula','funcao','status','admissao','telefone']},
  veiculos:{t:'Veículos',sub:'Frota, quilometragem e documentação',one:'veículo',sort:'placa',f:[
   ['placa','Placa','text',{req:1}],['modelo','Modelo','text'],['ano','Ano','num'],
   ['tipo','Tipo','sel',['Caminhonete 4x4','Caminhão','Van','Ônibus','Carro','Moto','Outro']],
@@ -178,6 +228,17 @@ const S={
   cols:['motorista','inicio','fim','dias','sit'],
   calc:{dias:['Dias',r=>r.inicio&&r.fim?Math.round((new Date(r.fim)-new Date(r.inicio))/864e5)+1:'','num'],
         sit:['Situação',r=>{const t=today();return !r.inicio?'':t<r.inicio?'Programada':t>r.fim?'Concluída':'Em gozo'},'tag']}},
+ postos:{t:'Escala fixa',sub:'Quem está em cada roteiro, turma e regime',one:'posto na escala',sort:'ordem',f:[
+  ['grupo','Roteiro / grupo (ex.: PICO DIA)','text',{req:1}],['contrato','Contrato (ex.: MINA, INFRA)','text'],
+  ['turma','Turma','sel',['A','B','C','D','A/B','C/D','']],['motorista','Motorista','ref','motoristas',{req:1}],
+  ['turno','Turno quando trabalha','sel',['M','N','T/N']],['regime','Regime','sel',['3x3','2x2','4x4','5x2','6x1','1x1']],
+  ['base','Início do ciclo (um dia que foi o 1º de trabalho)','date',{req:1}],['inicio','Entrou na escala em','date'],['fim','Saiu da escala em','date'],
+  ['ordem','Ordem na tela','num'],['obs','Observações','area']],
+  cols:['grupo','contrato','turma','motorista','turno','regime','base']},
+ escala:{t:'Alterações na escala',sub:'Trocas, faltas, atestados e folgas fora do padrão',one:'alteração',sort:'-data',f:[
+  ['data','Data','date',{req:1,def:today}],['motorista','Motorista','ref','motoristas',{req:1}],
+  ['codigo','Código','sel',['M','N','T/N','F','FE','AT','FA','TR','AF']],['obs','Observações','area']],
+  cols:['data','motorista','codigo','obs']},
  treinamentos:{t:'Treinamentos',sub:'Cursos, certificados e validades',one:'treinamento',sort:'-data',f:[
   ['motorista','Funcionário','ref','motoristas',{req:1}],
   ['curso','Curso','sel',['Direção defensiva','Direção off-road 4x4','MOPP','Primeiros socorros','Transporte coletivo','NR-11','NR-35','Integração','Outro']],
@@ -185,20 +246,21 @@ const S={
   cols:['motorista','curso','data','validade','sit'],
   calc:{sit:['Situação',r=>venc(r.validade),'tag']}}
 };
-const ORDER=['painel','motoristas','veiculos','abastecimentos','manutencoes','horas','ferias','treinamentos'];
+const ORDER=['painel','rh','operacional','escala','postos','headcount','motoristas','veiculos','abastecimentos','manutencoes','horas','ferias','treinamentos'];
+const NAV=['painel','rh','operacional','veiculos','abastecimentos','manutencoes','treinamentos'],RHK=['motoristas','ferias','horas'],OPK=['escala','postos','headcount'];
 const D={};for(const k in S)D[k]=[];
 let sb=null,user=null,canWrite=true,loaded=0,cur='painel',month=today().slice(0,7);
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nf=new Intl.NumberFormat('pt-BR',{maximumFractionDigits:1}),bf=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
 const fd=d=>d&&/^\d{4}-\d\d-\d\d/.test(d)?d.slice(8,10)+'/'+d.slice(5,7)+'/'+d.slice(0,4):(d||'');
-const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
+const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return ld(d)};
 function venc(d){if(!d)return '';const t=today();return d<t?'Vencido':d<=addDays(30)?'Vence em 30 dias':'Válido'}
 const byId=(k,id)=>D[k].find(r=>r.id===id);
 const refName=(k,id)=>{const r=byId(k,id);if(!r)return '';return k==='veiculos'?(r.placa||'')+(r.modelo?' · '+r.modelo:''):(r.nome||'')};
 const num=v=>{if(v===''||v==null)return '';if(typeof v==='number')return v;const s=String(v).trim().replace(/[R$\s]/g,'');const n=Number(s.includes(',')?s.replace(/\./g,'').replace(',','.'):s);return isFinite(n)?n:''};
 function toast(t){const m=$('msg');m.textContent=t;m.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>m.classList.remove('show'),2600)}
-const TAGC={'Vencido':'bad','Vence em 30 dias':'warn','Válido':'ok','Em gozo':'info','Programada':'warn','Concluída':'ok','Ativo':'ok','Férias':'info','Afastado':'warn','Desligado':'bad','Em operação':'ok','Em manutenção':'warn','Parado':'bad','Pendente':'warn','Aprovada':'ok','Recusada':'bad','Agendada':'warn','Em andamento':'info'};
+const TAGC={'Vencido':'bad','Vence em 30 dias':'warn','Válido':'ok','Em gozo':'info','Programada':'warn','Concluída':'ok','Ativo':'ok','Férias':'info','Afastado':'warn','Desligado':'bad','Em operação':'ok','Em manutenção':'warn','Parado':'bad','Pendente':'warn','Aprovada':'ok','Recusada':'bad','Agendada':'warn','Em andamento':'info','Folga':'bad','Plantão':'warn','Manhã':'info','Tarde':'info','Noite':'info','Integral':'ok'};
 const tag=v=>v?`<span class="tag t-${TAGC[v]||'info'}">${esc(v)}</span>`:'';
 function cell(k,c,r){
  const sc=S[k],cf=sc.calc?.[c];
@@ -216,26 +278,190 @@ const label=(k,c)=>S[k].calc?.[c]?.[0]||S[k].f.find(x=>x[0]===c)?.[1]||c;
 function sorted(k){const s=S[k].sort,desc=s[0]==='-',f=desc?s.slice(1):s;return [...D[k]].sort((a,b)=>String(a[f]??'').localeCompare(String(b[f]??''),'pt-BR')*(desc?-1:1))}
 
 /* ---------- navegação ---------- */
-$('nav').insertAdjacentHTML('beforeend',ORDER.map(k=>`<a href="#${k}" id="nv-${k}"><svg viewBox="0 0 24 24">${ICO[k]}</svg><span>${k==='painel'?'Painel':S[k].t}</span></a>`).join('')+'<a href="#sair" class="out" id="nv-sair"><svg viewBox="0 0 24 24"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg><span>Sair</span></a>');
-function route(){const h=location.hash.slice(1);if(h==='sair'){history.replaceState(null,'',location.pathname);logout();return}cur=ORDER.includes(h)?h:'painel';for(const k of ORDER)$('nv-'+k).classList.toggle('on',k===cur);render();window.scrollTo(0,0)}
+$('nav').insertAdjacentHTML('beforeend',NAV.map(k=>`<a href="#${k}" id="nv-${k}"><svg viewBox="0 0 24 24">${ICO[k]}</svg><span>${k==='painel'?'Painel':k==='rh'?'RH':k==='operacional'?'Operacional':S[k].t}</span></a>`).join('')+'<a href="#sair" class="out" id="nv-sair"><svg viewBox="0 0 24 24"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg><span>Sair</span></a>');
+function route(){const h=location.hash.slice(1);if(h==='sair'){history.replaceState(null,'',location.pathname);logout();return}cur=ORDER.includes(h)?h:'painel';for(const k of NAV)$('nv-'+k).classList.toggle('on',k===cur||(k==='rh'&&RHK.includes(cur))||(k==='operacional'&&OPK.includes(cur)));render();window.scrollTo(0,0)}
 window.addEventListener('hashchange',route);
-const q={};
-function render(){cur==='painel'?renderDash():renderList(cur)}
+const menu=o=>{document.body.classList.toggle('menu',o);$('mbtn').setAttribute('aria-expanded',o)};
+$('mbtn').onclick=()=>menu(!document.body.classList.contains('menu'));$('scrim').onclick=()=>menu(false);
+$('nav').addEventListener('click',e=>{if(e.target.closest('a'))menu(false)});
+const q={};let fTab='at';
+function render(){cur==='painel'?renderDash():cur==='rh'?renderRH():cur==='operacional'?renderOP():cur==='escala'?renderEscala():cur==='headcount'?renderHC():renderList(cur)}
+function renderOP(){
+ const t=today(),cs=D.postos.map(p=>codeFor(p,t)).filter(Boolean),trab=cs.filter(c=>WORK.includes(c)).length,folga=cs.filter(c=>c==='F').length;
+ const ppl=D.motoristas.filter(p=>p.status!=='Desligado');
+ const tiles=[['escala','Escala de motoristas',`${trab} escalados hoje`,`${folga} de folga hoje`],
+  ['headcount','Headcount',`${ppl.length} ativos`,`${ppl.filter(p=>/Motorista/.test(p.funcao||'')).length} motoristas`]];
+ $('view').innerHTML=`<div class="top"><div><h1>Operacional</h1><p>Escala de motoristas e headcount</p></div></div>
+ <div class="hub">${tiles.map(x=>`<a class="tile" href="#${x[0]}"><svg viewBox="0 0 24 24">${ICO[x[0]]}</svg><b>${x[1]}</b><span>${esc(x[2])}</span><small>${esc(x[3])}</small></a>`).join('')}</div>`;
+}
+const WORK=['M','N','T/N'];
+const CODES={M:'Dia',N:'Noite','T/N':'Tarde/Noite',F:'Folga',FE:'Férias',AT:'Atestado',FA:'Falta',TR:'Treinamento',AF:'Afastado'};
+const dayN=d=>Math.round(Date.UTC(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10))/864e5);
+function patternFor(p,d){
+ if(!p.base)return '';const [n,m]=String(p.regime||'3x3').split('x').map(Number),c=(n||3)+(m||3);
+ const pos=(((dayN(d)-dayN(p.base))%c)+c)%c;return pos<(n||3)?(p.turno||'M'):'F'}
+function codeFor(p,d){
+ if(p.inicio&&d<p.inicio)return '';if(p.fim&&d>p.fim)return '';
+ const ex=D.escala.find(e=>e.motorista===p.motorista&&e.data===d);if(ex)return ex.codigo||'';
+ if(D.ferias.some(f=>f.motorista===p.motorista&&f.inicio<=d&&f.fim>=d))return 'FE';
+ return patternFor(p,d)}
+let em=null;
+const WL=['D','S','T','Q','Q','S','S'];
+function monthDays(m){const [y,mm]=m.split('-').map(Number),n=new Date(y,mm,0).getDate();return [...Array(n)].map((_,i)=>m+'-'+String(i+1).padStart(2,'0'))}
+function groups(){const g=[];for(const p of [...D.postos].sort((a,b)=>(+a.ordem||0)-(+b.ordem||0)||String(a.turma||'').localeCompare(String(b.turma||'')))){let x=g.find(z=>z.n===(p.grupo||'Sem grupo'));if(!x)g.push(x={n:p.grupo||'Sem grupo',ps:[]});x.ps.push(p)}return g}
+const cc=c=>'c-'+(c==='T/N'?'TN':c||'vazio');
+function renderEscala(){
+ if(!em)em=today().slice(0,7);
+ const ds=monthDays(em),t=today(),G=groups().map(g=>({...g,ps:g.ps.filter(p=>!(p.fim&&p.fim<ds[0])&&!(p.inicio&&p.inicio>ds[ds.length-1]))})).filter(g=>g.ps.length);
+ const wl=d=>WL[new Date(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10)).getDay()];
+ const head=g=>`<tr class="gh"><th class="sx">${esc(g.n)}</th>${ds.map(d=>`<th class="${d===t?'hoje':''} ${wl(d)==='D'?'dom':''}">${wl(d)}<br>${+d.slice(8)}</th>`).join('')}</tr>`;
+ const row=p=>`<tr><th class="sx"><button class="pn" data-p="${esc(p.id)}"><b>${esc(refName('motoristas',p.motorista)||'—')}</b><small>${esc([p.contrato,p.turma&&'Turma '+p.turma,p.regime].filter(Boolean).join(' · '))}</small></button></th>${ds.map(d=>{const c=codeFor(p,d),ex=D.escala.some(e=>e.motorista===p.motorista&&e.data===d);return `<td class="${d===t?'hoje':''}"><button class="cd ${cc(c)} ${ex?'ex':''}" data-p="${esc(p.id)}" data-d="${d}" title="${esc(CODES[c]||'')}">${esc(c)}</button></td>`}).join('')}</tr>`;
+ const tot=k=>ds.map(d=>D.postos.filter(p=>codeFor(p,d)===k).length);
+ const [y,mm]=em.split('-');
+ $('view').innerHTML=`<a class="crumb" href="#operacional">‹ Operacional</a><div class="top"><div><h1>Escala de ${mName(em).split('/')[0]}/${y}</h1><p>${D.postos.length} motoristas na escala · ${G.length} roteiros</p></div>
+ <div class="tools"><button id="wp">‹ Mês anterior</button><button id="wt">Este mês</button><button id="wn">Próximo ›</button></div></div>
+ <div class="tools" style="margin:-8px 0 16px"><button class="pri" id="bnp" ${canWrite?'':'disabled'}>+ Motorista na escala</button><button id="bimpx" ${canWrite?'':'disabled'}>Importar escala do Excel</button><button id="bexpx">Exportar Excel</button><a class="btn" href="#postos" style="display:inline-flex;align-items:center;text-decoration:none">Escala fixa (lista)</a></div>
+ <div class="leg">${Object.entries(CODES).map(([k,v])=>`<span><i class="cd ${cc(k)}">${k}</i>${v}</span>`).join('')}</div>
+ ${D.postos.length?`<div class="scroll esc-wrap"><table class="mes">${G.map(g=>head(g)+g.ps.map(row).join('')).join('<tr class="sp"><td></td></tr>')}
+ <tr class="sp"><td></td></tr><tr class="gh"><th class="sx">Total do dia</th>${ds.map(d=>`<th class="${d===t?'hoje':''}">${+d.slice(8)}</th>`).join('')}</tr>
+ ${[['M','Dia (M)'],['N','Noite (N)'],['T/N','Tarde/Noite'],['F','Folga']].map(([k,l])=>`<tr class="tot"><th class="sx">${l}</th>${tot(k).map((v,i)=>`<td class="${ds[i]===t?'hoje':''}">${v}</td>`).join('')}</tr>`).join('')}</table></div>
+ <p class="note">Toque num dia para trocar o código (falta, atestado, troca de turno…). Toque no nome para mudar roteiro, turma, regime ou início do ciclo. Férias lançadas em RH aparecem sozinhas como FE.</p>`
+ :`<div class="empty">A escala ainda está vazia. Use “Importar escala do Excel” para trazer a sua planilha (ex.: a aba da escala do mês), ou “+ Motorista na escala”.</div>`}`;
+ const mv=n=>{const d=new Date(+y,+mm-1+n,1);em=ld(d).slice(0,7);renderEscala()};
+ $('wp').onclick=()=>mv(-1);$('wn').onclick=()=>mv(1);$('wt').onclick=()=>{em=today().slice(0,7);renderEscala()};
+ $('bnp').onclick=()=>openForm('postos');$('bexpx').onclick=()=>exportEscala(G,ds);
+ $('bimpx').onclick=()=>{$('fileEsc').value='';$('fileEsc').click()};
+ for(const b of document.querySelectorAll('.pn'))b.onclick=()=>openForm('postos',b.dataset.p);
+ const wr=document.querySelector('.esc-wrap');if(wr)dragScroll(wr);
+ for(const b of document.querySelectorAll('.mes .cd'))b.onclick=()=>pickCode(byId('postos',b.dataset.p),b.dataset.d);
+}
+let dg=null,dgMoved=false;
+window.addEventListener('pointermove',e=>{if(!dg)return;const dx=e.clientX-dg.x,dy=e.clientY-dg.y;if(!dgMoved&&Math.hypot(dx,dy)>5){dgMoved=true;dg.el.classList.add('drag')}
+ if(dgMoved){dg.el.scrollLeft=dg.sl-dx;window.scrollTo(0,dg.sy-dy);e.preventDefault()}});
+window.addEventListener('pointerup',()=>{if(dg){dg.el.classList.remove('drag');dg=null}});
+function dragScroll(wr){
+ wr.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;dg={el:wr,x:e.clientX,y:e.clientY,sl:wr.scrollLeft,sy:window.scrollY};dgMoved=false});
+ wr.addEventListener('click',e=>{if(dgMoved){e.stopPropagation();e.preventDefault();dgMoved=false}},true)}
+function pickCode(p,d){
+ if(!p)return;const ex=D.escala.find(e=>e.motorista===p.motorista&&e.data===d),pat=patternFor(p,d);
+ $('pkT').textContent=`${refName('motoristas',p.motorista)} · ${fd(d)}`;
+ $('pkB').innerHTML=Object.entries(CODES).map(([k,v])=>`<button class="cd ${cc(k)}" data-c="${k}">${k}<small>${v}</small></button>`).join('');
+ $('pkN').textContent=`Padrão da escala neste dia: ${pat?pat+' ('+(CODES[pat]||'')+')':'—'}`;
+ $('pkR').style.display=ex?'':'none';$('pk').classList.add('show');
+ const done=()=>{$('pk').classList.remove('show');render()};
+ for(const b of $('pkB').querySelectorAll('button'))b.onclick=async()=>{if(!canWrite)return;const c=b.dataset.c;
+  try{if(c===pat&&ex){await api.del('escala',ex.id)}else if(ex){const o={...ex};delete o.id;o.codigo=c;o.atualizado=new Date().toISOString();await api.set('escala',ex.id,o)}else if(c!==pat){await api.add('escala',{data:d,motorista:p.motorista,codigo:c,obs:'',atualizado:new Date().toISOString()})}toast('Escala atualizada.')}catch(e){toast('Não foi possível salvar.')}done()};
+ $('pkR').onclick=async()=>{try{await api.del('escala',ex.id);toast('Voltou ao padrão.')}catch(e){toast('Não foi possível salvar.')}done()};
+ $('pkX').onclick=()=>$('pk').classList.remove('show');
+}
+function exportEscala(G,ds){
+ if(!window.XLSX)return toast('Gerador de planilha não carregou.');
+ const wl=d=>WL[new Date(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10)).getDay()];
+ const aoa=[[`ESCALA OFF ROAD - RIO NEGRO TRANSPORTES - ${mName(em).toUpperCase()}`],[]];
+ for(const g of G){aoa.push(['ROTEIRO / CONTRATO',g.n,'MOTORISTA',...ds.map(wl)]);aoa.push(['','','',...ds.map(d=>+d.slice(8))]);
+  for(const p of g.ps)aoa.push([p.contrato||'',p.turma||'',refName('motoristas',p.motorista),...ds.map(d=>codeFor(p,d))]);aoa.push([])}
+ const wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet(aoa);ws['!cols']=[{wch:14},{wch:10},{wch:34},...ds.map(()=>({wch:4}))];
+ XLSX.utils.book_append_sheet(wb,ws,('Escala '+em).slice(0,31));
+ const ex=sheetRows('escala');if(ex.length)XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(ex),'Alterações');
+ saveX(wb,'escala-'+em+'.xlsx');
+}
+const MESES=['JANEIRO','FEVEREIRO','MARÇO','ABRIL','MAIO','JUNHO','JULHO','AGOSTO','SETEMBRO','OUTUBRO','NOVEMBRO','DEZEMBRO'];
+async function importEscala(file){
+ const wb=XLSX.read(await file.arrayBuffer(),{cellDates:true});
+ const names=wb.SheetNames.filter(n=>/ESCALA/i.test(n));const sn=names[names.length-1]||wb.SheetNames[wb.SheetNames.length-1];
+ const rows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:'',raw:true});
+ const title=(rows.slice(0,4).flat().join(' ')+' '+sn).toUpperCase();
+ let mi=MESES.findIndex(x=>title.includes(x)),yr=(title.match(/20\d\d/)||[])[0]||(title.match(/-\s*(\d\d)\b/)||[])[1];
+ if(mi<0)throw new Error('mes');yr=yr?(String(yr).length===2?'20'+yr:yr):String(new Date().getFullYear());
+ const ym=yr+'-'+String(mi+1).padStart(2,'0'),last=new Date(+yr,mi+1,0).getDate();
+ let grupo=null,dayCol={},ordem=0,np=0,nf=0,nx=0;const seen=new Set();
+ const fnd=n=>D.motoristas.find(r=>norm(r.nome||'')===norm(n));
+ for(const r of rows){
+  const a=String(r[0]).trim().toUpperCase();
+  if(/QUADRO F[ÉE]RIAS/.test(a))break;
+  if(a==='ROTEIRO / CONTRATO'||String(r[2]).trim().toUpperCase()==='MOTORISTA'){grupo=String(r[1]).trim()||grupo;continue}
+  if(r.slice(3,8).every(v=>typeof v==='number')){dayCol={};r.forEach((v,i)=>{if(i>=3&&typeof v==='number'&&v>=1&&v<=31)dayCol[i]=v});continue}
+  const nome=String(r[2]).replace(/\s*\/\s*$/,'').trim();if(!grupo||!nome||!Object.keys(dayCol).length)continue;
+  const key=norm(nome)+'|'+norm(grupo);if(seen.has(key))continue;seen.add(key);
+  const codes={};for(const [i,d] of Object.entries(dayCol)){const c=String(r[i]).trim().toUpperCase();if(c)codes[d]=c}
+  const days=Object.keys(codes).map(Number).sort((x,y)=>x-y);if(!days.length)continue;
+  const cnt={};for(const c of Object.values(codes))if(WORK.includes(c))cnt[c]=(cnt[c]||0)+1;
+  const turno=Object.entries(cnt).sort((x,y)=>y[1]-x[1])[0]?.[0]||'M';
+  const seq=[];for(let d=days[0];d<=days[days.length-1];d++)seq.push([d,WORK.includes(codes[d])?'W':codes[d]==='F'?'F':'?']);
+  let base=null,n=3,m=3;
+  for(let i=1;i<seq.length;i++)if(seq[i][1]==='W'&&seq[i-1][1]==='F'){base=seq[i][0];let k=i;while(k<seq.length&&seq[k][1]==='W')k++;
+   let fb=i-1;while(fb>=0&&seq[fb][1]==='F')fb--;let f=k;while(f<seq.length&&seq[f][1]==='F')f++;
+   if(k<seq.length)n=k-i;const before=fb>=0?i-1-fb:0,after=f<seq.length?f-k:0;m=Math.max(before,after)||m;break}
+  if(!base)base=days.find(d=>WORK.includes(codes[d]))||days[0];
+  const regime=['3x3','2x2','4x4','5x2','6x1','1x1'].includes(n+'x'+m)?n+'x'+m:'3x3';
+  let mot=fnd(nome);
+  if(!mot){await api.add('motoristas',{nome,matricula:'',funcao:'Motorista',status:'Ativo',admissao:'',deslig:'',telefone:'',obs:'',atualizado:new Date().toISOString()});mot=fnd(nome);nf++}
+  const dd=x=>ym+'-'+String(x).padStart(2,'0');
+  const posto={grupo,contrato:String(r[0]).trim(),turma:String(r[1]).trim(),motorista:mot.id,turno,regime,base:dd(base),
+   inicio:days[0]>1?dd(days[0]):'',fim:days[days.length-1]<last?dd(days[days.length-1]):'',ordem:++ordem,obs:'',atualizado:new Date().toISOString()};
+  const old=D.postos.find(p=>p.motorista===mot.id&&norm(p.grupo||'')===norm(grupo));
+  if(old)await api.set('postos',old.id,posto);else await api.add('postos',posto);np++;
+  for(const d of days){const c=codes[d],ds=dd(d);if(c!==patternFor(posto,ds)&&CODES[c==='FÉ'?'FE':c]&&!D.escala.some(e=>e.motorista===mot.id&&e.data===ds)){await api.add('escala',{data:ds,motorista:mot.id,codigo:c==='FÉ'?'FE':c,obs:'Importado da planilha',atualizado:new Date().toISOString()});nx++}}
+ }
+ em=ym;return `Aba “${sn}”: ${np} motoristas na escala, ${nf} funcionários novos cadastrados, ${nx} alterações de dia.`;
+}
+$('fileEsc').onchange=async e=>{const f=e.target.files[0];if(!f||!sb)return;toast('Importando escala…');
+ try{if(!window.XLSX)throw 0;const msg=await importEscala(f);render();banner(msg)}catch(err){toast(err?.message==='mes'?'Não achei o mês no título da aba.':err?.code==='quota_exceeded'?'Limite do banco atingido.':'Não consegui ler essa planilha.')}};
+function renderHC(){
+ const ppl=D.motoristas.filter(p=>p.status!=='Desligado'),mot=ppl.filter(p=>/Motorista/.test(p.funcao||''));
+ const ms=[];{const d=new Date();for(let i=11;i>=0;i--){const x=new Date(d.getFullYear(),d.getMonth()-i,1);ms.push(ld(x).slice(0,7))}}
+ const endOf=m=>{const [y,mm]=m.split('-').map(Number);return ld(new Date(y,mm,0))};
+ const hcAt=m=>{const e=endOf(m);return D.motoristas.filter(p=>(!p.admissao||p.admissao<=e)&&!(p.deslig&&p.deslig<=e)&&!(p.status==='Desligado'&&!p.deslig)).length};
+ const hc=ms.map(hcAt),mx=Math.max(...hc,0)||1,from=ms[0]+'-01';
+ const adm=D.motoristas.filter(p=>p.admissao&&p.admissao>=from).length,des=D.motoristas.filter(p=>p.deslig&&p.deslig>=from).length;
+ const avg=hc.reduce((a,b)=>a+b,0)/hc.length||0,turn=avg?((adm+des)/2/avg*100):0;
+ const fun={};for(const p of ppl){const f=p.funcao||'Sem função';fun[f]=(fun[f]||0)+1}
+ const st={};for(const p of ppl){const s=p.status||'Ativo';st[s]=(st[s]||0)+1}
+ const t=today(),fer=D.ferias.filter(f=>f.inicio<=t&&f.fim>=t).length,afa=ppl.filter(p=>p.status==='Afastado').length;
+ $('view').innerHTML=`<a class="crumb" href="#operacional">‹ Operacional</a><div class="top"><div><h1>Headcount</h1><p>Quadro de pessoal e evolução nos últimos 12 meses</p></div><div class="tools"><button id="bexp">Exportar Excel</button></div></div>
+ <div class="kpis">
+  <div class="kpi"><div class="l">Headcount ativo</div><div class="big">${ppl.length}</div><div class="s">${mot.length} motoristas · ${ppl.length-mot.length} outros</div></div>
+  <div class="kpi"><div class="l">Disponíveis hoje</div><div class="big">${Math.max(ppl.length-fer-afa,0)}</div><div class="s">${fer} de férias · ${afa} afastados</div></div>
+  <div class="kpi"><div class="l">Admissões em 12 meses</div><div class="big">${adm}</div><div class="s">pela data de admissão</div></div>
+  <div class="kpi"><div class="l">Desligamentos em 12 meses</div><div class="big">${des}</div><div class="s">pela data de desligamento</div></div>
+  <div class="kpi"><div class="l">Turnover em 12 meses</div><div class="big">${nf.format(turn)}%</div><div class="s">média de ${nf.format(avg)} pessoas</div></div>
+ </div>
+ <div class="grid2">
+  <div class="card"><h3>Headcount no fim de cada mês</h3><div class="cols">${ms.map((m,i)=>`<div class="col"><b>${hc[i]}</b><i class="${i===11?'cur':''}" style="height:${(hc[i]/mx*100).toFixed(1)}%"></i><span>${mName(m).slice(0,3)}</span></div>`).join('')}</div></div>
+  <div class="card"><h3>Por função</h3>${hbars(Object.entries(fun).sort((a,b)=>b[1]-a[1]),v=>v)}</div>
+  <div class="card"><h3>Por situação</h3>${hbars(Object.entries(st).sort((a,b)=>b[1]-a[1]),v=>v)}</div>
+ </div>
+ <p class="note">A evolução usa as datas de admissão e de desligamento do cadastro de funcionários. Preencha essas datas para o gráfico ficar correto.</p>`;
+ $('bexp').onclick=()=>exportX(['motoristas']);
+}
+function renderRH(){
+ const t=today(),ppl=D.motoristas.filter(p=>p.status!=='Desligado'),fer=D.ferias.filter(f=>f.inicio<=t&&f.fim>=t).length,
+  prox=D.ferias.filter(f=>f.inicio>t).length,heM=D.horas.filter(h=>inM(h.data,t.slice(0,7))&&h.aprov!=='Recusada').reduce((s,h)=>s+(+h.horas||0),0),heP=D.horas.filter(h=>h.aprov==='Pendente').length;
+ const tiles=[['motoristas','Funcionários',`${ppl.length} no quadro`,`${D.motoristas.length-ppl.length} desligados`],
+  ['ferias','Férias',`${fer} em férias hoje`,`${prox} programadas`],
+  ['horas','Horas extras',`${nf.format(heM)} h neste mês`,`${heP} pendentes de aprovação`]];
+ $('view').innerHTML=`<div class="top"><div><h1>RH</h1><p>Funcionários, férias e horas extras</p></div></div>
+ <div class="hub">${tiles.map(x=>`<a class="tile" href="#${x[0]}"><svg viewBox="0 0 24 24">${ICO[x[0]]}</svg><b>${x[1]}</b><span>${esc(x[2])}</span><small>${esc(x[3])}</small></a>`).join('')}</div>`;
+}
 
 /* ---------- listas ---------- */
 function renderList(k){
  const sc=S[k],term=(q[k]||'').toLowerCase();
  let rows=sorted(k);
+ const isIn=r=>r.status==='Desligado',nIn=D.motoristas.filter(isIn).length;
+ if(k==='motoristas')rows=rows.filter(r=>fTab==='in'?isIn(r):!isIn(r));
  if(term)rows=rows.filter(r=>sc.cols.map(c=>cell(k,c,r).replace(/<[^>]+>/g,'')).join(' ').toLowerCase().includes(term));
- $('view').innerHTML=`<div class="top"><div><h1>${esc(sc.t)}</h1><p>${esc(sc.sub)} · ${D[k].length} registro${D[k].length===1?'':'s'}</p></div>
+ $('view').innerHTML=`${RHK.includes(k)?'<a class="crumb" href="#rh">‹ RH</a>':OPK.includes(k)?'<a class="crumb" href="#operacional">‹ Operacional</a>':''}<div class="top"><div><h1>${esc(sc.t)}</h1><p>${esc(sc.sub)} · ${D[k].length} registro${D[k].length===1?'':'s'}</p></div>
  <div class="tools"><input class="search" id="sq" type="search" placeholder="Buscar…" value="${esc(q[k]||'')}" aria-label="Buscar">
  <button id="bimp" ${canWrite?'':'disabled'}>Importar planilha</button><button id="bexp">Exportar Excel</button><button class="pri" id="bnew" ${canWrite?'':'disabled'}>+ Novo</button></div></div>
+ ${k==='motoristas'?`<div class="seg" role="tablist"><button role="tab" data-t="at" class="${fTab==='at'?'on':''}" aria-selected="${fTab==='at'}">Ativos <span>${D.motoristas.length-nIn}</span></button><button role="tab" data-t="in" class="${fTab==='in'?'on':''}" aria-selected="${fTab==='in'}">Inativos <span>${nIn}</span></button></div>`:''}
  ${rows.length?`<div class="scroll"><table class="stack"><thead><tr>${sc.cols.map(c=>`<th class="${isNum(k,c)?'n':''}">${esc(label(k,c))}</th>`).join('')}</tr></thead>
  <tbody>${rows.map(r=>`<tr data-id="${esc(r.id)}" tabindex="0">${sc.cols.map(c=>`<td class="${isNum(k,c)?'n':''}">${cell(k,c,r)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`
- :`<div class="empty">${term?'Nada encontrado para essa busca.':`Nenhum ${esc(sc.one)} cadastrado ainda. Toque em “+ Novo” ou importe uma planilha.`}</div>`}
+ :`<div class="empty">${term?'Nada encontrado para essa busca.':k==='motoristas'&&fTab==='in'?'Nenhum funcionário inativo. Para inativar, edite o funcionário e mude a Situação para “Desligado”.':`Nenhum ${esc(sc.one)} cadastrado ainda. Toque em “+ Novo” ou importe uma planilha.`}</div>`}
  ${k==='abastecimentos'||k==='manutencoes'?'<p class="note">Ao salvar com km maior que o do veículo, o km atual do veículo é atualizado.</p>':''}
  <p class="note">Importar: a planilha deve ter na primeira linha os nomes das colunas iguais aos campos (ex.: ${esc(sc.f.slice(0,4).map(f=>f[1]).join(', '))}).</p>`;
  const sq=$('sq');sq.oninput=()=>{q[k]=sq.value;const p=sq.selectionStart;renderList(k);const n=$('sq');n.focus();n.setSelectionRange(p,p)};
+ for(const b of document.querySelectorAll('.seg button'))b.onclick=()=>{fTab=b.dataset.t;renderList(k)};
  $('bnew').onclick=()=>openForm(k);$('bexp').onclick=()=>exportX([k]);
  $('bimp').onclick=()=>{fileTarget=k;$('fileIn').value='';$('fileIn').click()};
  for(const tr of document.querySelectorAll('tbody tr')){const o=()=>openForm(k,tr.dataset.id);tr.onclick=o;tr.onkeydown=e=>{if(e.key==='Enter')o()}}
@@ -248,15 +474,15 @@ function opts(f,v){
  const rs=[...D[f[3]]].sort((a,b)=>refName(f[3],a.id).localeCompare(refName(f[3],b.id),'pt-BR'));
  return '<option value="">—</option>'+rs.map(r=>`<option ${r.id===v?'selected':''} value="${esc(r.id)}">${esc(refName(f[3],r.id))}</option>`).join('');
 }
-function openForm(k,id){
- fk=k;fid=id||null;armed=false;const r=id?byId(k,id)||{}:{};
+function openForm(k,id,pre){
+ fk=k;fid=id||null;armed=false;const r=id?byId(k,id)||{}:{...(pre||{})};
  $('mt').textContent=(id?'Editar ':'Novo: ')+S[k].one;
  $('mfields').innerHTML=S[k].f.map(f=>{const o=(Array.isArray(f[3])||typeof f[3]==='string')?f[4]||{}:f[3]||{};
-  let v=r[f[0]];if(v==null&&!id&&o.def)v=o.def();v=v??'';
+  let v=r[f[0]];if((v==null||v==='')&&!id&&o.def&&!(pre&&f[0] in pre))v=o.def();v=v??'';
   const req=o.req?'required':'',idn='f-'+f[0],lab=`${esc(f[1])}${o.req?' *':''}`;
   const ctl=f[2]==='area'?`<textarea id="${idn}" name="${f[0]}">${esc(v)}</textarea>`
    :f[2]==='sel'||f[2]==='ref'?`<select id="${idn}" name="${f[0]}" ${req}>${opts(f,v)}</select>`
-   :`<input id="${idn}" name="${f[0]}" ${req} type="${f[2]==='date'?'date':'text'}" ${f[2]==='num'||f[2]==='brl'?'inputmode="decimal"':''} value="${esc(f[2]==='brl'||f[2]==='num'?(v===''?'':String(v).replace('.',',')):v)}">`;
+   :`<input id="${idn}" name="${f[0]}" ${req} type="${f[2]==='date'?'date':f[2]==='time'?'time':'text'}" ${f[2]==='num'||f[2]==='brl'?'inputmode="decimal"':''} value="${esc(f[2]==='brl'||f[2]==='num'?(v===''?'':String(v).replace('.',',')):v)}">`;
   return `<label class="${f[2]==='area'?'w':''}">${lab}${ctl}</label>`}).join('');
  $('mdel').style.visibility=id&&canWrite?'visible':'hidden';$('mdel').textContent='Excluir';$('mdel').classList.remove('arm');
  $('msave').disabled=!canWrite;
@@ -305,7 +531,6 @@ function renderDash(){
  const st={};for(const p of D.motoristas){const s=p.status||'Ativo';st[s]=(st[s]||0)+1}
  // alertas
  const A=[],lim=addDays(30);
- for(const p of ppl){if(p.cnh_val&&p.cnh_val<=lim)A.push([p.cnh_val<t?'bad':'warn',`CNH de ${p.nome}`,p.cnh_val<t?'vencida em '+fd(p.cnh_val):'vence em '+fd(p.cnh_val),p.cnh_val])}
  for(const r of D.treinamentos){const v=venc(r.validade);if(v&&v!=='Válido')A.push([v==='Vencido'?'bad':'warn',`${r.curso||'Treinamento'} de ${refName('motoristas',r.motorista)}`,(v==='Vencido'?'vencido em ':'vence em ')+fd(r.validade),r.validade])}
  for(const v of D.veiculos){if(v.licenc&&v.licenc<=lim)A.push([v.licenc<t?'bad':'warn',`Licenciamento ${v.placa}`,(v.licenc<t?'venceu em ':'vence em ')+fd(v.licenc),v.licenc]);
   if(v.prox_rev_km&&v.km_atual!==''&&v.prox_rev_km-v.km_atual<=1000)A.push([v.km_atual>=v.prox_rev_km?'bad':'warn',`Revisão ${v.placa}`,v.km_atual>=v.prox_rev_km?'passou '+nf.format(v.km_atual-v.prox_rev_km)+' km':'faltam '+nf.format(v.prox_rev_km-v.km_atual)+' km','0'])}
@@ -342,7 +567,8 @@ function sheetRows(k){const sc=S[k],keys=[...sc.f.map(f=>f[0]),...Object.keys(sc
 async function exportX(keys){
  if(!window.XLSX)return toast('Gerador de planilha não carregou. Recarregue a página.');
  const wb=XLSX.utils.book_new();for(const k of keys){const rows=sheetRows(k);const ws=rows.length?XLSX.utils.json_to_sheet(rows):XLSX.utils.aoa_to_sheet([S[k].f.map(f=>f[1])]);XLSX.utils.book_append_sheet(wb,ws,S[k].t.slice(0,31))}
- const buf=XLSX.write(wb,{bookType:'xlsx',type:'array'}),name=(keys.length>1?'frota-completo':keys[0])+'-'+today()+'.xlsx';
+ saveX(wb,(keys.length>1?'frota-completo':keys[0])+'-'+today()+'.xlsx')}
+function saveX(wb,name){const buf=XLSX.write(wb,{bookType:'xlsx',type:'array'});
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);toast('Planilha gerada.')}
 let fileTarget=null;
 const norm=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
