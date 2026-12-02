@@ -175,6 +175,17 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .esc{display:block;width:100%;min-height:36px;padding:4px 6px;margin-bottom:4px;font-size:13px;border-radius:6px;background:var(--panel);border:1px solid var(--line);line-height:1.2}
 .esc small{display:block;font-weight:500;color:var(--mute);font-size:12px}
 .esc.off{opacity:.55}.esc.add{border-style:dashed;color:var(--mute);background:none;min-height:32px}
+.ckform{background:#fff;color:#000;border:2px solid #000;padding:12px;max-width:980px}
+.ckhd{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:6px}.ckhd label{display:grid;gap:4px;font-weight:700;font-size:13px}
+.ckhd input,.ckhd select{background:#fff;color:#000;border-color:#000}
+.ckh{font-size:15px;text-align:center;margin:16px 0 8px;padding:4px;border:1px solid #000;background:#d9d9d9;font-weight:700;letter-spacing:.5px}.ckh.big{background:#000;color:#fff;font-size:17px}
+.ckg{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}.ckg>div{display:grid;gap:12px}
+@media (max-width:700px){.ckg{grid-template-columns:1fr}}
+.ck{width:100%;border-collapse:collapse;font-size:13px}.ck th,.ck td{border:1px solid #000;padding:6px 8px;color:#000}
+.ck th{text-align:left;background:#f2f2f2;font-weight:700}.ck th small{display:block;font-weight:400;font-size:11.5px}.ck th.o{text-align:center;width:72px;font-size:12px}
+.ck td.o{text-align:center;cursor:pointer;font-weight:700;user-select:none;height:30px}.ck td.o:hover{background:#eef6f9}
+.ck td.on-ok{background:#c6efce;color:#006100}.ck td.on-nok{background:#ffc7ce;color:#9c0006}
+.ck tr:hover{background:none}.ckobs{width:100%;background:#fff;color:#000;border:1px solid #000;border-radius:0}
 .hub{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px}
 .tile{display:grid;gap:4px;padding:22px;border-radius:14px;background:var(--panel);color:var(--ink);text-decoration:none;border:2px solid transparent;min-height:180px;align-content:start}
 .tile:hover,.tile:focus-visible{border-color:var(--acc);outline:none}
@@ -255,13 +266,11 @@ const S={
   ['km_atual','Km atual','num'],['prox_rev_km','Próxima revisão (km)','num'],['licenc','Licenciamento vence em','date'],
   ['obs','Observações','area']],
   cols:['placa','modelo','tipo','status','km_atual','prox_rev_km','licenc']},
- inspecoes:{t:'Inspeção 360',sub:'Checklist de volta completa no veículo',one:'inspeção',sort:'-data',f:[
-  ['data','Data','date',{req:1,def:today}],['veiculo','Veículo','ref','veiculos',{req:1}],['motorista','Motorista / inspetor','ref','motoristas'],['km','Km','num'],
-  ['pneus','Pneus e estepe','sel',['OK','Com problema','']],['luzes','Faróis, setas e luzes','sel',['OK','Com problema','']],['freios','Freios','sel',['OK','Com problema','']],['lataria','Lataria e vidros','sel',['OK','Com problema','']],
-  ['interior','Interior e cintos','sel',['OK','Com problema','']],['fluidos','Óleo, água e vazamentos','sel',['OK','Com problema','']],['seguranca','Extintor, triângulo, macaco','sel',['OK','Com problema','']],['documentos','Documentos','sel',['OK','Com problema','']],
-  ['resultado','Resultado','sel',['Aprovado','Aprovado com ressalvas','Reprovado']],['avarias','Avarias / observações','area']],
-  cols:['data','veiculo','motorista','km','pend','resultado'],
-  calc:{pend:['Itens com problema',r=>['pneus','luzes','freios','lataria','interior','fluidos','seguranca','documentos'].filter(c=>r[c]==='Com problema').length,'num']}},
+ inspecoes:{t:'Inspeção 360',sub:'Checklist interno e externo do veículo',one:'inspeção',sort:'-data',f:[
+  ['data','Data','date',{req:1,def:today}],['veiculo','Número (veículo)','ref','veiculos',{req:1}],['km','Km atual','num'],['km_prev','Km preventiva','num'],
+  ['motorista','Inspetor','ref','motoristas'],['obs','Observações gerais','area']],
+  cols:['data','veiculo','km','km_prev','motorista','pend','res'],
+  calc:{pend:['Itens NÃO OK',r=>inspCount(r).nok,'num'],res:['Situação',r=>inspRes(r),'tag']}},
  cftv:{t:'CFTV',sub:'Câmeras e gravação dos veículos',one:'equipamento de CFTV',sort:'veiculo',f:[
   ['veiculo','Veículo','ref','veiculos',{req:1}],['equipamento','Equipamento (DVR / MDVR)','text'],['cameras','Nº de câmeras','num'],
   ['status','Situação','sel',['Funcionando','Sem gravação','Com defeito','Desligado']],['verif','Última verificação','date',{def:today}],
@@ -322,7 +331,7 @@ const byId=(k,id)=>D[k].find(r=>r.id===id);
 const refName=(k,id)=>{const r=byId(k,id);if(!r)return '';return k==='veiculos'?(r.placa||'')+(r.modelo?' · '+r.modelo:''):(r.nome||'')};
 const num=v=>{if(v===''||v==null)return '';if(typeof v==='number')return v;const s=String(v).trim().replace(/[R$\s]/g,'');const n=Number(s.includes(',')?s.replace(/\./g,'').replace(',','.'):s);return isFinite(n)?n:''};
 function toast(t){const m=$('msg');m.textContent=t;m.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>m.classList.remove('show'),2600)}
-const TAGC={'Aprovado':'ok','Aprovado com ressalvas':'warn','Reprovado':'bad','Funcionando':'ok','Sem gravação':'warn','Com defeito':'bad','Com problema':'bad','OK':'ok','Vencido':'bad','Vence em 30 dias':'warn','Válido':'ok','Em gozo':'info','Programada':'warn','Concluída':'ok','Ativo':'ok','Férias':'info','Afastado':'warn','Desligado':'bad','Em operação':'ok','Em manutenção':'warn','Parado':'bad','Pendente':'warn','Aprovada':'ok','Recusada':'bad','Agendada':'warn','Treinamento mina / teste':'info','Contratação / teste':'warn','Treinamento garagem':'info','Reserva urbano':'info','Reserva Itabirito':'info','Em andamento':'info','Folga':'bad','Plantão':'warn','Manhã':'info','Tarde':'info','Noite':'info','Integral':'ok'};
+const TAGC={'Sem pendências':'ok','Com pendências':'bad','Incompleta':'warn','Aprovado':'ok','Aprovado com ressalvas':'warn','Reprovado':'bad','Funcionando':'ok','Sem gravação':'warn','Com defeito':'bad','Com problema':'bad','OK':'ok','Vencido':'bad','Vence em 30 dias':'warn','Válido':'ok','Em gozo':'info','Programada':'warn','Concluída':'ok','Ativo':'ok','Férias':'info','Afastado':'warn','Desligado':'bad','Em operação':'ok','Em manutenção':'warn','Parado':'bad','Pendente':'warn','Aprovada':'ok','Recusada':'bad','Agendada':'warn','Treinamento mina / teste':'info','Contratação / teste':'warn','Treinamento garagem':'info','Reserva urbano':'info','Reserva Itabirito':'info','Em andamento':'info','Folga':'bad','Plantão':'warn','Manhã':'info','Tarde':'info','Noite':'info','Integral':'ok'};
 const tag=v=>v?`<span class="tag t-${TAGC[v]||'info'}">${esc(v)}</span>`:'';
 function cell(k,c,r){
  const sc=S[k],cf=sc.calc?.[c];
@@ -341,19 +350,19 @@ function sorted(k){const s=S[k].sort,desc=s[0]==='-',f=desc?s.slice(1):s;return 
 
 /* ---------- navegação ---------- */
 $('nav').insertAdjacentHTML('beforeend',NAV.map(k=>`<a href="#${k}" id="nv-${k}"><svg viewBox="0 0 24 24">${ICO[k]}</svg><span>${k==='painel'?'Painel':k==='rh'?'RH':k==='operacional'?'Operacional':k==='frota'?'Frota':S[k].t}</span></a>`).join('')+'<a href="#sair" class="out" id="nv-sair"><svg viewBox="0 0 24 24"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg><span>Sair</span></a>');
-function route(){const h=location.hash.slice(1);if(h==='sair'){history.replaceState(null,'',location.pathname);logout();return}cur=ORDER.includes(h)?h:'painel';for(const k of NAV)$('nv-'+k).classList.toggle('on',k===cur||(k==='rh'&&RHK.includes(cur))||(k==='operacional'&&OPK.includes(cur))||(k==='frota'&&FRK.includes(cur)));render();window.scrollTo(0,0)}
+function route(){IR=null;const h=location.hash.slice(1);if(h==='sair'){history.replaceState(null,'',location.pathname);logout();return}cur=ORDER.includes(h)?h:'painel';for(const k of NAV)$('nv-'+k).classList.toggle('on',k===cur||(k==='rh'&&RHK.includes(cur))||(k==='operacional'&&OPK.includes(cur))||(k==='frota'&&FRK.includes(cur)));render();window.scrollTo(0,0)}
 window.addEventListener('hashchange',route);
 const menu=o=>{document.body.classList.toggle('menu',o);$('mbtn').setAttribute('aria-expanded',o)};
 $('mbtn').onclick=()=>menu(!document.body.classList.contains('menu'));$('scrim').onclick=()=>menu(false);
 $('nav').addEventListener('click',e=>{if(e.target.closest('a'))menu(false)});
 const q={};let fTab='at';
-function render(){cur==='painel'?renderDash():cur==='rh'?renderRH():cur==='operacional'?renderOP():cur==='frota'?renderFrota():cur==='escala'?renderEscala():cur==='headcount'?renderHC():renderList(cur)}
+function render(){cur==='painel'?renderDash():cur==='rh'?renderRH():cur==='operacional'?renderOP():cur==='frota'?renderFrota():cur==='escala'?renderEscala():cur==='headcount'?renderHC():cur==='inspecoes'&&IR?renderInsp():renderList(cur)}
 function renderFrota(){
  const vs=D.veiculos,op=vs.filter(v=>v.status==='Em operação'||!v.status).length,mt=vs.filter(v=>v.status==='Em manutenção').length;
- const m=today().slice(0,7),ins=D.inspecoes.filter(r=>(r.data||'').slice(0,7)===m),rep=D.inspecoes.filter(r=>r.resultado==='Reprovado').length;
+ const m=today().slice(0,7),ins=D.inspecoes.filter(r=>(r.data||'').slice(0,7)===m),rep=D.inspecoes.filter(r=>inspRes(r)==='Com pendências').length;
  const cOk=D.cftv.filter(r=>r.status==='Funcionando').length,cBad=D.cftv.filter(r=>r.status&&r.status!=='Funcionando').length;
  const tiles=[['veiculos','Veículos',`${vs.length} veículos`,`${op} em operação · ${mt} em manutenção`],
-  ['inspecoes','Inspeção 360',`${ins.length} neste mês`,`${rep} reprovada${rep===1?'':'s'} no total`],
+  ['inspecoes','Inspeção 360',`${ins.length} neste mês`,`${rep} com pendências`],
   ['cftv','CFTV',`${cOk} funcionando`,`${cBad} com problema`]];
  $('view').innerHTML=`<div class="top"><div><h1>Frota</h1><p>Veículos, inspeção 360 e CFTV</p></div></div>
  <div class="hub">${tiles.map(x=>`<a class="tile" href="#${x[0]}"><svg viewBox="0 0 24 24">${ICO[x[0]]}</svg><b>${x[1]}</b><span>${esc(x[2])}</span><small>${esc(x[3])}</small></a>`).join('')}</div>`;
@@ -541,6 +550,67 @@ function fedit(tr){
  for(const sl of tr.querySelectorAll('select'))sl.onchange=()=>fsave(tr,sl.dataset.f,sl.value);
 }
 
+/* ---------- inspeção 360 (modelo LIST OFF 1.0) ---------- */
+const INSP=[
+ ['INTERNO',[
+  [['DOCUMENTAÇÃO',['CRLV','ATF','TESTE FUMAÇA','TACÓGRAFO','SELO DE ACESSO']],['AR-CONDICIONADO',['FUNCIONANDO','CORREIA']],['PAINEL',['ABS','RAMPA','INJEÇÃO','REGENERAÇÃO','ESTABILIDADE','MARCADOR COMBUSTÍVEL'],1]],
+  [['CARROCERIA',['POLTRONAS','CINTO SEGURANÇA','AVISO SONORO','CAPA DE INTERDIÇÃO','LUZ SALÃO','ITINERÁRIO']],['EQUIPAMENTOS',['CÂMERA DE RÉ','SENSOR DE RÉ','TACÓGRAFO','RÁDIO','SENSOR PROXIMIDADE','SILION MOTORISTA','LEITOR DE CRACHÁ','SENSOR FADIGA']],['OUTRO',['CFTV','CONE','CALÇO','EXTINTOR','FAIXA REFLETIVA']]]],1],
+ ['EXTERNO'],
+ ['FRONTAL',[[['PARABRISA',['TRINCAS','ARRANHADO','LIMPADOR PARABRISA','ÁGUA RESERVATÓRIO','ESGUICHO']],['ALERTAS',['GIROFLEX','BANDEIROLA']]],
+  [['ILUMINAÇÃO',['FAROLETE','FAROL BAIXO','FAROL ALTO','FAROL DE MILHA','LUZ PISCA L.E','LUZ POSIÇÃO L.E','LUZ PISCA L.D','LUZ POSIÇÃO L.D']]]]],
+ ['LADO DIREITO',[[['PNEUS',['PNEU DIANTEIRO','DIPS DIANTEIRO','PNEU TRASEIRO INTERNO','PNEU TRASEIRO EXTERNO','DIPS TRASEIRO']],['',['ELEVADOR']]],
+  [['ILUMINAÇÃO',['LUZ PISCA','LUZ POSIÇÃO 01','LUZ POSIÇÃO 02','LUZ POSIÇÃO 03','LUZ POSIÇÃO 04']]]]],
+ ['TRASEIRO',[[['ACESSÓRIOS',['CÂMERA DE RÉ','SENSOR DE RÉ','SIRENE DE RÉ']]],
+  [['ILUMINAÇÃO',['FAROLETE','LUZ STOP','LUZ DE RÉ','LUZ POSIÇÃO L.D','LUZ POSIÇÃO L.E','LUZ PISCA L.D','LUZ PISCA L.E','LUZ DE PLACA']]]]],
+ ['LADO ESQUERDO',[[['PNEUS',['PNEU DIANTEIRO','DIPS DIANTEIRO','PNEU TRASEIRO INTERNO','PNEU TRASEIRO EXTERNO','DIPS TRASEIRO']]],
+  [['ILUMINAÇÃO',['LUZ PISCA','LUZ POSIÇÃO 01','LUZ POSIÇÃO 02','LUZ POSIÇÃO 03','LUZ POSIÇÃO 04']]]]]];
+const ikey=(s,g,i)=>(s+'|'+g+'|'+i);
+const IKEYS=[];for(const [sn,cols] of INSP)if(cols)for(const col of cols)for(const [g,its] of col)for(const i of its)IKEYS.push(ikey(sn,g,i));
+function inspCount(r){const it=r.itens||{};let ok=0,nok=0;for(const k of IKEYS){if(it[k]==='ok')ok++;else if(it[k]==='nok')nok++}return {ok,nok,vazio:IKEYS.length-ok-nok}}
+function inspRes(r){const c=inspCount(r);return c.nok?'Com pendências':c.vazio?'Incompleta':'Sem pendências'}
+let IR=null;
+function openInsp(id){const r=id?byId('inspecoes',id):null;IR={id:id||null,data:r?.data||today(),veiculo:r?.veiculo||'',km:r?.km??'',km_prev:r?.km_prev??'',motorista:r?.motorista||'',obs:r?.obs||'',itens:{...(r?.itens||{})}};renderInsp()}
+function renderInsp(){
+ const r=IR,vs=[...D.veiculos].sort((a,b)=>refName('veiculos',a.id).localeCompare(refName('veiculos',b.id),'pt-BR')),ms=D.motoristas.filter(m=>m.status!=='Desligado'||m.id===r.motorista).sort((a,b)=>String(a.nome).localeCompare(b.nome,'pt-BR'));
+ const v=byId('veiculos',r.veiculo);
+ const grp=(sn,g,its,yn)=>`<table class="ck"><tr><th>${esc(g)}${yn?'<small>Alguma luz acesa?</small>':''}</th><th class="o">${yn?'NÃO':'OK'}</th><th class="o">${yn?'SIM':'NÃO OK'}</th></tr>${its.map(i=>{const k=ikey(sn,g,i),val=r.itens[k];return `<tr><td>${esc(i)}</td><td class="o ${val==='ok'?'on-ok':''}" data-k="${esc(k)}" data-v="ok">${val==='ok'?'X':''}</td><td class="o ${val==='nok'?'on-nok':''}" data-k="${esc(k)}" data-v="nok">${val==='nok'?'X':''}</td></tr>`}).join('')}</table>`;
+ const sec=([sn,cols,big])=>!cols?`<h2 class="ckh big">${esc(sn)}</h2>`:`<h2 class="ckh${big?' big':''}">${esc(sn)}</h2><div class="ckg">${cols.map(col=>`<div>${col.map(([g,its,yn])=>grp(sn,g,its,yn)).join('')}</div>`).join('')}</div>`;
+ const c=inspCount(r);
+ $('view').innerHTML=`<a class="crumb" href="#inspecoes" id="ibk">‹ Inspeção 360</a>
+ <div class="top"><div><h1>${r.id?'Inspeção 360':'Nova inspeção 360'}</h1><p id="icnt">${c.ok} OK · ${c.nok} NÃO OK · ${c.vazio} sem marcar</p></div>
+ <div class="tools"><button id="iall" ${canWrite?'':'disabled'}>Marcar vazios como OK</button>${r.id&&canWrite?'<button class="danger" id="idel">Excluir</button>':''}<button class="pri" id="isave" ${canWrite?'':'disabled'}>Salvar</button></div></div>
+ <div class="ckform">
+  <div class="ckhd">
+   <label>Número (veículo) *<select id="i-veiculo"><option value="">—</option>${vs.map(x=>`<option value="${esc(x.id)}" ${x.id===r.veiculo?'selected':''}>${esc(refName('veiculos',x.id))}</option>`).join('')}</select></label>
+   <label>Km atual<input id="i-km" inputmode="decimal" value="${esc(r.km===''?'':String(r.km).replace('.',','))}" placeholder="${v?.km_atual?'último: '+nf.format(v.km_atual):''}"></label>
+   <label>Km preventiva<input id="i-km_prev" inputmode="decimal" value="${esc(r.km_prev===''?(v?.prox_rev_km??''):String(r.km_prev).replace('.',','))}"></label>
+   <label>Data *<input id="i-data" type="date" value="${esc(r.data)}"></label>
+   <label>Inspetor<select id="i-motorista"><option value="">—</option>${ms.map(m=>`<option value="${esc(m.id)}" ${m.id===r.motorista?'selected':''}>${esc(m.nome)}</option>`).join('')}</select></label>
+  </div>
+  ${sec(INSP[0])}
+  <h2 class="ckh">OBSERVAÇÕES GERAIS</h2><textarea id="i-obs" class="ckobs" rows="5">${esc(r.obs)}</textarea>
+  ${INSP.slice(1).map(sec).join('')}
+ </div>
+ <p class="note">Toque em OK ou NÃO OK em cada item. Tocar de novo apaga a marcação. No Painel, “SIM” quer dizer que a luz está acesa.</p>
+ <div class="tools" style="margin-top:10px"><button class="pri" id="isave2" ${canWrite?'':'disabled'}>Salvar inspeção</button></div>`;
+ const keep=()=>{for(const f of ['veiculo','km','km_prev','data','motorista','obs'])r[f]=$('i-'+f).value};
+ $('i-veiculo').onchange=()=>{keep();const nv=byId('veiculos',r.veiculo);if(nv&&!r.id){r.km_prev=nv.prox_rev_km??''}renderInsp()};
+ const upd=()=>{const c=inspCount(r);$('icnt').textContent=`${c.ok} OK · ${c.nok} NÃO OK · ${c.vazio} sem marcar`};
+ for(const td of document.querySelectorAll('.ck td[data-k]'))td.onclick=()=>{if(!canWrite)return;const k=td.dataset.k,vv=td.dataset.v;r.itens[k]=r.itens[k]===vv?'':vv;if(!r.itens[k])delete r.itens[k];
+  for(const t of document.querySelectorAll(`.ck td[data-k="${CSS.escape(k)}"]`)){const on=r.itens[k]===t.dataset.v;t.textContent=on?'X':'';t.className='o'+(on?' on-'+t.dataset.v:'')}upd()};
+ $('iall').onclick=()=>{keep();for(const k of IKEYS)if(!r.itens[k])r.itens[k]='ok';renderInsp()};
+ const save=async()=>{keep();if(!r.veiculo)return toast('Escolha o veículo.');if(!r.data)return toast('Informe a data.');if(!sb)return toast('Sem conexão com o banco de dados.');
+  const o={data:r.data,veiculo:r.veiculo,km:num(r.km),km_prev:num(r.km_prev),motorista:r.motorista,obs:r.obs.trim(),itens:r.itens,atualizado:new Date().toISOString()};
+  try{if(r.id)await api.set('inspecoes',r.id,o);else await api.add('inspecoes',o);await bumpKm(o);
+   if(o.km_prev!==''){const vv=byId('veiculos',o.veiculo);if(vv&&vv.prox_rev_km!==o.km_prev)try{await api.patch('veiculos',vv.id,{prox_rev_km:o.km_prev})}catch(e){}}
+   IR=null;toast('Inspeção salva.');location.hash==='#inspecoes'?render():location.hash='#inspecoes'}catch(e){toast('Não foi possível salvar. Tente de novo.')}};
+ $('isave').onclick=save;$('isave2').onclick=save;
+ $('ibk').onclick=e=>{e.preventDefault();IR=null;render()};
+ if($('idel')){let arm=false;$('idel').onclick=async()=>{if(!arm){arm=true;$('idel').textContent='Confirmar exclusão';$('idel').classList.add('arm');return}
+  try{await api.del('inspecoes',r.id);IR=null;render();toast('Excluída.')}catch(e){toast('Não foi possível excluir.')}}}
+ window.scrollTo(0,0);
+}
+
 function renderRH(){
  const t=today(),ppl=D.motoristas.filter(p=>p.status!=='Desligado'),fer=D.ferias.filter(f=>f.inicio<=t&&f.fim>=t).length,
   prox=D.ferias.filter(f=>f.inicio>t).length,heM=D.horas.filter(h=>inM(h.data,t.slice(0,7))&&h.aprov!=='Recusada').reduce((s,h)=>s+(+h.horas||0),0),heP=D.horas.filter(h=>h.aprov==='Pendente').length;
@@ -582,6 +652,7 @@ function opts(f,v){
  return '<option value="">—</option>'+rs.map(r=>`<option ${r.id===v?'selected':''} value="${esc(r.id)}">${esc(refName(f[3],r.id))}</option>`).join('');
 }
 function openForm(k,id,pre){
+ if(k==='inspecoes'){openInsp(id);return}
  fk=k;fid=id||null;armed=false;const r=id?byId(k,id)||{}:{...(pre||{})};
  $('mt').textContent=(id?'Editar ':'Novo: ')+S[k].one;
  $('mfields').innerHTML=S[k].f.map(f=>{const o=(Array.isArray(f[3])||typeof f[3]==='string')?f[4]||{}:f[3]||{};
