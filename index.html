@@ -99,17 +99,21 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .seg span{font-size:13px;color:var(--mute);margin-left:4px}
 .esc-wrap{cursor:grab;user-select:none}.esc-wrap.drag{cursor:grabbing}.esc-wrap.drag *{cursor:grabbing}
 .mes{border-collapse:separate;border-spacing:0;font-size:13px;min-width:100%}
-.mes th,.mes td{padding:1px;text-align:center;vertical-align:middle;border-bottom:1px solid var(--line)}
+.mes{--gl:light-dark(#000,#9aa8a4);border-top:1px solid var(--gl);border-left:1px solid var(--gl)}
+.mes th,.mes td{padding:0;text-align:center;vertical-align:middle;border-right:1px solid var(--gl);border-bottom:1px solid var(--gl)}
+.mes .sp td{border-right:0;border-left:0}.mes .sp+tr{box-shadow:none}
+.mes td .cd{width:100%;min-width:28px;height:28px;border-radius:0;display:flex}
+.mes .c2,.mes .c3,.mes .c1{border-right:1px solid var(--gl)}.mes .c3{border-right:2px solid var(--gl)}
 .mes .gh th{background:var(--side);color:var(--sideink);font-size:11px;font-weight:600;line-height:1.15;padding:4px 1px;min-width:30px}
 .mes .gh th.dom{color:#ffb199}.mes .gh th.hoje{background:var(--acc)}
 .mes .sx{position:sticky;z-index:2;text-align:left;background:var(--bg);padding:2px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mes .c1{left:0;width:74px;min-width:74px;max-width:74px;font-size:11px;font-weight:600;color:var(--mute)}
-.mes .c2{left:74px;width:30px;min-width:30px;max-width:30px;text-align:center;font-weight:700;font-size:13px;background:#000;color:#fff;border-bottom-color:#333}
+.mes .c2{left:74px;width:30px;min-width:30px;max-width:30px;text-align:center;font-weight:700;font-size:13px;background:#000;color:#fff;}
 .mes .c3{left:104px;min-width:200px;max-width:240px;border-right:2px solid var(--line)}
 .mes .s3{left:0;min-width:304px;max-width:344px}
 .mes .gh th.sx{background:var(--side);font-size:13px;font-family:"Barlow Condensed",sans-serif;font-weight:700;letter-spacing:.2px}
 .mes td.hoje{background:color-mix(in srgb,var(--acc) 14%,transparent)}
-.mes .sp td{border:0;height:14px}
+.mes .sp td{border-bottom:0;border-right:0;height:14px;background:var(--bg)}
 .mes .tot th,.mes .tot td{font-weight:600;color:var(--mute);font-variant-numeric:tabular-nums}
 .pn{all:unset;cursor:pointer;display:block;width:100%;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pn:focus-visible{outline:2px solid var(--acc2)}
