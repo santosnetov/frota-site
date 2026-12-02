@@ -99,15 +99,19 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .seg span{font-size:13px;color:var(--mute);margin-left:4px}
 .esc-wrap{cursor:grab;user-select:none}.esc-wrap.drag{cursor:grabbing}.esc-wrap.drag *{cursor:grabbing}
 .mes{border-collapse:separate;border-spacing:0;font-size:13px;min-width:100%}
-.mes th,.mes td{padding:1px;text-align:center;border-bottom:1px solid var(--line)}
+.mes th,.mes td{padding:1px;text-align:center;vertical-align:middle;border-bottom:1px solid var(--line)}
 .mes .gh th{background:var(--side);color:var(--sideink);font-size:11px;font-weight:600;line-height:1.15;padding:4px 1px;min-width:30px}
 .mes .gh th.dom{color:#ffb199}.mes .gh th.hoje{background:var(--acc)}
-.mes th.sx{position:sticky;left:0;z-index:2;text-align:left;min-width:190px;max-width:230px;background:var(--bg);padding:2px 6px}
+.mes .sx{position:sticky;z-index:2;text-align:left;background:var(--bg);padding:2px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mes .c1{left:0;width:74px;min-width:74px;max-width:74px;font-size:11px;font-weight:600;color:var(--mute)}
+.mes .c2{left:74px;width:30px;min-width:30px;max-width:30px;text-align:center;font-weight:700;font-size:12px;border-right:1px solid var(--line)}
+.mes .c3{left:104px;min-width:200px;max-width:240px;border-right:2px solid var(--line)}
+.mes .s3{left:0;min-width:304px;max-width:344px}
 .mes .gh th.sx{background:var(--side);font-size:13px;font-family:"Barlow Condensed",sans-serif;font-weight:700;letter-spacing:.2px}
 .mes td.hoje{background:color-mix(in srgb,var(--acc) 14%,transparent)}
 .mes .sp td{border:0;height:14px}
 .mes .tot th,.mes .tot td{font-weight:600;color:var(--mute);font-variant-numeric:tabular-nums}
-.pn{all:unset;cursor:pointer;display:block;width:100%}.pn b{display:block;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pn small{color:var(--mute);font-size:11px}
+.pn{all:unset;cursor:pointer;display:block;width:100%;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pn:focus-visible{outline:2px solid var(--acc2)}
 .cd{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;min-height:0;padding:0;border-radius:5px;border:0;font:700 11px Barlow,sans-serif;cursor:pointer;background:transparent;color:var(--ink)}
 .cd.ex{box-shadow:inset 0 0 0 2px var(--acc)}
@@ -154,7 +158,7 @@ nav a.out{margin-top:auto;opacity:.8}
 }
 @media(max-width:600px){
  .tools>*{flex:1 1 calc(50% - 8px)}.tools .search{flex-basis:100%}.tools .btn{justify-content:center}
- .mes th.sx{min-width:120px;max-width:130px}.pn b{font-size:12px}.pn small{display:none}
+ .mes .c1{width:52px;min-width:52px;max-width:52px;font-size:10px;padding:2px 3px}.mes .c2{left:52px;width:24px;min-width:24px;max-width:24px;padding:2px}.mes .c3{left:76px;min-width:110px;max-width:120px}.mes .s3{min-width:186px;max-width:196px}.pn{font-size:12px}
  .form{grid-template-columns:minmax(0,1fr)}
  .tools{width:100%}
  table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}
@@ -314,17 +318,17 @@ function renderEscala(){
  if(!em)em=today().slice(0,7);
  const ds=monthDays(em),t=today(),G=groups().map(g=>({...g,ps:g.ps.filter(p=>!(p.fim&&p.fim<ds[0])&&!(p.inicio&&p.inicio>ds[ds.length-1]))})).filter(g=>g.ps.length);
  const wl=d=>WL[new Date(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10)).getDay()];
- const head=g=>`<tr class="gh"><th class="sx">${esc(g.n)}</th>${ds.map(d=>`<th class="${d===t?'hoje':''} ${wl(d)==='D'?'dom':''}">${wl(d)}<br>${+d.slice(8)}</th>`).join('')}</tr>`;
- const row=p=>`<tr><th class="sx"><button class="pn" data-p="${esc(p.id)}"><b>${esc(refName('motoristas',p.motorista)||'—')}</b><small>${esc([p.contrato,p.turma&&'Turma '+p.turma,p.regime].filter(Boolean).join(' · '))}</small></button></th>${ds.map(d=>{const c=codeFor(p,d),ex=D.escala.some(e=>e.motorista===p.motorista&&e.data===d);return `<td class="${d===t?'hoje':''}"><button class="cd ${cc(c)} ${ex?'ex':''}" data-p="${esc(p.id)}" data-d="${d}" title="${esc(CODES[c]||'')}">${esc(c)}</button></td>`}).join('')}</tr>`;
+ const head=g=>`<tr class="gh"><th class="sx s3" colspan="3">${esc(g.n)}</th>${ds.map(d=>`<th class="${d===t?'hoje':''} ${wl(d)==='D'?'dom':''}">${wl(d)}<br>${+d.slice(8)}</th>`).join('')}</tr>`;
+ const row=p=>`<tr><td class="sx c1">${esc(p.contrato||'')}</td><td class="sx c2">${esc(p.turma||'')}</td><th class="sx c3"><button class="pn" data-p="${esc(p.id)}" title="${esc(refName('motoristas',p.motorista))}">${esc(refName('motoristas',p.motorista)||'—')}</button></th>${ds.map(d=>{const c=codeFor(p,d),ex=D.escala.some(e=>e.motorista===p.motorista&&e.data===d);return `<td class="${d===t?'hoje':''}"><button class="cd ${cc(c)} ${ex?'ex':''}" data-p="${esc(p.id)}" data-d="${d}" title="${esc(CODES[c]||'')}">${esc(c)}</button></td>`}).join('')}</tr>`;
  const tot=k=>ds.map(d=>D.postos.filter(p=>codeFor(p,d)===k).length);
  const [y,mm]=em.split('-');
  $('view').innerHTML=`<a class="crumb" href="#operacional">‹ Operacional</a><div class="top"><div><h1>Escala de ${mName(em).split('/')[0]}/${y}</h1><p>${D.postos.length} motoristas na escala · ${G.length} roteiros</p></div>
  <div class="tools"><button id="wp">‹ Mês anterior</button><button id="wt">Este mês</button><button id="wn">Próximo ›</button></div></div>
  <div class="tools" style="margin:-8px 0 16px"><button class="pri" id="bnp" ${canWrite?'':'disabled'}>+ Motorista na escala</button><button id="bimpx" ${canWrite?'':'disabled'}>Importar escala do Excel</button><button id="bexpx">Exportar Excel</button><a class="btn" href="#postos" style="display:inline-flex;align-items:center;text-decoration:none">Escala fixa (lista)</a></div>
  <div class="leg">${Object.entries(CODES).map(([k,v])=>`<span><i class="cd ${cc(k)}">${k}</i>${v}</span>`).join('')}</div>
- ${D.postos.length?`<div class="scroll esc-wrap"><table class="mes">${G.map(g=>head(g)+g.ps.map(row).join('')).join('<tr class="sp"><td></td></tr>')}
- <tr class="sp"><td></td></tr><tr class="gh"><th class="sx">Total do dia</th>${ds.map(d=>`<th class="${d===t?'hoje':''}">${+d.slice(8)}</th>`).join('')}</tr>
- ${[['M','Dia (M)'],['N','Noite (N)'],['T/N','Tarde/Noite'],['F','Folga']].map(([k,l])=>`<tr class="tot"><th class="sx">${l}</th>${tot(k).map((v,i)=>`<td class="${ds[i]===t?'hoje':''}">${v}</td>`).join('')}</tr>`).join('')}</table></div>
+ ${D.postos.length?`<div class="scroll esc-wrap"><table class="mes">${G.map(g=>head(g)+g.ps.map(row).join('')).join('<tr class="sp"><td colspan="3"></td></tr>')}
+ <tr class="sp"><td colspan="3"></td></tr><tr class="gh"><th class="sx s3" colspan="3">Total do dia</th>${ds.map(d=>`<th class="${d===t?'hoje':''}">${+d.slice(8)}</th>`).join('')}</tr>
+ ${[['M','Dia (M)'],['N','Noite (N)'],['T/N','Tarde/Noite'],['F','Folga']].map(([k,l])=>`<tr class="tot"><th class="sx s3" colspan="3">${l}</th>${tot(k).map((v,i)=>`<td class="${ds[i]===t?'hoje':''}">${v}</td>`).join('')}</tr>`).join('')}</table></div>
  <p class="note">Toque num dia para trocar o código (falta, atestado, troca de turno…). Toque no nome para mudar roteiro, turma, regime ou início do ciclo. Férias lançadas em RH aparecem sozinhas como FE.</p>`
  :`<div class="empty">A escala ainda está vazia. Use “Importar escala do Excel” para trazer a sua planilha (ex.: a aba da escala do mês), ou “+ Motorista na escala”.</div>`}`;
  const mv=n=>{const d=new Date(+y,+mm-1+n,1);em=ld(d).slice(0,7);renderEscala()};
