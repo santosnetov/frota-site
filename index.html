@@ -143,6 +143,27 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .hcb tfoot td{font-size:12px;color:var(--mute);text-align:right;border-top:1.5px solid light-dark(#000,#9aa8a4)}
 .hcl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px}.hcl ul{margin:0;padding-left:18px}.hcl li{font-size:14px}
 @media(max-width:760px){.hcgrid{grid-template-columns:minmax(0,1fr)}.hch:nth-child(2){display:none}.hcc:nth-of-type(odd)::before{}}
+.xl{--gr:#e2f0d9;--bk:#000;min-width:860px;max-width:1100px;font-family:Calibri,Carlito,"Barlow",Arial,sans-serif;color:#000}
+.xs{width:100%;border-collapse:collapse;background:#fff;color:#000;font-size:12.5px;table-layout:fixed}
+.xs col.c-ct{width:15%}.xs col.c-tu{width:11%}.xs col.c-nm{width:24%}.xs col.c-lb{width:30%}
+.xs th,.xs td{border:1px solid var(--bk);padding:1px 4px;height:19px;line-height:1.2}
+.xs th{color:#000;white-space:normal;text-align:center;vertical-align:middle;font-size:12.5px}.xs tbody tr{cursor:default}.xs tbody tr:hover{background:none}
+.xs .tt{background:var(--gr);font-size:22px;font-weight:700;padding:4px;border:2px solid var(--bk)}
+.xs .dn{background:var(--gr);color:#ff0000;font-size:19px;font-weight:700;border:2px solid var(--bk)}
+.xs .blk .h th{background:var(--gr);font-style:italic;font-weight:700;font-size:12.5px;text-align:center;border-top:2px solid var(--bk);border-bottom:2px solid var(--bk);line-height:1.1;padding:3px}
+.xs .blk .h th.mh{font-size:14px}
+.xs .blk tr>:first-child{border-left:2px solid var(--bk)}.xs .blk tr>:nth-child(3){border-right:2px solid var(--bk)}.xs .blk tr>:last-child{border-right:2px solid var(--bk)}
+.xs .blk tr:last-child>*{border-bottom:2px solid var(--bk)}
+.xs td.g{background:var(--gr);text-align:center;font-size:12px}.xs td.b{font-weight:700}
+.xs td.nm{cursor:pointer;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.xs td.nm:hover{outline:2px solid #1f6f8b;outline-offset:-2px}
+.xs td.vg{background:#ff0000}
+.xs th.x,.xs td.x{border:0;background:transparent}
+.xs .blk.solo tr>:nth-child(n+4){display:none}
+.xs .gap td{border:0;height:16px;background:var(--bg)}
+.xl .fer{width:75%;margin-top:22px}.xs .fh{background:#92d050;font-weight:400;text-align:center}.xs .fh2 th{background:var(--gr);font-weight:400}.xs .fh2 th.tn{background:#ddebf7}
+.xs.fer td{text-align:center}.xs.fer td.nm{text-align:left}
+.xl .imp{width:68%;margin:26px 0 14px 10%;background:#d9d9d9;border:1px solid var(--bk);text-align:center;font:700 32px/1.2 Calibri,Carlito,Arial,sans-serif}
+.xl .impt{width:45%;margin-left:10%}.xs.impt th{background:#fff;font-size:12px;text-align:center;vertical-align:middle;font-weight:700}
 .grid-esc{min-width:760px;border-collapse:separate;border-spacing:0}
 .grid-esc th,.grid-esc td{border-bottom:1px solid var(--line);padding:6px;vertical-align:top}
 .grid-esc thead th{text-align:center}.grid-esc tbody th{text-align:left;font-weight:600;color:var(--ink);font-size:14px;white-space:normal;min-width:120px;position:sticky;left:0;background:var(--bg);z-index:1}
@@ -221,7 +242,7 @@ const S={
  motoristas:{t:'Funcionários',sub:'Quadro de funcionários e headcount',one:'pessoa',sort:'nome',f:[
   ['nome','Nome completo','text',{req:1}],['matricula','Matrícula','text'],
   ['funcao','Função','sel',['Motorista','Motorista líder','Mecânico','Supervisor','Administrativo','Outro']],
-  ['status','Situação','sel',['Ativo','Férias','Afastado','Treinamento / teste','Em contratação','Reserva','Desligado']],
+  ['status','Situação','sel',['Ativo','Férias','Afastado','Treinamento mina / teste','Contratação / teste','Treinamento garagem','Reserva urbano','Reserva Itabirito','Desligado']],
   ['admissao','Data de admissão','date'],['deslig','Data de desligamento','date'],['telefone','Telefone','text'],
   ['obs','Observações','area']],
   cols:['nome','matricula','funcao','status','admissao','telefone']},
@@ -287,7 +308,7 @@ const byId=(k,id)=>D[k].find(r=>r.id===id);
 const refName=(k,id)=>{const r=byId(k,id);if(!r)return '';return k==='veiculos'?(r.placa||'')+(r.modelo?' · '+r.modelo:''):(r.nome||'')};
 const num=v=>{if(v===''||v==null)return '';if(typeof v==='number')return v;const s=String(v).trim().replace(/[R$\s]/g,'');const n=Number(s.includes(',')?s.replace(/\./g,'').replace(',','.'):s);return isFinite(n)?n:''};
 function toast(t){const m=$('msg');m.textContent=t;m.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>m.classList.remove('show'),2600)}
-const TAGC={'Vencido':'bad','Vence em 30 dias':'warn','Válido':'ok','Em gozo':'info','Programada':'warn','Concluída':'ok','Ativo':'ok','Férias':'info','Afastado':'warn','Desligado':'bad','Em operação':'ok','Em manutenção':'warn','Parado':'bad','Pendente':'warn','Aprovada':'ok','Recusada':'bad','Agendada':'warn','Treinamento / teste':'info','Em contratação':'warn','Reserva':'info','Em andamento':'info','Folga':'bad','Plantão':'warn','Manhã':'info','Tarde':'info','Noite':'info','Integral':'ok'};
+const TAGC={'Vencido':'bad','Vence em 30 dias':'warn','Válido':'ok','Em gozo':'info','Programada':'warn','Concluída':'ok','Ativo':'ok','Férias':'info','Afastado':'warn','Desligado':'bad','Em operação':'ok','Em manutenção':'warn','Parado':'bad','Pendente':'warn','Aprovada':'ok','Recusada':'bad','Agendada':'warn','Treinamento mina / teste':'info','Contratação / teste':'warn','Treinamento garagem':'info','Reserva urbano':'info','Reserva Itabirito':'info','Em andamento':'info','Folga':'bad','Plantão':'warn','Manhã':'info','Tarde':'info','Noite':'info','Integral':'ok'};
 const tag=v=>v?`<span class="tag t-${TAGC[v]||'info'}">${esc(v)}</span>`:'';
 function cell(k,c,r){
  const sc=S[k],cf=sc.calc?.[c];
@@ -433,42 +454,58 @@ async function importEscala(file){
 $('fileEsc').onchange=async e=>{const f=e.target.files[0];if(!f||!sb)return;toast('Importando escala…');
  try{if(!window.XLSX)throw 0;const msg=await importEscala(f);render();banner(msg)}catch(err){toast(err?.message==='mes'?'Não achei o mês no título da aba.':err?.code==='quota_exceeded'?'Limite do banco atingido.':'Não consegui ler essa planilha.')}};
 function renderHC(){
- const t=today(),side=g=>{if(/NOITE/i.test(g))return 'n';if(/\bDIA\b/i.test(g))return 'd';const ps=D.postos.filter(p=>p.grupo===g);return ps.filter(p=>p.turno==='N').length>ps.length/2?'n':'d'},base=g=>String(g).replace(/\s*\b(DIA|NOITE)\b\s*/ig,' ').trim()||g;
- const live=D.postos.filter(p=>!(p.fim&&p.fim<t));
- const pairs=[];for(const p of [...live].sort((a,b)=>(+a.ordem||0)-(+b.ordem||0))){const k=base(p.grupo||'Sem grupo');let x=pairs.find(z=>z.k===k);if(!x)pairs.push(x={k,d:{},n:{}});const sd=side(p.grupo||''),gk=p.grupo||'Sem grupo';(x[sd][gk]=x[sd][gk]||[]).push(p)}
- const occ=live.filter(p=>p.motorista),vag=live.length-occ.length,dia=live.filter(p=>side(p.grupo||'')==='d'),noi=live.length-dia.length;
- const sit=st=>D.motoristas.filter(m=>m.status===st);
- const fer=D.ferias.filter(f=>f.inicio<=t&&f.fim>=t);
- const blk=(gk,ps)=>`<table class="hcb"><thead><tr><th>Contrato</th><th class="tu">Turma</th><th class="gn">${esc(gk)}</th></tr></thead><tbody>${ps.map(p=>`<tr data-p="${esc(p.id)}"><td>${esc(p.contrato||'')}</td><td class="tu">${esc(p.turma||'')}</td><td>${p.motorista?esc(refName('motoristas',p.motorista)):'<span class="vaga">VAGA</span>'}</td></tr>`).join('')}</tbody><tfoot><tr><td colspan="3">${ps.filter(p=>p.motorista).length} de ${ps.length} preenchidos</td></tr></tfoot></table>`;
- const col=o=>Object.entries(o).map(([g,ps])=>blk(g,ps)).join('')||'<div class="hce">—</div>';
- const lists=[['Férias hoje',fer.map(f=>refName('motoristas',f.motorista))],['Afastados',sit('Afastado').map(m=>m.nome)],['Treinamento / teste',sit('Treinamento / teste').map(m=>m.nome)],['Em contratação',sit('Em contratação').map(m=>m.nome)],['Reserva',sit('Reserva').map(m=>m.nome)]];
- const ms=[];{const d=new Date();for(let i=11;i>=0;i--){const x=new Date(d.getFullYear(),d.getMonth()-i,1);ms.push(ld(x).slice(0,7))}}
- const endOf=m=>{const [y,mm]=m.split('-').map(Number);return ld(new Date(y,mm,0))};
- const hc=ms.map(m=>{const e=endOf(m);return D.motoristas.filter(p=>(!p.admissao||p.admissao<=e)&&!(p.deslig&&p.deslig<=e)&&!(p.status==='Desligado'&&!p.deslig)).length}),mx=Math.max(...hc,0)||1;
- $('view').innerHTML=`<a class="crumb" href="#operacional">‹ Operacional</a><div class="top"><div><h1>Headcount Off Road</h1><p>Quadro por roteiro, turno e turma, montado a partir da escala fixa</p></div>
- <div class="tools"><button class="pri" id="bnv" ${canWrite?'':'disabled'}>+ Posto / vaga</button><button id="bexp">Exportar Excel</button></div></div>
- <div class="kpis">
-  <div class="kpi"><div class="l">Postos no quadro</div><div class="big">${live.length}</div><div class="s">${dia.length} dia · ${noi} noite</div></div>
-  <div class="kpi"><div class="l">Preenchidos</div><div class="big">${occ.length}</div><div class="s">motoristas escalados</div></div>
-  <div class="kpi ${vag?'alert':''}"><div class="l">Falta contratar</div><div class="big">${vag}</div><div class="s">vagas em aberto</div></div>
-  <div class="kpi"><div class="l">Fora da operação hoje</div><div class="big">${fer.length+sit('Afastado').length}</div><div class="s">${fer.length} férias · ${sit('Afastado').length} afastados</div></div>
- </div>
- ${pairs.length?`<div class="hcgrid"><div class="hch">DIA</div><div class="hch">NOITE</div>${pairs.filter(x=>Object.keys(x.d).length&&Object.keys(x.n).length).map(x=>`<div class="hcc">${col(x.d)}</div><div class="hcc">${col(x.n)}</div>`).join('')}</div>${(()=>{const o=pairs.filter(x=>!(Object.keys(x.d).length&&Object.keys(x.n).length)).flatMap(x=>[...Object.entries(x.d).map(e=>[...e,'Dia']),...Object.entries(x.n).map(e=>[...e,'Noite'])]);return o.length?`<div class="hch" style="margin-top:16px">OUTROS ROTEIROS</div><div class="hco">${o.map(([g,ps])=>blk(g,ps)).join('')}</div>`:''})()}`
- :'<div class="empty">O quadro é montado pela escala fixa. Importe a escala do Excel em Operacional › Escala, ou use “+ Posto / vaga”.</div>'}
- <h2 style="margin:28px 0 12px">Importante</h2>
- <div class="hcl">${lists.map(([l,ns])=>`<div class="card"><h3>${l} <span class="note">${ns.length}</span></h3>${ns.length?`<ul>${ns.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`:'<p class="note">Ninguém.</p>'}</div>`).join('')}</div>
- <p class="note">Para colocar alguém nessas listas, mude a Situação no cadastro do funcionário (RH › Funcionários). Férias vêm do RH › Férias.</p>
- <div class="card" style="margin-top:18px"><h3>Headcount no fim de cada mês</h3><div class="cols">${ms.map((m,i)=>`<div class="col"><b>${hc[i]}</b><i class="${i===11?'cur':''}" style="height:${(hc[i]/mx*100).toFixed(1)}%"></i><span>${mName(m).slice(0,3)}</span></div>`).join('')}</div></div>`;
+ const t=today(),side=g=>{if(/NOITE/i.test(g))return 'n';if(/\bDIA\b/i.test(g))return 'd';return ''},base=g=>String(g).replace(/\s*\b(DIA|NOITE)\b\s*/ig,' ').trim()||g;
+ const live=D.postos.filter(p=>!(p.fim&&p.fim<t)).sort((a,b)=>(+a.ordem||0)-(+b.ordem||0));
+ const nm=p=>p.motorista?esc(refName('motoristas',p.motorista)):'';
+ // monta pares esquerda/direita como na planilha
+ const order=[],by={};for(const p of live){const g=p.grupo||'Sem grupo';if(!by[g]){by[g]=[];order.push(g)}by[g].push(p)}
+ const blocks=[],used=new Set(),fer=[];
+ for(const g of order){if(used.has(g))continue;used.add(g);
+  if(/FERISTA/i.test(g)){fer.push(...by[g]);continue}
+  const sd=side(g);
+  if(sd){const other=order.find(o=>!used.has(o)&&side(o)&&side(o)!==sd&&base(o)===base(g));if(other)used.add(other);
+   const L=sd==='d'?[g,by[g]]:other?[other,by[other]]:null,R=sd==='n'?[g,by[g]]:other?[other,by[other]]:null;blocks.push({L,R});continue}
+  const tu=[...new Set(by[g].map(p=>p.turma||''))];
+  if(tu.length>=2&&tu.every(Boolean)){const first=tu[0];blocks.push({L:[g,by[g].filter(p=>(p.turma||'')===first)],R:[g,by[g].filter(p=>(p.turma||'')!==first)]})}
+  else blocks.push({L:[g,by[g]],R:null})}
+ const vag=live.filter(p=>!p.motorista).length;
+ const cell=(p)=>p?`<td class="g">${esc(p.contrato||'')}</td><td class="g b">${esc(p.turma||'')}</td><td class="nm ${p.motorista?'':'vg'}" data-p="${esc(p.id)}">${nm(p)}</td>`:'<td class="x"></td><td class="x"></td><td class="x"></td>';
+ const head=(blk)=>blk?`<th>ROTEIRO /<br>CONTRATO</th><th>${esc(blk[0])}</th><th class="mh">MOTORISTA</th>`:'<th class="x"></th><th class="x"></th><th class="x"></th>';
+ const tbl=b=>{const n=Math.max(b.L?.[1].length||0,b.R?.[1].length||0);let h=`<tbody class="blk ${b.R?'':'solo'}"><tr class="h">${head(b.L)}${b.R?head(b.R):''}</tr>`;
+  for(let i=0;i<n;i++)h+=`<tr>${b.L?cell(b.L[1][i]):cell(null)}${b.R?cell(b.R[1][i]):''}</tr>`;return h+'</tbody>'};
+ const [yy,mm]=t.split('-');
+ const IMP=[['TREINAMENTO MINA / TESTE','Treinamento mina / teste'],['AFASTADO','Afastado'],['CONTRATAÇÃO / TESTE','Contratação / teste'],['TREINAMENTO GARAGEM','Treinamento garagem'],['RESERVA URBANO','Reserva urbano'],['RESERVA ITABIRITO','Reserva Itabirito']];
+ const imp=IMP.map(([l,st])=>[l,D.motoristas.filter(m=>m.status===st)]);
+ const ferHoje=D.ferias.filter(f=>f.inicio<=t&&f.fim>=t);
+ $('view').innerHTML=`<a class="crumb" href="#operacional">‹ Operacional</a>
+ <div class="tools" style="margin:4px 0 14px"><button class="pri" id="bnv" ${canWrite?'':'disabled'}>+ Posto / vaga</button><button id="bexp">Exportar Excel</button><span class="note">${live.length} postos · ${live.length-vag} preenchidos · <b style="color:var(--bad)">${vag} falta contratar</b></span></div>
+ <div class="scroll esc-wrap"><div class="xl">
+ <table class="xs"><colgroup><col class="c-ct"><col class="c-tu"><col class="c-nm"><col class="c-ct"><col class="c-tu"><col class="c-nm"></colgroup>
+ <thead><tr><th colspan="6" class="tt">PREVISÃO ESCALA OFF ROAD - ${mm}/${yy}</th></tr><tr><th colspan="3" class="dn">DIA</th><th colspan="3" class="dn">NOITE</th></tr></thead>
+ ${blocks.length?blocks.map(tbl).join('<tbody class="gap"><tr><td colspan="6"></td></tr></tbody>'):'<tbody><tr><td colspan="6" class="x" style="padding:20px">O quadro é montado pela escala fixa. Importe a escala do Excel em Operacional › Escala, ou use “+ Posto / vaga”.</td></tr></tbody>'}
+ </table>
+ <table class="xs fer"><colgroup><col class="c-ct"><col class="c-tu"><col class="c-nm"><col class="c-tu"></colgroup>
+ <tr><th colspan="4" class="fh">FERISTAS - 3 SAÍDAS POR MÊS</th></tr><tr class="fh2"><th colspan="2">MINA</th><th>MOTORISTA</th><th class="tn">TURNO</th></tr>
+ ${[...fer,...Array(Math.max(0,5-fer.length)).fill(null)].map(p=>p?`<tr><td colspan="2">${esc(p.contrato||'')}</td><td class="nm" data-p="${esc(p.id)}">${nm(p)}</td><td>${esc(p.turma||p.turno||'')}</td></tr>`:'<tr><td colspan="2"></td><td></td><td></td></tr>').join('')}</table>
+ <div class="imp">IMPORTANTE</div>
+ <table class="xs impt"><colgroup><col class="c-lb"><col class="c-nm"></colgroup>
+ ${[['FÉRIAS HOJE',ferHoje.map(f=>({nome:refName('motoristas',f.motorista),obs:'até '+fd(f.fim)}))],...imp].map(([l,ms])=>{const rows=[...ms,...Array(Math.max(0,4-ms.length)).fill(null)];
+  return `<tbody class="ib">${rows.map((m,i)=>`<tr>${i?'':`<th rowspan="${rows.length}">${l}</th>`}<td>${m?esc(m.nome)+(m.obs?' - '+esc(m.obs):''):''}</td></tr>`).join('')}</tbody><tbody class="gap"><tr><td colspan="2"></td></tr></tbody>`}).join('')}
+ </table></div></div>
+ <p class="note">Toque num motorista ou numa vaga (vermelho) para editar o posto. As listas do “Importante” vêm da Situação no cadastro do funcionário (RH › Funcionários); a observação do funcionário aparece ao lado do nome.</p>`;
  $('bnv').onclick=()=>openForm('postos');
- for(const tr of document.querySelectorAll('.hcb tbody tr'))tr.onclick=()=>openForm('postos',tr.dataset.p);
+ for(const td of document.querySelectorAll('.xl td[data-p]'))td.onclick=()=>openForm('postos',td.dataset.p);
+ const wr=document.querySelector('.esc-wrap');if(wr)dragScroll(wr);
  $('bexp').onclick=()=>{if(!window.XLSX)return toast('Gerador de planilha não carregou.');
-  const aoa=[['HEADCOUNT OFF ROAD - '+fd(t)],[],['','DIA','','','','NOITE']];
-  for(const x of pairs){const L=Object.entries(x.d),R=Object.entries(x.n),n=Math.max(L.length,R.length);
-   for(let i=0;i<n;i++){const [lg,lp]=L[i]||['',[]],[rg,rp]=R[i]||['',[]];aoa.push(['ROTEIRO / CONTRATO',lg,'MOTORISTA','ROTEIRO / CONTRATO',rg,'MOTORISTA']);
-    for(let k=0;k<Math.max(lp.length,rp.length);k++){const a=lp[k],b=rp[k];aoa.push([a?.contrato||'',a?.turma||'',a?(a.motorista?refName('motoristas',a.motorista):'VAGA'):'',b?.contrato||'',b?.turma||'',b?(b.motorista?refName('motoristas',b.motorista):'VAGA'):''])}aoa.push([])}}
-  aoa.push(['IMPORTANTE']);for(const [l,ns] of lists){aoa.push([l.toUpperCase(),'',ns[0]||'']);for(const n of ns.slice(1))aoa.push(['','',n])}
-  const wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet(aoa);ws['!cols']=[{wch:20},{wch:12},{wch:34},{wch:20},{wch:12},{wch:34}];XLSX.utils.book_append_sheet(wb,ws,'Headcount');saveX(wb,'headcount-'+t+'.xlsx')};
+  const aoa=[[`PREVISÃO ESCALA OFF ROAD - ${mm}/${yy}`],['DIA','','','NOITE']];
+  const nmx=p=>p?(p.motorista?refName('motoristas',p.motorista):'VAGA'):'';
+  for(const b of blocks){aoa.push(['ROTEIRO / CONTRATO',b.L?.[0]||'','MOTORISTA',...(b.R?['ROTEIRO / CONTRATO',b.R[0],'MOTORISTA']:[])]);
+   const n=Math.max(b.L?.[1].length||0,b.R?.[1].length||0);for(let i=0;i<n;i++){const a=b.L?.[1][i],c=b.R?.[1][i];aoa.push([a?.contrato||'',a?.turma||'',nmx(a),...(b.R?[c?.contrato||'',c?.turma||'',nmx(c)]:[])])}aoa.push([])}
+  aoa.push(['FERISTAS - 3 SAÍDAS POR MÊS']);aoa.push(['MINA','','MOTORISTA','TURNO']);for(const p of fer)aoa.push([p.contrato||'','',nmx(p),p.turma||p.turno||'']);aoa.push([]);
+  aoa.push(['IMPORTANTE']);for(const [l,ms] of imp){aoa.push([l,'',ms[0]?.nome||'']);for(const m of ms.slice(1))aoa.push(['','',m.nome])}
+  const wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet(aoa);ws['!cols']=[{wch:20},{wch:15},{wch:40},{wch:20},{wch:15},{wch:40}];XLSX.utils.book_append_sheet(wb,ws,'Headcount');saveX(wb,'headcount-'+t+'.xlsx')};
 }
+
 function renderRH(){
  const t=today(),ppl=D.motoristas.filter(p=>p.status!=='Desligado'),fer=D.ferias.filter(f=>f.inicio<=t&&f.fim>=t).length,
   prox=D.ferias.filter(f=>f.inicio>t).length,heM=D.horas.filter(h=>inM(h.data,t.slice(0,7))&&h.aprov!=='Recusada').reduce((s,h)=>s+(+h.horas||0),0),heP=D.horas.filter(h=>h.aprov==='Pendente').length;
