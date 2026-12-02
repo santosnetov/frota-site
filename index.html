@@ -186,6 +186,14 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .ck td.o{text-align:center;cursor:pointer;font-weight:700;user-select:none;height:30px}.ck td.o:hover{background:#eef6f9}
 .ck td.on-ok{background:#c6efce;color:#006100}.ck td.on-nok{background:#ffc7ce;color:#9c0006}
 .ck tr:hover{background:none}.ckobs{width:100%;background:#fff;color:#000;border:1px solid #000;border-radius:0}
+.rel{background:#fff;color:#000;border:2px solid #000;padding:18px;max-width:820px;font-size:14px}
+.relh{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:2px solid #000;padding-bottom:10px;margin-bottom:12px}.relh b{display:block;font-size:19px}.relh span{font-size:13px}
+.rels{padding:6px 12px;font-weight:700;border:2px solid}.rels.bad{color:#9c0006;background:#ffc7ce}.rels.ok{color:#006100;background:#c6efce}
+.relinfo,.relt{width:100%;border-collapse:collapse;margin-bottom:12px;table-layout:fixed}.relinfo th,.relinfo td,.relt th,.relt td{border:1px solid #000;padding:6px 8px;color:#000;text-align:left}
+.relinfo th{background:#f2f2f2;width:18%}.relt th{background:#000;color:#fff}.relt .sub td{background:#f2f2f2;font-weight:700;font-size:12px}.relt td.nok{color:#9c0006;font-weight:700}
+.rel h3{font-size:15px;margin:16px 0 8px;border-bottom:1px solid #000;padding-bottom:3px}.relok{color:#006100;font-weight:700}.relw{color:#a66300;font-weight:700}
+.relobs{border:1px solid #000;min-height:60px;padding:8px}.relsig{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:60px}.relsig div{border-top:1px solid #000;padding-top:4px;text-align:center;font-size:13px}
+@media print{body *{visibility:hidden!important}.rel,.rel *{visibility:visible!important}.rel{position:absolute;left:0;top:0;width:100%;max-width:none;border:0;padding:0}.noprint{display:none!important}@page{margin:14mm}}
 .hub{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px}
 .tile{display:grid;gap:4px;padding:22px;border-radius:14px;background:var(--panel);color:var(--ink);text-decoration:none;border:2px solid transparent;min-height:180px;align-content:start}
 .tile:hover,.tile:focus-visible{border-color:var(--acc);outline:none}
@@ -266,7 +274,7 @@ const S={
   ['km_atual','Km atual','num'],['prox_rev_km','Próxima revisão (km)','num'],['licenc','Licenciamento vence em','date'],
   ['obs','Observações','area']],
   cols:['tag','placa','modelo','tipo','status','km_atual','prox_rev_km','licenc']},
- inspecoes:{t:'Inspeção 360',sub:'Checklist interno e externo do veículo',one:'inspeção',sort:'-data',f:[
+ inspecoes:{t:'Relatórios de inspeção 360',sub:'Toque numa inspeção para ver, baixar ou imprimir o relatório',one:'inspeção',sort:'-data',f:[
   ['data','Data','date',{req:1,def:today}],['veiculo','Número (veículo)','ref','veiculos',{req:1}],['km','Km atual','num'],['km_prev','Km preventiva','num'],
   ['motorista','Inspetor','ref','motoristas'],['obs','Observações gerais','area']],
   cols:['data','veiculo','km','km_prev','motorista','pend','res'],
@@ -350,13 +358,13 @@ function sorted(k){const s=S[k].sort,desc=s[0]==='-',f=desc?s.slice(1):s;return 
 
 /* ---------- navegação ---------- */
 $('nav').insertAdjacentHTML('beforeend',NAV.map(k=>`<a href="#${k}" id="nv-${k}"><svg viewBox="0 0 24 24">${ICO[k]}</svg><span>${k==='painel'?'Painel':k==='rh'?'RH':k==='operacional'?'Operacional':k==='frota'?'Frota':S[k].t}</span></a>`).join('')+'<a href="#sair" class="out" id="nv-sair"><svg viewBox="0 0 24 24"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg><span>Sair</span></a>');
-function route(){IR=null;insList=false;const h=location.hash.slice(1);if(h==='sair'){history.replaceState(null,'',location.pathname);logout();return}cur=ORDER.includes(h)?h:'painel';for(const k of NAV)$('nv-'+k).classList.toggle('on',k===cur||(k==='rh'&&RHK.includes(cur))||(k==='operacional'&&OPK.includes(cur))||(k==='frota'&&FRK.includes(cur)));render();window.scrollTo(0,0)}
+function route(){IR=null;insList=false;REL=null;const h=location.hash.slice(1);if(h==='sair'){history.replaceState(null,'',location.pathname);logout();return}cur=ORDER.includes(h)?h:'painel';for(const k of NAV)$('nv-'+k).classList.toggle('on',k===cur||(k==='rh'&&RHK.includes(cur))||(k==='operacional'&&OPK.includes(cur))||(k==='frota'&&FRK.includes(cur)));render();window.scrollTo(0,0)}
 window.addEventListener('hashchange',route);
 const menu=o=>{document.body.classList.toggle('menu',o);$('mbtn').setAttribute('aria-expanded',o)};
 $('mbtn').onclick=()=>menu(!document.body.classList.contains('menu'));$('scrim').onclick=()=>menu(false);
 $('nav').addEventListener('click',e=>{if(e.target.closest('a'))menu(false)});
 const q={};let fTab='at';
-function render(){cur==='painel'?renderDash():cur==='rh'?renderRH():cur==='operacional'?renderOP():cur==='frota'?renderFrota():cur==='escala'?renderEscala():cur==='headcount'?renderHC():cur==='inspecoes'&&!insList?(IR?renderInsp():openInsp(null)):renderList(cur)}
+function render(){cur==='painel'?renderDash():cur==='rh'?renderRH():cur==='operacional'?renderOP():cur==='frota'?renderFrota():cur==='escala'?renderEscala():cur==='headcount'?renderHC():cur==='inspecoes'&&REL?renderRel(REL):cur==='inspecoes'&&!insList?(IR?renderInsp():openInsp(null)):renderList(cur)}
 function renderFrota(){
  const vs=D.veiculos,op=vs.filter(v=>v.status==='Em operação'||!v.status).length,mt=vs.filter(v=>v.status==='Em manutenção').length;
  const m=today().slice(0,7),ins=D.inspecoes.filter(r=>(r.data||'').slice(0,7)===m),rep=D.inspecoes.filter(r=>inspRes(r)==='Com pendências').length;
@@ -569,8 +577,8 @@ const ikey=(s,g,i)=>(s+'|'+g+'|'+i);
 const IKEYS=[];for(const [sn,cols] of INSP)if(cols)for(const col of cols)for(const [g,its] of col)for(const i of its)IKEYS.push(ikey(sn,g,i));
 function inspCount(r){const it=r.itens||{};let ok=0,nok=0;for(const k of IKEYS){if(it[k]==='ok')ok++;else if(it[k]==='nok')nok++}return {ok,nok,vazio:IKEYS.length-ok-nok}}
 function inspRes(r){const c=inspCount(r);return c.nok?'Com pendências':c.vazio?'Incompleta':'Sem pendências'}
-let IR=null,insList=false;
-function openInsp(id){insList=false;const r=id?byId('inspecoes',id):null;IR={id:id||null,data:r?.data||today(),veiculo:r?.veiculo||'',km:r?.km??'',km_prev:r?.km_prev??'',motorista:r?.motorista||'',obs:r?.obs||'',itens:{...(r?.itens||{})}};renderInsp()}
+let IR=null,insList=false,REL=null;
+function openInsp(id){insList=false;REL=null;const r=id?byId('inspecoes',id):null;IR={id:id||null,data:r?.data||today(),veiculo:r?.veiculo||'',km:r?.km??'',km_prev:r?.km_prev??'',motorista:r?.motorista||'',obs:r?.obs||'',itens:{...(r?.itens||{})}};renderInsp()}
 function renderInsp(){
  const r=IR,vs=[...D.veiculos].sort((a,b)=>refName('veiculos',a.id).localeCompare(refName('veiculos',b.id),'pt-BR')),ms=D.motoristas.filter(m=>m.status!=='Desligado'||m.id===r.motorista).sort((a,b)=>String(a.nome).localeCompare(b.nome,'pt-BR'));
  const v=byId('veiculos',r.veiculo);
@@ -579,7 +587,7 @@ function renderInsp(){
  const c=inspCount(r);
  $('view').innerHTML=`<a class="crumb" href="#frota">‹ Frota</a>
  <div class="top"><div><h1>${r.id?'Inspeção 360':'Nova inspeção 360'}</h1><p id="icnt">${c.ok} OK · ${c.nok} NÃO OK · ${c.vazio} sem marcar</p></div>
- <div class="tools"><button id="ilst">Inspeções salvas (${D.inspecoes.length})</button>${r.id?'<button id="inew">+ Nova inspeção</button>':''}<button id="iall" ${canWrite?'':'disabled'}>Marcar vazios como OK</button>${r.id&&canWrite?'<button class="danger" id="idel">Excluir</button>':''}<button class="pri" id="isave" ${canWrite?'':'disabled'}>Salvar</button></div></div>
+ <div class="tools"><button id="ilst">Relatórios (${D.inspecoes.length})</button>${r.id?'<button id="inew">+ Nova inspeção</button>':''}<button id="iall" ${canWrite?'':'disabled'}>Marcar vazios como OK</button>${r.id&&canWrite?'<button class="danger" id="idel">Excluir</button>':''}<button class="pri" id="isave" ${canWrite?'':'disabled'}>Salvar</button></div></div>
  <div class="ckform">
   <div class="ckhd">
    <label>Número (veículo) *<select id="i-veiculo"><option value="">—</option>${vs.map(x=>`<option value="${esc(x.id)}" ${x.id===r.veiculo?'selected':''}>${esc(refName('veiculos',x.id))}</option>`).join('')}</select></label>
@@ -602,14 +610,46 @@ function renderInsp(){
  $('iall').onclick=()=>{keep();for(const k of IKEYS)if(!r.itens[k])r.itens[k]='ok';renderInsp()};
  const save=async()=>{keep();if(!r.veiculo)return toast('Escolha o veículo.');if(!r.data)return toast('Informe a data.');if(!sb)return toast('Sem conexão com o banco de dados.');
   const o={data:r.data,veiculo:r.veiculo,km:num(r.km),km_prev:num(r.km_prev),motorista:r.motorista,obs:r.obs.trim(),itens:r.itens,atualizado:new Date().toISOString()};
-  try{if(r.id)await api.set('inspecoes',r.id,o);else await api.add('inspecoes',o);await bumpKm(o);
+  try{let nid=r.id;if(r.id)await api.set('inspecoes',r.id,o);else{await api.add('inspecoes',o);nid=D.inspecoes[D.inspecoes.length-1].id}await bumpKm(o);
    if(o.km_prev!==''){const vv=byId('veiculos',o.veiculo);if(vv&&vv.prox_rev_km!==o.km_prev)try{await api.patch('veiculos',vv.id,{prox_rev_km:o.km_prev})}catch(e){}}
-   IR=null;insList=true;toast('Inspeção salva.');render()}catch(e){toast('Não foi possível salvar. Tente de novo.')}};
+   IR=null;insList=false;REL=nid;toast('Inspeção salva. Relatório pronto.');render()}catch(e){toast('Não foi possível salvar. Tente de novo.')}};
  $('isave').onclick=save;$('isave2').onclick=save;
  $('ilst').onclick=()=>{IR=null;insList=true;render();window.scrollTo(0,0)};if($('inew'))$('inew').onclick=()=>openInsp(null);
  if($('idel')){let arm=false;$('idel').onclick=async()=>{if(!arm){arm=true;$('idel').textContent='Confirmar exclusão';$('idel').classList.add('arm');return}
   try{await api.del('inspecoes',r.id);IR=null;insList=true;render();toast('Excluída.')}catch(e){toast('Não foi possível excluir.')}}}
  window.scrollTo(0,0);
+}
+
+/* ---------- relatório da inspeção ---------- */
+function relData(r){const out=[];const it=r.itens||{};
+ for(const [sn,cols] of INSP)if(cols)for(const col of cols)for(const [g,its,yn] of col)for(const i of its)if(it[ikey(sn,g,i)]==='nok')out.push({sec:sn,grp:g||'OUTROS',item:i,txt:yn?'Luz acesa no painel':'NÃO OK'});
+ return out}
+function renderRel(id){const r=byId('inspecoes',id);if(!r){REL=null;insList=true;return render()}
+ const v=byId('veiculos',r.veiculo),pr=relData(r),c=inspCount(r),ins=r.motorista?refName('motoristas',r.motorista):'';
+ const bySec=[];for(const x of pr){let s=bySec.find(b=>b[0]===x.sec);if(!s)bySec.push(s=[x.sec,[]]);s[1].push(x)}
+ const secName=s=>s==='INTERNO'?'INTERNO':'EXTERNO · '+s;
+ $('view').innerHTML=`<a class="crumb noprint" href="#" id="rbk">‹ Relatórios</a>
+ <div class="tools noprint" style="margin:6px 0 14px"><button class="pri" id="rprt">Imprimir / salvar PDF</button><button id="rxls">Baixar relatório (Excel)</button><button id="redit" ${canWrite?'':'disabled'}>Editar checklist</button><button id="rnew" ${canWrite?'':'disabled'}>+ Nova inspeção</button></div>
+ <div class="rel">
+  <div class="relh"><div><b>RELATÓRIO DE INSPEÇÃO 360</b><span>Off Road Rio Negro</span></div><div class="rels ${pr.length?'bad':'ok'}">${pr.length?pr.length+(pr.length>1?' itens':' item')+' com problema':'Sem pendências'}</div></div>
+  <table class="relinfo"><tr><th>Veículo</th><td>${esc(v?refName('veiculos',v.id):'')}</td><th>Data</th><td>${esc(fd(r.data))}</td></tr>
+  <tr><th>Km atual</th><td>${r.km===''||r.km==null?'':esc(nf.format(r.km))}</td><th>Km preventiva</th><td>${r.km_prev===''||r.km_prev==null?'':esc(nf.format(r.km_prev))}</td></tr>
+  <tr><th>Inspetor</th><td colspan="3">${esc(ins)}</td></tr></table>
+  <h3>Itens com problema</h3>
+  ${pr.length?bySec.map(([sn,xs])=>`<table class="relt"><tr><th colspan="3">${esc(secName(sn))}</th></tr><tr class="sub"><td>Grupo</td><td>Item</td><td>Situação</td></tr>${xs.map(x=>`<tr><td>${esc(x.grp)}</td><td><b>${esc(x.item)}</b></td><td class="nok">${esc(x.txt)}</td></tr>`).join('')}</table>`).join('')
+   :'<p class="relok">Nenhum item marcado como NÃO OK e nenhuma luz acesa no painel.</p>'}
+  ${c.vazio?`<p class="relw">Atenção: ${c.vazio} ite${c.vazio>1?'ns ficaram':'m ficou'} sem marcar no checklist.</p>`:''}
+  <h3>Observações gerais</h3><div class="relobs">${r.obs?esc(r.obs).replace(/\n/g,'<br>'):'—'}</div>
+  <div class="relsig"><div>Inspetor${ins?': '+esc(ins):''}</div><div>Responsável da frota</div></div>
+ </div>`;
+ $('rbk').onclick=e=>{e.preventDefault();REL=null;insList=true;render()};
+ $('rprt').onclick=()=>window.print();
+ $('redit').onclick=()=>openInsp(id);$('rnew').onclick=()=>openInsp(null);
+ $('rxls').onclick=()=>{if(!window.XLSX)return toast('Gerador de planilha não carregou.');
+  const aoa=[['RELATÓRIO DE INSPEÇÃO 360 - Off Road Rio Negro'],[],['Veículo',v?refName('veiculos',v.id):'','Data',fd(r.data)],['Km atual',r.km??'','Km preventiva',r.km_prev??''],['Inspetor',ins],[],
+   ['ITENS COM PROBLEMA'],['Parte','Grupo','Item','Situação'],...(pr.length?pr.map(x=>[secName(x.sec),x.grp,x.item,x.txt]):[['Nenhum item com problema']]),[],['OBSERVAÇÕES GERAIS'],[r.obs||'—']];
+  const wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet(aoa);ws['!cols']=[{wch:26},{wch:22},{wch:28},{wch:22}];XLSX.utils.book_append_sheet(wb,ws,'Relatório');
+  saveX(wb,'relatorio-inspecao-'+((v?.tag||v?.placa||'veiculo').replace(/[^\w-]+/g,''))+'-'+r.data+'.xlsx')};
 }
 
 function renderRH(){
@@ -653,7 +693,7 @@ function opts(f,v){
  return '<option value="">—</option>'+rs.map(r=>`<option ${r.id===v?'selected':''} value="${esc(r.id)}">${esc(refName(f[3],r.id))}</option>`).join('');
 }
 function openForm(k,id,pre){
- if(k==='inspecoes'){openInsp(id);return}
+ if(k==='inspecoes'){if(id){REL=id;insList=false;render();window.scrollTo(0,0)}else openInsp(null);return}
  fk=k;fid=id||null;armed=false;const r=id?byId(k,id)||{}:{...(pre||{})};
  $('mt').textContent=(id?'Editar ':'Novo: ')+S[k].one;
  $('mfields').innerHTML=S[k].f.map(f=>{const o=(Array.isArray(f[3])||typeof f[3]==='string')?f[4]||{}:f[3]||{};
