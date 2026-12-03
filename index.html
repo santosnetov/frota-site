@@ -195,6 +195,8 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .relobs{border:1px solid #000;min-height:60px;padding:8px}.relsig{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:60px}.relsig div{border-top:1px solid #000;padding-top:4px;text-align:center;font-size:13px}
 @media print{body *{visibility:hidden!important}.rel,.rel *{visibility:visible!important}.rel{position:absolute;left:0;top:0;width:100%;max-width:none;border:0;padding:0}.noprint{display:none!important}@page{margin:14mm}}
 .yn{border:0;padding:0;margin:0;align-self:start;align-content:flex-start;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}.yn legend{font-weight:600;font-size:14px;margin-bottom:6px;padding:0;width:100%}.yn label{display:inline-flex;align-items:center;gap:6px;font-size:16px;cursor:pointer}.yn input[type=radio]{width:22px;height:22px;min-height:0;margin:0;accent-color:var(--acc)}
+.docb{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:4px}.docb button{flex:1 1 auto}
+.prdoc{display:none}@media print{.prdoc{display:block!important}}
 .hub{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px}
 .tile{display:grid;gap:4px;padding:22px;border-radius:14px;background:var(--panel);color:var(--ink);text-decoration:none;border:2px solid transparent;min-height:180px;align-content:start}
 .tile:hover,.tile:focus-visible{border-color:var(--acc);outline:none}
@@ -622,6 +624,25 @@ function renderInsp(){
  window.scrollTo(0,0);
 }
 
+/* ---------- aviso de férias: imprimir, baixar, e-mail ---------- */
+function avisoLin(id){const r=byId('ferias',id)||{},m=byId('motoristas',r.motorista)||{};
+ const dias=r.inicio&&r.fim?Math.round((new Date(r.fim)-new Date(r.inicio))/864e5)+1:'';
+ return [['Funcionário',m.nome||''],['Matrícula',m.matricula||''],['Função',m.funcao||''],['Período aquisitivo',r.periodo||''],
+  ['Início das férias',fd(r.inicio)],['Fim das férias',fd(r.fim)],['Retorno ao trabalho',r.fim?fd(retDate(r.fim)):''],['Dias',String(dias)],
+  ['Adiantamento 13º',r.adiant13||'Não'],['Observações',r.obs||'']].filter(x=>x[1]!==''||['Funcionário','Adiantamento 13º'].includes(x[0]))}
+function avisoTxt(id){return 'AVISO DE FÉRIAS - Off Road Rio Negro\n\n'+avisoLin(id).map(([a,b])=>a+': '+b).join('\n')}
+function avisoPrint(id){document.querySelector('.prdoc')?.remove();const ls=avisoLin(id);
+ document.body.insertAdjacentHTML('beforeend',`<div class="rel prdoc"><div class="relh"><div><b>AVISO DE FÉRIAS</b><span>Off Road Rio Negro</span></div></div>
+ <table class="relinfo">${ls.map(([a,b])=>`<tr><th>${esc(a)}</th><td>${esc(b).replace(/\n/g,'<br>')}</td></tr>`).join('')}</table>
+ <div class="relsig"><div>Funcionário</div><div>Responsável / RH</div></div></div>`);window.print()}
+function avisoXls(id){if(!window.XLSX)return toast('Gerador de planilha não carregou.');const r=byId('ferias',id)||{};
+ const wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet([['AVISO DE FÉRIAS - Off Road Rio Negro'],[],...avisoLin(id)]);ws['!cols']=[{wch:24},{wch:50}];
+ XLSX.utils.book_append_sheet(wb,ws,'Aviso de férias');saveX(wb,'ferias-'+(refName('motoristas',r.motorista)||'funcionario').split(' ')[0].toLowerCase()+'-'+(r.inicio||'')+'.xlsx')}
+function avisoMail(id){const r=byId('ferias',id)||{};location.href='mailto:?subject='+encodeURIComponent('Aviso de férias - '+refName('motoristas',r.motorista))+'&body='+encodeURIComponent(avisoTxt(id))}
+function relTxt(r){const v=byId('veiculos',r.veiculo),pr=relData(r),ins=r.motorista?refName('motoristas',r.motorista):'';
+ return 'RELATÓRIO DE INSPEÇÃO 360 - Off Road Rio Negro\n\nVeículo: '+(v?refName('veiculos',v.id):'')+'\nData: '+fd(r.data)+'\nKm atual: '+(r.km===''||r.km==null?'':nf.format(r.km))+'\nKm preventiva: '+(r.km_prev===''||r.km_prev==null?'':nf.format(r.km_prev))+(ins?'\nInspetor: '+ins:'')+
+ '\n\nITENS COM PROBLEMA:\n'+(pr.length?pr.map(x=>'- '+(x.sec==='INTERNO'?'Interno':'Externo / '+x.sec)+' > '+x.grp+' > '+x.item+': '+x.txt).join('\n'):'Nenhum item com problema.')+'\n\nOBSERVAÇÕES GERAIS:\n'+(r.obs||'—')}
+
 /* ---------- relatório da inspeção ---------- */
 function relData(r){const out=[];const it=r.itens||{};
  for(const [sn,cols] of INSP)if(cols)for(const col of cols)for(const [g,its,yn] of col)for(const i of its)if(it[ikey(sn,g,i)]==='nok')out.push({sec:sn,grp:g||'OUTROS',item:i,txt:yn?'Luz acesa no painel':'NÃO OK'});
@@ -631,7 +652,7 @@ function renderRel(id){const r=byId('inspecoes',id);if(!r){REL=null;insList=true
  const bySec=[];for(const x of pr){let s=bySec.find(b=>b[0]===x.sec);if(!s)bySec.push(s=[x.sec,[]]);s[1].push(x)}
  const secName=s=>s==='INTERNO'?'INTERNO':'EXTERNO · '+s;
  $('view').innerHTML=`<a class="crumb noprint" href="#" id="rbk">‹ Relatórios</a>
- <div class="tools noprint" style="margin:6px 0 14px"><button class="pri" id="rprt">Imprimir / salvar PDF</button><button id="rxls">Baixar relatório (Excel)</button><button id="redit" ${canWrite?'':'disabled'}>Editar checklist</button><button id="rnew" ${canWrite?'':'disabled'}>+ Nova inspeção</button></div>
+ <div class="tools noprint" style="margin:6px 0 14px"><button class="pri" id="rprt">Imprimir / salvar PDF</button><button id="rxls">Baixar relatório (Excel)</button><button id="rmail">Enviar por e-mail</button><button id="redit" ${canWrite?'':'disabled'}>Editar checklist</button><button id="rnew" ${canWrite?'':'disabled'}>+ Nova inspeção</button></div>
  <div class="rel">
   <div class="relh"><div><b>RELATÓRIO DE INSPEÇÃO 360</b><span>Off Road Rio Negro</span></div><div class="rels ${pr.length?'bad':'ok'}">${pr.length?pr.length+(pr.length>1?' itens':' item')+' com problema':'Sem pendências'}</div></div>
   <table class="relinfo"><tr><th>Veículo</th><td>${esc(v?refName('veiculos',v.id):'')}</td><th>Data</th><td>${esc(fd(r.data))}</td></tr>
@@ -645,7 +666,8 @@ function renderRel(id){const r=byId('inspecoes',id);if(!r){REL=null;insList=true
   <div class="relsig"><div>Inspetor${ins?': '+esc(ins):''}</div><div>Responsável da frota</div></div>
  </div>`;
  $('rbk').onclick=e=>{e.preventDefault();REL=null;insList=true;render()};
- $('rprt').onclick=()=>window.print();
+ $('rprt').onclick=()=>{document.querySelector('.prdoc')?.remove();window.print()};
+ $('rmail').onclick=()=>{location.href='mailto:?subject='+encodeURIComponent('Inspeção 360 - '+(v?refName('veiculos',v.id):'')+' - '+fd(r.data))+'&body='+encodeURIComponent(relTxt(r))};
  $('redit').onclick=()=>openInsp(id);$('rnew').onclick=()=>openInsp(null);
  $('rxls').onclick=()=>{if(!window.XLSX)return toast('Gerador de planilha não carregou.');
   const aoa=[['RELATÓRIO DE INSPEÇÃO 360 - Off Road Rio Negro'],[],['Veículo',v?refName('veiculos',v.id):'','Data',fd(r.data)],['Km atual',r.km??'','Km preventiva',r.km_prev??''],['Inspetor',ins],[],
@@ -706,6 +728,8 @@ function openForm(k,id,pre){
    :f[2]==='sel'||f[2]==='ref'?`<select id="${idn}" name="${f[0]}" ${req}>${opts(f,v)}</select>`
    :`<input id="${idn}" name="${f[0]}" ${req} type="${f[2]==='date'?'date':f[2]==='time'?'time':'text'}" ${f[2]==='num'||f[2]==='brl'?'inputmode="decimal"':''} value="${esc(f[2]==='brl'||f[2]==='num'?(v===''?'':String(v).replace('.',',')):v)}">`;
   return `<label class="${f[2]==='area'?'w':''}">${lab}${ctl}</label>`}).join('');
+ if(k==='ferias'&&id){$('mfields').insertAdjacentHTML('afterbegin','<div class="w docb"><button type="button" id="fprt">🖨️ Imprimir</button><button type="button" id="fxls">⬇️ Baixar</button><button type="button" id="fmail">✉️ Enviar por e-mail</button></div>');
+  $('fprt').onclick=()=>avisoPrint(id);$('fxls').onclick=()=>avisoXls(id);$('fmail').onclick=()=>avisoMail(id)}
  $('mdel').style.visibility=id&&canWrite?'visible':'hidden';$('mdel').textContent='Excluir';$('mdel').classList.remove('arm');
  $('msave').disabled=!canWrite;
  if(k==='ferias'){const fi=$('f-inicio'),ff=$('f-fim'),sr=()=>{const e=$('f-ret');if(e)e.textContent=ff.value?'Retorno ao trabalho: '+fd(retDate(ff.value)):''},fx=()=>{if(!fi.value)return;const d=new Date(fi.value+'T12:00');d.setDate(d.getDate()+29);ff.value=ld(d);sr()};fi.addEventListener('change',fx);fi.addEventListener('input',fx);ff.addEventListener('change',sr);ff.addEventListener('input',sr);
