@@ -705,6 +705,8 @@ function openForm(k,id,pre){
   return `<label class="${f[2]==='area'?'w':''}">${lab}${ctl}</label>`}).join('');
  $('mdel').style.visibility=id&&canWrite?'visible':'hidden';$('mdel').textContent='Excluir';$('mdel').classList.remove('arm');
  $('msave').disabled=!canWrite;
+ if(k==='ferias'){const fi=$('f-inicio'),ff=$('f-fim'),fx=()=>{if(!fi.value)return;const d=new Date(fi.value+'T12:00');d.setDate(d.getDate()+29);ff.value=ld(d)};fi.addEventListener('change',fx);fi.addEventListener('input',fx);
+  const lb=ff.closest('label');if(lb&&!lb.querySelector('small'))lb.insertAdjacentHTML('beforeend','<small class="note" style="margin:0">Preenchido sozinho com 30 dias a partir do início. Pode mudar se precisar.</small>')}
  $('ov').classList.add('show');setTimeout(()=>$('mfields').querySelector('input,select')?.focus(),30);
 }
 const closeForm=()=>{$('ov').classList.remove('show')};
