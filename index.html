@@ -122,7 +122,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .pn{all:unset;cursor:pointer;display:block;width:100%;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pn:focus-visible{outline:2px solid var(--acc2)}
 .cd{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;min-height:0;padding:0;border-radius:5px;border:0;font:700 11px Barlow,sans-serif;cursor:pointer;background:transparent;color:var(--ink)}
-.cd.ex{box-shadow:inset 0 0 0 2px var(--acc)}
+.cd.ex{box-shadow:inset 0 0 0 2px var(--acc)}.cd.rt{box-shadow:inset 0 0 0 3px #2e9e5b;position:relative}.cd.rt::after{content:'';position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;background:#2e9e5b;border:1.5px solid #fff}
 .c-M{background:#ffe08a;color:#3d2e00}.c-N{background:#2c3f7a;color:#fff}.c-TN{background:#8e6bd1;color:#fff}.c-F{background:light-dark(#e9ecea,#2a3331);color:var(--mute)}
 .c-FE{background:#2e9e5b;color:#fff}.c-AT{background:#f2a33a;color:#2b1800}.c-FA{background:#d93b2b;color:#fff}.c-TR{background:#3a8fd9;color:#fff}.c-AF{background:#7d5a3c;color:#fff}
 .leg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-bottom:12px;font-size:13px;color:var(--mute)}.leg span{display:inline-flex;align-items:center;gap:5px}.leg .cd{cursor:default;width:26px;height:22px}
@@ -304,8 +304,8 @@ const S={
  ferias:{t:'Férias',sub:'Programação e quem está fora',one:'período de férias',sort:'-inicio',f:[
   ['motorista','Funcionário','ref','motoristas',{req:1}],['inicio','Início','date',{req:1}],['fim','Fim','date',{req:1}],
   ['periodo','Período aquisitivo','text'],['obs','Observações','area']],
-  cols:['motorista','inicio','fim','dias','sit'],
-  calc:{dias:['Dias',r=>r.inicio&&r.fim?Math.round((new Date(r.fim)-new Date(r.inicio))/864e5)+1:'','num'],
+  cols:['motorista','inicio','fim','retorno','dias','sit'],
+  calc:{retorno:['Retorno',r=>r.fim?fd(retDate(r.fim)):'','txt'],dias:['Dias',r=>r.inicio&&r.fim?Math.round((new Date(r.fim)-new Date(r.inicio))/864e5)+1:'','num'],
         sit:['Situação',r=>{const t=today();return !r.inicio?'':t<r.inicio?'Programada':t>r.fim?'Concluída':'Em gozo'},'tag']}},
  postos:{t:'Escala fixa',sub:'Quem está em cada roteiro, turma e regime',one:'posto na escala',sort:'ordem',f:[
   ['grupo','Roteiro / grupo (ex.: PICO DIA)','text',{req:1}],['contrato','Contrato (ex.: MINA, INFRA)','text'],
@@ -335,6 +335,7 @@ const nf=new Intl.NumberFormat('pt-BR',{maximumFractionDigits:1}),bf=new Intl.Nu
 const fd=d=>d&&/^\d{4}-\d\d-\d\d/.test(d)?d.slice(8,10)+'/'+d.slice(5,7)+'/'+d.slice(0,4):(d||'');
 const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return ld(d)};
 function venc(d){if(!d)return '';const t=today();return d<t?'Vencido':d<=addDays(30)?'Vence em 30 dias':'Válido'}
+const retDate=f=>{const d=new Date(f+'T12:00');d.setDate(d.getDate()+1);return ld(d)};
 const byId=(k,id)=>D[k].find(r=>r.id===id);
 const refName=(k,id)=>{const r=byId(k,id);if(!r)return '';return k==='veiculos'?[r.tag,r.placa,r.modelo].filter(Boolean).join(' · '):(r.nome||'')};
 const num=v=>{if(v===''||v==null)return '';if(typeof v==='number')return v;const s=String(v).trim().replace(/[R$\s]/g,'');const n=Number(s.includes(',')?s.replace(/\./g,'').replace(',','.'):s);return isFinite(n)?n:''};
@@ -406,12 +407,12 @@ function renderEscala(){
  const ds=monthDays(em),t=today(),G=groups().map(g=>({...g,ps:g.ps.filter(p=>!(p.fim&&p.fim<ds[0])&&!(p.inicio&&p.inicio>ds[ds.length-1]))})).filter(g=>g.ps.length);
  const wl=d=>WL[new Date(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10)).getDay()];
  const head=g=>`<tr class="gh"><th class="sx s3" colspan="3">${esc(g.n)}</th>${ds.map(d=>`<th class="${d===t?'hoje':''} ${wl(d)==='D'?'dom':''}">${wl(d)}<br>${+d.slice(8)}</th>`).join('')}</tr>`;
- const row=p=>`<tr><td class="sx c1">${esc(p.contrato||'')}</td><td class="sx c2">${esc(p.turma||'')}</td><th class="sx c3"><button class="pn" data-p="${esc(p.id)}" title="${esc(refName('motoristas',p.motorista))}">${p.motorista?esc(refName('motoristas',p.motorista)||'—'):'<span class="vaga">VAGA</span>'}</button></th>${ds.map(d=>{const c=codeFor(p,d),ex=D.escala.some(e=>e.motorista===p.motorista&&e.data===d);return `<td class="${d===t?'hoje':''}"><button class="cd ${cc(c)} ${ex?'ex':''}" data-p="${esc(p.id)}" data-d="${d}" title="${esc(CODES[c]||'')}">${esc(c)}</button></td>`}).join('')}</tr>`;
+ const row=p=>`<tr><td class="sx c1">${esc(p.contrato||'')}</td><td class="sx c2">${esc(p.turma||'')}</td><th class="sx c3"><button class="pn" data-p="${esc(p.id)}" title="${esc(refName('motoristas',p.motorista))}">${p.motorista?esc(refName('motoristas',p.motorista)||'—'):'<span class="vaga">VAGA</span>'}</button></th>${ds.map(d=>{const c=codeFor(p,d),ex=D.escala.some(e=>e.motorista===p.motorista&&e.data===d),rt=p.motorista&&D.ferias.some(f=>f.motorista===p.motorista&&f.fim&&retDate(f.fim)===d);return `<td class="${d===t?'hoje':''}"><button class="cd ${cc(c)} ${ex?'ex':''} ${rt?'rt':''}" data-p="${esc(p.id)}" data-d="${d}" title="${esc((CODES[c]||'')+(rt?' · Retorno de férias':''))}">${esc(c)}</button></td>`}).join('')}</tr>`;
  const [y,mm]=em.split('-');
  $('view').innerHTML=`<a class="crumb" href="#operacional">‹ Operacional</a><div class="top"><div><h1>Escala de ${mName(em).split('/')[0]}/${y}</h1><p>${D.postos.length} motoristas na escala · ${G.length} roteiros</p></div>
  <div class="tools"><button id="wp">‹ Mês anterior</button><button id="wt">Este mês</button><button id="wn">Próximo ›</button></div></div>
  <div class="tools" style="margin:-8px 0 16px"><button class="pri" id="bnp" ${canWrite?'':'disabled'}>+ Motorista na escala</button><button id="bimpx" ${canWrite?'':'disabled'}>Importar escala do Excel</button><button id="bexpx">Exportar Excel</button><a class="btn" href="#postos" style="display:inline-flex;align-items:center;text-decoration:none">Escala fixa (lista)</a></div>
- <div class="leg">${Object.entries(CODES).map(([k,v])=>`<span><i class="cd ${cc(k)}">${k}</i>${v}</span>`).join('')}</div>
+ <div class="leg">${Object.entries(CODES).map(([k,v])=>`<span><i class="cd ${cc(k)}">${k}</i>${v}</span>`).join('')}<span><i class="cd c-M rt">M</i>Retorno de férias</span></div>
  ${D.postos.length?`<div class="scroll esc-wrap"><table class="mes">${G.map(g=>head(g)+g.ps.map(row).join('')).join('<tr class="sp"><td colspan="3"></td></tr>')}</table></div>
  <p class="note">Toque num dia para trocar o código (falta, atestado, troca de turno…). Toque no nome para mudar roteiro, turma, regime ou início do ciclo. Férias lançadas em RH aparecem sozinhas como FE.</p>`
  :`<div class="empty">A escala ainda está vazia. Use “Importar escala do Excel” para trazer a sua planilha (ex.: a aba da escala do mês), ou “+ Motorista na escala”.</div>`}`;
@@ -705,8 +706,8 @@ function openForm(k,id,pre){
   return `<label class="${f[2]==='area'?'w':''}">${lab}${ctl}</label>`}).join('');
  $('mdel').style.visibility=id&&canWrite?'visible':'hidden';$('mdel').textContent='Excluir';$('mdel').classList.remove('arm');
  $('msave').disabled=!canWrite;
- if(k==='ferias'){const fi=$('f-inicio'),ff=$('f-fim'),fx=()=>{if(!fi.value)return;const d=new Date(fi.value+'T12:00');d.setDate(d.getDate()+29);ff.value=ld(d)};fi.addEventListener('change',fx);fi.addEventListener('input',fx);
-  const lb=ff.closest('label');if(lb&&!lb.querySelector('small'))lb.insertAdjacentHTML('beforeend','<small class="note" style="margin:0">Preenchido sozinho com 30 dias a partir do início. Pode mudar se precisar.</small>')}
+ if(k==='ferias'){const fi=$('f-inicio'),ff=$('f-fim'),sr=()=>{const e=$('f-ret');if(e)e.textContent=ff.value?'Retorno ao trabalho: '+fd(retDate(ff.value)):''},fx=()=>{if(!fi.value)return;const d=new Date(fi.value+'T12:00');d.setDate(d.getDate()+29);ff.value=ld(d);sr()};fi.addEventListener('change',fx);fi.addEventListener('input',fx);ff.addEventListener('change',sr);ff.addEventListener('input',sr);
+  const lb=ff.closest('label');if(lb&&!lb.querySelector('small'))lb.insertAdjacentHTML('beforeend','<small class="note" style="margin:0">Preenchido sozinho com 30 dias a partir do início. Pode mudar se precisar.</small><b id="f-ret" style="color:#2e9e5b;font-size:14px"></b>');sr()}
  $('ov').classList.add('show');setTimeout(()=>$('mfields').querySelector('input,select')?.focus(),30);
 }
 const closeForm=()=>{$('ov').classList.remove('show')};
