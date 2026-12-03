@@ -783,8 +783,6 @@ function openForm(k,id,pre){
    :f[2]==='sel'||f[2]==='ref'?`<select id="${idn}" name="${f[0]}" ${req}>${opts(f,v)}</select>`
    :`<input id="${idn}" name="${f[0]}" ${req} type="${f[2]==='date'?'date':f[2]==='time'?'time':'text'}" ${f[2]==='num'||f[2]==='brl'?'inputmode="decimal"':''} value="${esc(f[2]==='brl'||f[2]==='num'?(v===''?'':String(v).replace('.',',')):v)}">`;
   return `<label class="${f[2]==='area'?'w':''}">${lab}${ctl}</label>`}).join('');
- if(k==='ferias'&&id){$('mfields').insertAdjacentHTML('afterbegin','<div class="w docb"><button type="button" id="fprt">🖨️ Imprimir</button><button type="button" id="fxls">⬇️ Baixar</button><button type="button" id="fmail">✉️ Enviar por e-mail</button></div>');
-  $('fprt').onclick=()=>avisoPrint(id);$('fxls').onclick=()=>avisoXls(id);$('fmail').onclick=()=>avisoMail(id)}
  $('mdel').style.visibility=id&&canWrite?'visible':'hidden';$('mdel').textContent='Excluir';$('mdel').classList.remove('arm');
  $('msave').disabled=!canWrite;
  if(k==='ferias'){const fi=$('f-inicio'),ff=$('f-fim'),sr=()=>{const e=$('f-ret');if(e)e.textContent=ff.value?'Retorno ao trabalho: '+fd(retDate(ff.value)):''},fx=()=>{if(!fi.value)return;const d=new Date(fi.value+'T12:00');d.setDate(d.getDate()+29);ff.value=ld(d);sr()};fi.addEventListener('change',fx);fi.addEventListener('input',fx);ff.addEventListener('change',sr);ff.addEventListener('input',sr);
