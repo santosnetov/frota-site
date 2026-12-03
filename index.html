@@ -197,6 +197,8 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .yn{border:0;padding:0;margin:0;align-self:start;align-content:flex-start;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}.yn legend{font-weight:600;font-size:14px;margin-bottom:6px;padding:0;width:100%}.yn label{display:inline-flex;align-items:center;gap:6px;font-size:16px;cursor:pointer}.yn input[type=radio]{width:22px;height:22px;min-height:0;margin:0;accent-color:var(--acc)}
 .docb{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:4px}.docb button{flex:1 1 auto}
 .prdoc{display:none}@media print{.prdoc{display:block!important}}
+.rb{display:inline-flex;gap:4px}.rb button{min-height:34px;padding:4px 8px;font-size:15px}
+.mlist{display:grid;gap:10px;max-width:640px}.mrel{display:grid;grid-template-columns:1fr auto;text-align:left;gap:2px 10px;padding:14px 16px;border-radius:12px;background:var(--panel);border:1px solid var(--line);cursor:pointer}.mrel b{font-size:17px}.mrel span{grid-column:1;color:var(--mute);font-size:14px}.mrel i{grid-row:1/3;grid-column:2;align-self:center;font-style:normal;color:var(--acc2);font-weight:600}
 .hub{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px}
 .tile{display:grid;gap:4px;padding:22px;border-radius:14px;background:var(--panel);color:var(--ink);text-decoration:none;border:2px solid transparent;min-height:180px;align-content:start}
 .tile:hover,.tile:focus-visible{border-color:var(--acc);outline:none}
@@ -362,13 +364,13 @@ function sorted(k){const s=S[k].sort,desc=s[0]==='-',f=desc?s.slice(1):s;return 
 
 /* ---------- navegação ---------- */
 $('nav').insertAdjacentHTML('beforeend',NAV.map(k=>`<a href="#${k}" id="nv-${k}"><svg viewBox="0 0 24 24">${ICO[k]}</svg><span>${k==='painel'?'Painel':k==='rh'?'RH':k==='operacional'?'Operacional':k==='frota'?'Frota':S[k].t}</span></a>`).join('')+'<a href="#sair" class="out" id="nv-sair"><svg viewBox="0 0 24 24"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg><span>Sair</span></a>');
-function route(){IR=null;insList=false;REL=null;const h=location.hash.slice(1);if(h==='sair'){history.replaceState(null,'',location.pathname);logout();return}cur=ORDER.includes(h)?h:'painel';for(const k of NAV)$('nv-'+k).classList.toggle('on',k===cur||(k==='rh'&&RHK.includes(cur))||(k==='operacional'&&OPK.includes(cur))||(k==='frota'&&FRK.includes(cur)));render();window.scrollTo(0,0)}
+function route(){IR=null;fTabF='mes';fRel=null;insList=false;REL=null;const h=location.hash.slice(1);if(h==='sair'){history.replaceState(null,'',location.pathname);logout();return}cur=ORDER.includes(h)?h:'painel';for(const k of NAV)$('nv-'+k).classList.toggle('on',k===cur||(k==='rh'&&RHK.includes(cur))||(k==='operacional'&&OPK.includes(cur))||(k==='frota'&&FRK.includes(cur)));render();window.scrollTo(0,0)}
 window.addEventListener('hashchange',route);
 const menu=o=>{document.body.classList.toggle('menu',o);$('mbtn').setAttribute('aria-expanded',o)};
 $('mbtn').onclick=()=>menu(!document.body.classList.contains('menu'));$('scrim').onclick=()=>menu(false);
 $('nav').addEventListener('click',e=>{if(e.target.closest('a'))menu(false)});
 const q={};let fTab='at';
-function render(){cur==='painel'?renderDash():cur==='rh'?renderRH():cur==='operacional'?renderOP():cur==='frota'?renderFrota():cur==='escala'?renderEscala():cur==='headcount'?renderHC():cur==='inspecoes'&&REL?renderRel(REL):cur==='inspecoes'&&!insList?(IR?renderInsp():openInsp(null)):renderList(cur)}
+function render(){cur==='ferias'?renderFerias():cur==='painel'?renderDash():cur==='rh'?renderRH():cur==='operacional'?renderOP():cur==='frota'?renderFrota():cur==='escala'?renderEscala():cur==='headcount'?renderHC():cur==='inspecoes'&&REL?renderRel(REL):cur==='inspecoes'&&!insList?(IR?renderInsp():openInsp(null)):renderList(cur)}
 function renderFrota(){
  const vs=D.veiculos,op=vs.filter(v=>v.status==='Em operação'||!v.status).length,mt=vs.filter(v=>v.status==='Em manutenção').length;
  const m=today().slice(0,7),ins=D.inspecoes.filter(r=>(r.data||'').slice(0,7)===m),rep=D.inspecoes.filter(r=>inspRes(r)==='Com pendências').length;
@@ -622,6 +624,53 @@ function renderInsp(){
  if($('idel')){let arm=false;$('idel').onclick=async()=>{if(!arm){arm=true;$('idel').textContent='Confirmar exclusão';$('idel').classList.add('arm');return}
   try{await api.del('inspecoes',r.id);IR=null;insList=true;render();toast('Excluída.')}catch(e){toast('Não foi possível excluir.')}}}
  window.scrollTo(0,0);
+}
+
+/* ---------- férias: tela do mês + relatórios mensais ---------- */
+let fTabF='mes',fRel=null;
+const mEnd=m=>{const [y,mm]=m.split('-').map(Number);return ld(new Date(y,mm,0))};
+const mLong=m=>MESES[+m.slice(5,7)-1].toLowerCase()+' de '+m.slice(0,4);
+const ferMes=m=>D.ferias.filter(f=>f.inicio&&f.fim&&f.inicio<=mEnd(m)&&f.fim>=m+'-01').sort((a,b)=>a.inicio.localeCompare(b.inicio));
+const ferDias=r=>r.inicio&&r.fim?Math.round((new Date(r.fim)-new Date(r.inicio))/864e5)+1:'';
+function ferTable(rows,btns){return `<div class="scroll"><table class="stack"><thead><tr><th>Funcionário</th><th>Início</th><th>Fim</th><th>Retorno</th><th class="n">Dias</th><th>Adiant. 13º</th><th>Situação</th>${btns?'<th class="noprint"></th>':''}</tr></thead><tbody>
+ ${rows.map(r=>`<tr data-id="${esc(r.id)}" tabindex="0"><td>${esc(refName('motoristas',r.motorista))}</td><td>${esc(fd(r.inicio))}</td><td>${esc(fd(r.fim))}</td><td>${esc(r.fim?fd(retDate(r.fim)):'')}</td><td class="n">${ferDias(r)}</td><td>${tag(r.adiant13||'Não')}</td><td>${cell('ferias','sit',r)}</td>
+ ${btns?`<td class="noprint"><span class="rb"><button title="Imprimir" data-a="p">🖨️</button><button title="Baixar" data-a="x">⬇️</button><button title="Enviar por e-mail" data-a="m">✉️</button></span></td>`:''}</tr>`).join('')}</tbody></table></div>`}
+function renderFerias(){
+ const t=today(),m=t.slice(0,7);
+ if(fRel)return renderFerRel(fRel);
+ const atual=ferMes(m),prox=D.ferias.filter(f=>f.inicio>mEnd(m)).sort((a,b)=>a.inicio.localeCompare(b.inicio));
+ const meses=[...new Set(D.ferias.flatMap(f=>{if(!f.inicio||!f.fim)return[];const out=[];let d=new Date(f.inicio.slice(0,7)+'-01T12:00');const e=f.fim.slice(0,7);while(ld(d).slice(0,7)<=e){out.push(ld(d).slice(0,7));d.setMonth(d.getMonth()+1)}return out}))].filter(x=>x<m).sort().reverse();
+ const tabs=[['mes',`Mês atual`,atual.length],['prox','Programadas',prox.length],['rel','Relatórios mensais',meses.length]];
+ const body=fTabF==='mes'?(atual.length?ferTable(atual,1):`<div class="empty">Ninguém de férias em ${mLong(m)}. Toque em “+ Novo” para lançar.</div>`)
+  :fTabF==='prox'?(prox.length?ferTable(prox,1):'<div class="empty">Nenhuma férias programada para os próximos meses.</div>')
+  :(meses.length?`<div class="mlist">${meses.map(x=>`<button class="mrel" data-m="${x}"><b>${mLong(x).replace(/^./,c=>c.toUpperCase())}</b><span>${ferMes(x).length} funcionário${ferMes(x).length===1?'':'s'} de férias</span><i>Ver relatório ›</i></button>`).join('')}</div>`:'<div class="empty">Os relatórios aparecem aqui quando o mês termina. Cada mês que passa fica guardado com quem tirou férias.</div>');
+ $('view').innerHTML=`<a class="crumb" href="#rh">‹ RH</a><div class="top"><div><h1>Férias</h1><p>${fTabF==='mes'?'Quem está de férias em '+mLong(m):fTabF==='prox'?'Férias marcadas para depois deste mês':'Um relatório guardado para cada mês que passou'}</p></div>
+ <div class="tools"><button id="bimp" ${canWrite?'':'disabled'}>Importar planilha</button><button id="bexp">Exportar Excel</button>${fTabF==='mes'&&atual.length?'<button id="bmes">Relatório deste mês</button>':''}<button class="pri" id="bnew" ${canWrite?'':'disabled'}>+ Novo</button></div></div>
+ <div class="seg" role="tablist">${tabs.map(([k,l,n])=>`<button role="tab" data-t="${k}" class="${fTabF===k?'on':''}" aria-selected="${fTabF===k}">${l} <span>${n}</span></button>`).join('')}</div>
+ ${body}
+ <p class="note">${fTabF==='rel'?'':'Toque numa linha para editar. Use 🖨️ para imprimir, ⬇️ para baixar ou ✉️ para enviar o aviso por e-mail (só o texto). '}No começo de cada mês a tela zera e o mês anterior vai para “Relatórios mensais”.</p>`;
+ for(const b of document.querySelectorAll('.seg button'))b.onclick=()=>{fTabF=b.dataset.t;renderFerias()};
+ $('bnew').onclick=()=>openForm('ferias');$('bexp').onclick=()=>exportX(['ferias']);
+ $('bimp').onclick=()=>{fileTarget='ferias';$('fileIn').value='';$('fileIn').click()};
+ if($('bmes'))$('bmes').onclick=()=>{fRel=m;renderFerias();window.scrollTo(0,0)};
+ for(const b of document.querySelectorAll('.mrel'))b.onclick=()=>{fRel=b.dataset.m;renderFerias();window.scrollTo(0,0)};
+ for(const tr of document.querySelectorAll('tbody tr[data-id]')){const id=tr.dataset.id;
+  tr.onclick=e=>{const a=e.target.closest('button[data-a]');if(a){e.stopPropagation();a.dataset.a==='p'?avisoPrint(id):a.dataset.a==='x'?avisoXls(id):avisoMail(id);return}openForm('ferias',id)};
+  tr.onkeydown=e=>{if(e.key==='Enter'&&e.target===tr)openForm('ferias',id)}}
+}
+function ferRelTxt(m){const rs=ferMes(m);return 'RELATÓRIO DE FÉRIAS - '+mLong(m).toUpperCase()+' - Off Road Rio Negro\n\n'+(rs.length?rs.map(r=>'- '+refName('motoristas',r.motorista)+': '+fd(r.inicio)+' a '+fd(r.fim)+' ('+ferDias(r)+' dias), retorno '+fd(retDate(r.fim))+', adiantamento 13º: '+(r.adiant13||'Não')).join('\n'):'Ninguém de férias neste mês.')+'\n\nTotal: '+rs.length+' funcionário(s).'}
+function renderFerRel(m){const rs=ferMes(m);
+ $('view').innerHTML=`<a class="crumb noprint" href="#" id="frbk">‹ Férias</a>
+ <div class="tools noprint" style="margin:6px 0 14px"><button class="pri" id="frp">🖨️ Imprimir</button><button id="frx">⬇️ Baixar</button><button id="frm">✉️ Enviar por e-mail</button></div>
+ <div class="rel"><div class="relh"><div><b>RELATÓRIO DE FÉRIAS</b><span>Off Road Rio Negro · ${mLong(m)}</span></div><div class="rels ok">${rs.length} funcionário${rs.length===1?'':'s'}</div></div>
+ ${rs.length?`<table class="relt"><tr><th>Funcionário</th><th>Início</th><th>Fim</th><th>Retorno</th><th>Dias</th><th>Adiant. 13º</th></tr>${rs.map(r=>`<tr><td><b>${esc(refName('motoristas',r.motorista))}</b></td><td>${esc(fd(r.inicio))}</td><td>${esc(fd(r.fim))}</td><td>${esc(fd(retDate(r.fim)))}</td><td>${ferDias(r)}</td><td>${esc(r.adiant13||'Não')}</td></tr>`).join('')}</table>`:'<p>Ninguém de férias neste mês.</p>'}
+ <div class="relsig"><div>Responsável / RH</div><div>Gestor</div></div></div>`;
+ $('frbk').onclick=e=>{e.preventDefault();fRel=null;renderFerias()};
+ $('frp').onclick=()=>{document.querySelector('.prdoc')?.remove();window.print()};
+ $('frm').onclick=()=>{location.href='mailto:?subject='+encodeURIComponent('Relatório de férias - '+mLong(m))+'&body='+encodeURIComponent(ferRelTxt(m))};
+ $('frx').onclick=()=>{if(!window.XLSX)return toast('Gerador de planilha não carregou.');
+  const aoa=[['RELATÓRIO DE FÉRIAS - '+mLong(m).toUpperCase()+' - Off Road Rio Negro'],[],['Funcionário','Início','Fim','Retorno','Dias','Adiantamento 13º'],...rs.map(r=>[refName('motoristas',r.motorista),fd(r.inicio),fd(r.fim),fd(retDate(r.fim)),ferDias(r),r.adiant13||'Não'])];
+  const wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet(aoa);ws['!cols']=[{wch:40},{wch:12},{wch:12},{wch:12},{wch:6},{wch:16}];XLSX.utils.book_append_sheet(wb,ws,'Férias');saveX(wb,'relatorio-ferias-'+m+'.xlsx')};
 }
 
 /* ---------- aviso de férias: imprimir, baixar, e-mail ---------- */
