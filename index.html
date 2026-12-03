@@ -641,36 +641,42 @@ function renderFerias(){
  const atual=ferMes(m),prox=D.ferias.filter(f=>f.inicio>mEnd(m)).sort((a,b)=>a.inicio.localeCompare(b.inicio));
  const meses=[...new Set(D.ferias.flatMap(f=>{if(!f.inicio||!f.fim)return[];const out=[];let d=new Date(f.inicio.slice(0,7)+'-01T12:00');const e=f.fim.slice(0,7);while(ld(d).slice(0,7)<=e){out.push(ld(d).slice(0,7));d.setMonth(d.getMonth()+1)}return out}))].filter(x=>x<m).sort().reverse();
  const tabs=[['mes',`Mês atual`,atual.length],['prox','Programadas',prox.length],['rel','Relatórios mensais',meses.length]];
- const body=fTabF==='mes'?(atual.length?ferTable(atual,1):`<div class="empty">Ninguém de férias em ${mLong(m)}. Toque em “+ Novo” para lançar.</div>`)
-  :fTabF==='prox'?(prox.length?ferTable(prox,1):'<div class="empty">Nenhuma férias programada para os próximos meses.</div>')
+ const body=fTabF==='mes'?(atual.length?ferTable(atual,0):`<div class="empty">Ninguém de férias em ${mLong(m)}. Toque em “+ Novo” para lançar.</div>`)
+  :fTabF==='prox'?(prox.length?ferTable(prox,0):'<div class="empty">Nenhuma férias programada para os próximos meses.</div>')
   :(meses.length?`<div class="mlist">${meses.map(x=>`<button class="mrel" data-m="${x}"><b>${mLong(x).replace(/^./,c=>c.toUpperCase())}</b><span>${ferMes(x).length} funcionário${ferMes(x).length===1?'':'s'} de férias</span><i>Ver relatório ›</i></button>`).join('')}</div>`:'<div class="empty">Os relatórios aparecem aqui quando o mês termina. Cada mês que passa fica guardado com quem tirou férias.</div>');
  $('view').innerHTML=`<a class="crumb" href="#rh">‹ RH</a><div class="top"><div><h1>Férias</h1><p>${fTabF==='mes'?'Quem está de férias em '+mLong(m):fTabF==='prox'?'Férias marcadas para depois deste mês':'Um relatório guardado para cada mês que passou'}</p></div>
- <div class="tools"><button id="bimp" ${canWrite?'':'disabled'}>Importar planilha</button><button id="bexp">Exportar Excel</button>${fTabF==='mes'&&atual.length?'<button id="bmes">Relatório deste mês</button>':''}<button class="pri" id="bnew" ${canWrite?'':'disabled'}>+ Novo</button></div></div>
+ <div class="tools"><button id="bimp" ${canWrite?'':'disabled'}>Importar planilha</button><button id="bexp">Exportar Excel</button>${fTabF!=='rel'&&(fTabF==='mes'?atual:prox).length?'<button id="lprt">🖨️ Imprimir lista</button><button id="lxls">⬇️ Baixar lista</button><button id="lmail">✉️ Enviar lista por e-mail</button>':''}<button class="pri" id="bnew" ${canWrite?'':'disabled'}>+ Novo</button></div></div>
  <div class="seg" role="tablist">${tabs.map(([k,l,n])=>`<button role="tab" data-t="${k}" class="${fTabF===k?'on':''}" aria-selected="${fTabF===k}">${l} <span>${n}</span></button>`).join('')}</div>
  ${body}
- <p class="note">${fTabF==='rel'?'':'Toque numa linha para editar. Use 🖨️ para imprimir, ⬇️ para baixar ou ✉️ para enviar o aviso por e-mail (só o texto). '}No começo de cada mês a tela zera e o mês anterior vai para “Relatórios mensais”.</p>`;
+ <p class="note">${fTabF==='rel'?'':'Toque numa linha para editar. Os botões Imprimir, Baixar e E-mail levam a lista toda de uma vez (o e-mail vai só com o texto). '}No começo de cada mês a tela zera e o mês anterior vai para “Relatórios mensais”.</p>`;
  for(const b of document.querySelectorAll('.seg button'))b.onclick=()=>{fTabF=b.dataset.t;renderFerias()};
  $('bnew').onclick=()=>openForm('ferias');$('bexp').onclick=()=>exportX(['ferias']);
  $('bimp').onclick=()=>{fileTarget='ferias';$('fileIn').value='';$('fileIn').click()};
- if($('bmes'))$('bmes').onclick=()=>{fRel=m;renderFerias();window.scrollTo(0,0)};
+ const lst=fTabF==='mes'?atual:prox,ttl=fTabF==='mes'?mLong(m):'Programadas (a partir de '+mLong(ld(new Date(+m.slice(0,4),+m.slice(5,7),1)).slice(0,7))+')';
+ if($('lprt')){$('lprt').onclick=()=>ferPrint(lst,ttl);$('lxls').onclick=()=>ferXls(lst,ttl);$('lmail').onclick=()=>ferMail(lst,ttl)}
  for(const b of document.querySelectorAll('.mrel'))b.onclick=()=>{fRel=b.dataset.m;renderFerias();window.scrollTo(0,0)};
  for(const tr of document.querySelectorAll('tbody tr[data-id]')){const id=tr.dataset.id;
   tr.onclick=e=>{const a=e.target.closest('button[data-a]');if(a){e.stopPropagation();a.dataset.a==='p'?avisoPrint(id):a.dataset.a==='x'?avisoXls(id):avisoMail(id);return}openForm('ferias',id)};
   tr.onkeydown=e=>{if(e.key==='Enter'&&e.target===tr)openForm('ferias',id)}}
 }
-function ferRelTxt(m){const rs=ferMes(m);return 'RELATÓRIO DE FÉRIAS - '+mLong(m).toUpperCase()+' - Off Road Rio Negro\n\n'+(rs.length?rs.map(r=>'- '+refName('motoristas',r.motorista)+': '+fd(r.inicio)+' a '+fd(r.fim)+' ('+ferDias(r)+' dias), retorno '+fd(retDate(r.fim))+', adiantamento 13º: '+(r.adiant13||'Não')).join('\n'):'Ninguém de férias neste mês.')+'\n\nTotal: '+rs.length+' funcionário(s).'}
-function renderFerRel(m){const rs=ferMes(m);
+
+function ferDocHtml(rs,ttl){return `<div class="relh"><div><b>RELATÓRIO DE FÉRIAS</b><span>Off Road Rio Negro · ${esc(ttl)}</span></div><div class="rels ok">${rs.length} funcionário${rs.length===1?'':'s'}</div></div>
+ ${rs.length?`<table class="relt"><tr><th>Funcionário</th><th>Início</th><th>Fim</th><th>Retorno</th><th>Dias</th><th>Adiant. 13º</th></tr>${rs.map(r=>`<tr><td><b>${esc(refName('motoristas',r.motorista))}</b></td><td>${esc(fd(r.inicio))}</td><td>${esc(fd(r.fim))}</td><td>${esc(fd(retDate(r.fim)))}</td><td>${ferDias(r)}</td><td>${esc(r.adiant13||'Não')}</td></tr>`).join('')}</table>`:'<p>Ninguém de férias neste período.</p>'}
+ <div class="relsig"><div>Responsável / RH</div><div>Gestor</div></div>`}
+function ferPrint(rs,ttl){document.querySelector('.prdoc')?.remove();document.body.insertAdjacentHTML('beforeend',`<div class="rel prdoc">${ferDocHtml(rs,ttl)}</div>`);window.print()}
+function ferXls(rs,ttl){if(!window.XLSX)return toast('Gerador de planilha não carregou.');
+ const aoa=[['RELATÓRIO DE FÉRIAS - '+ttl.toUpperCase()+' - Off Road Rio Negro'],[],['Funcionário','Início','Fim','Retorno','Dias','Adiantamento 13º'],...rs.map(r=>[refName('motoristas',r.motorista),fd(r.inicio),fd(r.fim),fd(retDate(r.fim)),ferDias(r),r.adiant13||'Não'])];
+ const wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet(aoa);ws['!cols']=[{wch:40},{wch:12},{wch:12},{wch:12},{wch:6},{wch:16}];XLSX.utils.book_append_sheet(wb,ws,'Férias');
+ saveX(wb,'relatorio-ferias-'+ttl.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.xlsx')}
+function ferTxt(rs,ttl){return 'RELATÓRIO DE FÉRIAS - '+ttl.toUpperCase()+' - Off Road Rio Negro\n\n'+(rs.length?rs.map(r=>'- '+refName('motoristas',r.motorista)+': '+fd(r.inicio)+' a '+fd(r.fim)+' ('+ferDias(r)+' dias), retorno '+fd(retDate(r.fim))+', adiantamento 13º: '+(r.adiant13||'Não')).join('\n'):'Ninguém de férias neste período.')+'\n\nTotal: '+rs.length+' funcionário(s).'}
+function ferMail(rs,ttl){location.href='mailto:?subject='+encodeURIComponent('Relatório de férias - '+ttl)+'&body='+encodeURIComponent(ferTxt(rs,ttl))}
+function renderFerRel(m){const rs=ferMes(m),ttl=mLong(m);
  $('view').innerHTML=`<a class="crumb noprint" href="#" id="frbk">‹ Férias</a>
  <div class="tools noprint" style="margin:6px 0 14px"><button class="pri" id="frp">🖨️ Imprimir</button><button id="frx">⬇️ Baixar</button><button id="frm">✉️ Enviar por e-mail</button></div>
- <div class="rel"><div class="relh"><div><b>RELATÓRIO DE FÉRIAS</b><span>Off Road Rio Negro · ${mLong(m)}</span></div><div class="rels ok">${rs.length} funcionário${rs.length===1?'':'s'}</div></div>
- ${rs.length?`<table class="relt"><tr><th>Funcionário</th><th>Início</th><th>Fim</th><th>Retorno</th><th>Dias</th><th>Adiant. 13º</th></tr>${rs.map(r=>`<tr><td><b>${esc(refName('motoristas',r.motorista))}</b></td><td>${esc(fd(r.inicio))}</td><td>${esc(fd(r.fim))}</td><td>${esc(fd(retDate(r.fim)))}</td><td>${ferDias(r)}</td><td>${esc(r.adiant13||'Não')}</td></tr>`).join('')}</table>`:'<p>Ninguém de férias neste mês.</p>'}
- <div class="relsig"><div>Responsável / RH</div><div>Gestor</div></div></div>`;
+ <div class="rel">${ferDocHtml(rs,ttl)}</div>`;
  $('frbk').onclick=e=>{e.preventDefault();fRel=null;renderFerias()};
  $('frp').onclick=()=>{document.querySelector('.prdoc')?.remove();window.print()};
- $('frm').onclick=()=>{location.href='mailto:?subject='+encodeURIComponent('Relatório de férias - '+mLong(m))+'&body='+encodeURIComponent(ferRelTxt(m))};
- $('frx').onclick=()=>{if(!window.XLSX)return toast('Gerador de planilha não carregou.');
-  const aoa=[['RELATÓRIO DE FÉRIAS - '+mLong(m).toUpperCase()+' - Off Road Rio Negro'],[],['Funcionário','Início','Fim','Retorno','Dias','Adiantamento 13º'],...rs.map(r=>[refName('motoristas',r.motorista),fd(r.inicio),fd(r.fim),fd(retDate(r.fim)),ferDias(r),r.adiant13||'Não'])];
-  const wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet(aoa);ws['!cols']=[{wch:40},{wch:12},{wch:12},{wch:12},{wch:6},{wch:16}];XLSX.utils.book_append_sheet(wb,ws,'Férias');saveX(wb,'relatorio-ferias-'+m+'.xlsx')};
+ $('frm').onclick=()=>ferMail(rs,ttl);$('frx').onclick=()=>ferXls(rs,ttl);
 }
 
 /* ---------- aviso de férias: imprimir, baixar, e-mail ---------- */
