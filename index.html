@@ -207,6 +207,9 @@ i.pbx{width:24px;height:24px;font-size:14px;font-style:normal;cursor:default;bor
 .pleg{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-bottom:10px;font-size:14px;color:var(--mute)}.pleg span{display:inline-flex;align-items:center;gap:6px}
 .tv{color:#1d7a46}.ta{color:#a66300}.pf{font-weight:700}
 .pundo{min-height:30px;padding:3px 10px;font-size:13px;color:var(--bad)}
+.pbar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:12px 14px;margin-bottom:14px;border-radius:12px;background:var(--panel);border:1px solid var(--line)}.pchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.pchip{display:inline-flex;align-items:center;gap:4px;padding:3px 4px 3px 10px;border-radius:999px;font-size:13px;font-weight:600}.pchip.cv{background:#2e9e5b;color:#fff}.pchip.ca{background:#ffd23f;color:#3d2e00}
+.pun{all:unset;cursor:pointer;width:20px;height:20px;border-radius:50%;text-align:center;line-height:20px;font-size:11px;background:#0002}.pun:hover{background:#0004}
 .pst{font-size:13px;color:var(--mute)}.pst.ok{color:var(--ok);font-weight:600}.pst.sel{color:var(--acc2);font-weight:600}
 @media (max-width:700px){.ptb td:last-child,.ptb th:last-child{display:none}.ptb th.c,.ptb td.c{width:60px}}
 .hub{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px}
@@ -647,46 +650,43 @@ const faixaHoje=()=>{const dd=+today().slice(8,10);return dd>=21||dd<=4?'Verde':
 const pAtivos=()=>D.motoristas.filter(m=>m.status!=='Desligado').sort((a,b)=>String(a.nome).localeCompare(b.nome,'pt-BR'));
 const pMarks=c=>D.ponto.filter(r=>r.ciclo===c);
 function pontoResumo(){const c=cicloIni(today()),mk=pMarks(c),at=pAtivos();return {ok:at.filter(m=>mk.some(r=>r.motorista===m.id)).length,tot:at.length}}
-function pLotes(c){const by={};for(const r of pMarks(c)){(by[r.lote]=by[r.lote]||[]).push(r)}return Object.entries(by).map(([l,rs])=>({lote:l,rs,data:rs[0].data})).sort((a,b)=>a.lote.localeCompare(b.lote))}
+function pLotes(c){const by={};for(const r of pMarks(c)){if(!r.lote)continue;(by[r.lote]=by[r.lote]||[]).push(r)}return Object.entries(by).map(([l,rs])=>({lote:l,rs,data:rs[0].gerado||rs[0].data})).sort((a,b)=>a.lote.localeCompare(b.lote))}
 function renderPonto(){
  if(pRel)return renderPontoRel(pRel);
  const t=today(),c=cicloIni(t),cf=cicloFim(c),mk=pMarks(c),at=pAtivos(),fx=faixaHoje(),lotes=pLotes(c);
  const ciclos=[...new Set(D.ponto.map(r=>r.ciclo))].filter(x=>x<c).sort().reverse();
- const pend=at.filter(m=>!mk.some(r=>r.motorista===m.id)),nSel=Object.keys(pSel).length,falta=at.filter(m=>!mk.some(r=>r.motorista===m.id)&&!pSel[m.id]).length;
- const box=(m,f)=>{const sv=mk.find(r=>r.motorista===m.id),cls=f==='Verde'?'pv':'pa';
-  if(sv)return `<button class="pbx ${cls} ${sv.faixa===f?'on':'off'}" data-m="${esc(m.id)}" data-f="${f}" ${sv.faixa===f?`title="Recebido em ${fd(sv.data)}"`:'disabled'}>${sv.faixa===f?'✓':''}</button>`;
-  return `<button class="pbx ${cls} ${pSel[m.id]===f?'sel':''}" data-m="${esc(m.id)}" data-f="${f}" ${canWrite?'':'disabled'}>${pSel[m.id]===f?'✓':''}</button>`};
- const st=m=>{const sv=mk.find(r=>r.motorista===m.id);if(sv)return `<span class="pst ok">Recebido ${fd(sv.data)} · relatório ${lotes.findIndex(l=>l.lote===sv.lote)+1}</span>`;return pSel[m.id]?'<span class="pst sel">Marcado, falta gerar o relatório</span>':'<span class="pst">Não entregue</span>'};
+ const pend=at.filter(m=>!mk.some(r=>r.motorista===m.id)),sem=mk.filter(r=>!r.lote).sort((x,y)=>refName('motoristas',x.motorista).localeCompare(refName('motoristas',y.motorista),'pt-BR'));
  const tabs=[['atual','Faltam entregar',pend.length],['rel','Relatórios do ciclo',lotes.length],['ant','Ciclos anteriores',ciclos.length]];
+ const bar=sem.length?`<div class="pbar"><div><b>${sem.length} recebido${sem.length===1?'':'s'} sem relatório ainda</b><div class="pchips">${sem.map(r=>`<span class="pchip ${r.faixa==='Verde'?'cv':'ca'}">${esc(refName('motoristas',r.motorista))}${canWrite?`<button class="pun" data-id="${esc(r.id)}" title="Desfazer" aria-label="Desfazer">✕</button>`:''}</span>`).join('')}</div></div><button class="pri" id="pgen" ${canWrite?'':'disabled'}>Gerar relatório (${sem.length})</button></div>`:'';
  let body='';
- if(pTab==='atual')body=!pend.length?`<div class="empty">Todos os ${at.length} cartões deste ciclo já foram recebidos. Veja os recibos em “Relatórios do ciclo”.</div>`:`<div class="pleg"><span><i class="pbx pv on">✓</i>Verde: entregue de 21 a 04</span><span><i class="pbx pa on">✓</i>Amarelo: entregue de 05 a 20</span><span>Hoje é prazo <b class="${fx==='Verde'?'tv':'ta'}">${fx}</b></span></div>
-  <div class="scroll"><table class="ptb"><thead><tr><th>Colaborador</th><th class="c">Verde<br><small>21 a 04</small></th><th class="c">Amarelo<br><small>05 a 20</small></th><th>Situação</th></tr></thead>
-  <tbody>${pend.map(m=>`<tr><td><b>${esc(m.nome)}</b>${m.matricula?`<small> · ${esc(m.matricula)}</small>`:''}</td><td class="c">${box(m,'Verde')}</td><td class="c">${box(m,'Amarelo')}</td><td>${st(m)}</td></tr>`).join('')}</tbody></table></div>`;
- else if(pTab==='rel')body=lotes.length?`<div class="mlist">${lotes.map((l,i)=>`<button class="mrel" data-l="${esc(l.lote)}"><b>Relatório ${i+1} · ${fd(l.data)}</b><span>${l.rs.length} ${l.rs.length===1?'cartão recebido':'cartões recebidos'}</span><i>Ver / imprimir ›</i></button>`).join('')}<button class="mrel" data-l="C:${c}"><b>Resumo do ciclo inteiro</b><span>${mk.length} entregues · ${at.length-mk.filter(r=>at.some(m=>m.id===r.motorista)).length} faltando</span><i>Ver / imprimir ›</i></button></div>`:'<div class="empty">Nenhum relatório neste ciclo ainda. Marque os cartões recebidos na aba “Ciclo atual” e toque em “Gerar relatório”.</div>';
+ if(pTab==='atual')body=bar+(!pend.length?`<div class="empty">Todos os ${at.length} cartões deste ciclo já foram recebidos.${sem.length?' Toque em “Gerar relatório” para tirar o recibo.':' Veja os recibos em “Relatórios do ciclo”.'}</div>`:`<div class="pleg"><span><i class="pbx pv on">✓</i>Verde: entregue de 21 a 04</span><span><i class="pbx pa on">✓</i>Amarelo: entregue de 05 a 20</span><span>Hoje é prazo <b class="${fx==='Verde'?'tv':'ta'}">${fx}</b></span></div>
+  <div class="scroll"><table class="ptb"><thead><tr><th>Colaborador</th><th class="c">Verde<br><small>21 a 04</small></th><th class="c">Amarelo<br><small>05 a 20</small></th></tr></thead>
+  <tbody>${pend.map(m=>`<tr><td><b>${esc(m.nome)}</b>${m.matricula?`<small> · ${esc(m.matricula)}</small>`:''}</td><td class="c"><button class="pbx pv" data-m="${esc(m.id)}" data-f="Verde" ${canWrite?'':'disabled'} aria-label="Entregue no prazo verde"></button></td><td class="c"><button class="pbx pa" data-m="${esc(m.id)}" data-f="Amarelo" ${canWrite?'':'disabled'} aria-label="Entregue no prazo amarelo"></button></td></tr>`).join('')}</tbody></table></div>`);
+ else if(pTab==='rel')body=bar+(lotes.length||mk.length?`<div class="mlist">${lotes.map((l,i)=>`<button class="mrel" data-l="${esc(l.lote)}"><b>Relatório ${i+1} · ${fd(l.data)}</b><span>${l.rs.length} ${l.rs.length===1?'cartão recebido':'cartões recebidos'}</span><i>Ver / imprimir ›</i></button>`).join('')}<button class="mrel" data-l="C:${c}"><b>Resumo do ciclo inteiro</b><span>${mk.length} entregues · ${pend.length} faltando</span><i>Ver / imprimir ›</i></button></div>`:'<div class="empty">Nenhum cartão recebido neste ciclo ainda.</div>');
  else body=ciclos.length?`<div class="mlist">${ciclos.map(x=>`<button class="mrel" data-l="C:${x}"><b>${fd(x)} a ${fd(cicloFim(x))}</b><span>${pMarks(x).length} cartões recebidos · ${pLotes(x).length} relatório(s)</span><i>Ver / imprimir ›</i></button>`).join('')}</div>`:'<div class="empty">Os ciclos fechados aparecem aqui. Todo dia 21 a tela zera e o ciclo anterior fica guardado.</div>';
  $('view').innerHTML=`<a class="crumb" href="#rh">‹ RH</a><div class="top"><div><h1>Cartão de ponto</h1><p>Ciclo de ${fd(c)} a ${fd(cf)} · ${mk.length} de ${at.length} entregues</p></div>
- ${pTab==='atual'?`<div class="tools"><button id="pall" ${canWrite&&falta?'':'disabled'}>Marcar todos que faltam (${fx.toLowerCase()})</button><button id="pclr" ${nSel?'':'disabled'}>Limpar marcação</button><button class="pri" id="pgen" ${nSel&&canWrite?'':'disabled'}>Gerar relatório${nSel?` (${nSel})`:''}</button></div>`:''}</div>
+ ${pTab==='atual'&&pend.length?`<div class="tools"><button id="pall" ${canWrite?'':'disabled'}>Marcar todos que faltam (${fx.toLowerCase()})</button></div>`:''}</div>
  <div class="seg" role="tablist">${tabs.map(([k,l,n])=>`<button role="tab" data-t="${k}" class="${pTab===k?'on':''}" aria-selected="${pTab===k}">${l} <span>${n}</span></button>`).join('')}</div>
  ${body}
- <p class="note">${pTab==='atual'?'Toque na caixa verde ou amarela de quem entregou e depois em “Gerar relatório”: sai um recibo com a data de hoje só com essas novas marcações. Quem já foi recebido sai desta lista e fica nos relatórios. Para desfazer um recebimento, abra o relatório dele e toque em “Desfazer”. ':''}Todo dia 21 a tela zera (o ciclo vai de 21 a 20) e o ciclo anterior fica em “Ciclos anteriores”.</p>`;
+ <p class="note">${pTab==='atual'?'Toque na caixa verde ou amarela de quem entregou: o nome sai da lista na hora e fica salvo com a data de hoje. Depois toque em “Gerar relatório” para tirar o recibo de quem foi recebido. Se marcou errado, toque no ✕ do nome. ':''}Todo dia 21 a tela zera (o ciclo vai de 21 a 20) e o ciclo anterior fica em “Ciclos anteriores”.</p>`;
  for(const b of document.querySelectorAll('.seg button'))b.onclick=()=>{pTab=b.dataset.t;renderPonto()};
  for(const b of document.querySelectorAll('.mrel'))b.onclick=()=>{pRel=b.dataset.l;renderPonto();window.scrollTo(0,0)};
- for(const b of document.querySelectorAll('.ptb .pbx'))b.onclick=async()=>{const id=b.dataset.m,f=b.dataset.f,sv=mk.find(r=>r.motorista===id);
-  if(sv){if(!canWrite)return;if(!confirm('Desfazer o recebimento de '+refName('motoristas',id)+' ('+fd(sv.data)+')?'))return;try{await api.del('ponto',sv.id);toast('Recebimento desfeito.')}catch(e){toast('Não foi possível desfazer.')}return renderPonto()}
-  if(pSel[id]===f)delete pSel[id];else pSel[id]=f;renderPonto()};
- if(pTab!=='atual')return;
- $('pall').onclick=()=>{for(const m of at)if(!mk.some(r=>r.motorista===m.id)&&!pSel[m.id])pSel[m.id]=fx;renderPonto()};
- $('pclr').onclick=()=>{pSel={};renderPonto()};
- $('pgen').onclick=async()=>{const ids=Object.keys(pSel);if(!ids.length)return;const lote='R'+Date.now(),d=today();$('pgen').disabled=true;
-  try{for(const id of ids)await api.add('ponto',{ciclo:c,motorista:id,faixa:pSel[id],data:d,lote,atualizado:new Date().toISOString()});pSel={};pRel=lote;toast('Relatório gerado.');renderPonto();window.scrollTo(0,0)}
-  catch(e){toast('Não foi possível salvar. Tente de novo.');renderPonto()}};
+ const add=(id,f)=>api.add('ponto',{ciclo:c,motorista:id,faixa:f,data:today(),lote:'',atualizado:new Date().toISOString()});
+ for(const b of document.querySelectorAll('.ptb .pbx'))b.onclick=async()=>{b.disabled=true;b.textContent='✓';b.classList.add('on');
+  try{await add(b.dataset.m,b.dataset.f)}catch(e){toast('Não foi possível salvar. Tente de novo.')}renderPonto()};
+ for(const b of document.querySelectorAll('.pun'))b.onclick=async()=>{try{await api.del('ponto',b.dataset.id)}catch(e){toast('Não foi possível desfazer.')}renderPonto()};
+ if($('pall'))$('pall').onclick=async()=>{if(!confirm(`Marcar os ${pend.length} que faltam como entregues hoje (prazo ${fx.toLowerCase()})?`))return;$('pall').disabled=true;
+  try{for(const m of pend)await add(m.id,fx)}catch(e){toast('Alguns não foram salvos. Tente de novo.')}renderPonto()};
+ if($('pgen'))$('pgen').onclick=async()=>{const lote='R'+Date.now(),g=today();$('pgen').disabled=true;
+  try{for(const r of sem)await api.patch('ponto',r.id,{lote,gerado:g});pRel=lote;toast('Relatório gerado.');renderPonto();window.scrollTo(0,0)}
+  catch(e){toast('Não foi possível gerar. Tente de novo.');renderPonto()}};
 }
 function pontoDoc(key){
  if(key.startsWith('C:')){const c=key.slice(2),mk=pMarks(c),at=pAtivos(),rs=mk.map(r=>({...r,nome:refName('motoristas',r.motorista)})).sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR')),fal=at.filter(m=>!mk.some(r=>r.motorista===m.id));
   return {tit:'RESUMO DO CICLO - CARTÃO DE PONTO',sub:`Ciclo de ${fd(c)} a ${fd(cicloFim(c))}`,rs,fal,file:'cartao-ponto-ciclo-'+c}}
  const rs=D.ponto.filter(r=>r.lote===key).map(r=>({...r,nome:refName('motoristas',r.motorista)})).sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));const c=rs[0]?.ciclo||cicloIni(today());
  const n=pLotes(c).findIndex(l=>l.lote===key)+1;
- return {tit:'RECIBO DE CARTÃO DE PONTO',sub:`Relatório ${n} · Recebidos em ${fd(rs[0]?.data)} · Ciclo de ${fd(c)} a ${fd(cicloFim(c))}`,rs,fal:null,file:'cartao-ponto-'+(rs[0]?.data||'')+'-rel'+n}}
+ return {tit:'RECIBO DE CARTÃO DE PONTO',sub:`Relatório ${n} · Gerado em ${fd(rs[0]?.gerado||rs[0]?.data)} · Ciclo de ${fd(c)} a ${fd(cicloFim(c))}`,rs,fal:null,file:'cartao-ponto-'+(rs[0]?.data||'')+'-rel'+n}}
 function renderPontoRel(key){const d=pontoDoc(key),mat=id=>byId('motoristas',id)?.matricula||'';
  $('view').innerHTML=`<a class="crumb noprint" href="#" id="pbk">‹ Cartão de ponto</a>
  <div class="tools noprint" style="margin:6px 0 14px"><button class="pri" id="pp">🖨️ Imprimir</button><button id="px">⬇️ Baixar</button><button id="pm">✉️ Enviar por e-mail</button></div>
