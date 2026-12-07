@@ -281,7 +281,7 @@ const S={
  motoristas:{t:'Funcionários',sub:'Quadro de funcionários e headcount',one:'pessoa',sort:'nome',f:[
   ['nome','Nome completo','text',{req:1}],['matricula','Matrícula','text'],
   ['funcao','Função','sel',['Motorista','Motorista líder','Mecânico','Supervisor','Administrativo','Outro']],
-  ['status','Situação','sel',['Ativo','Férias','Afastado','Treinamento mina / teste','Contratação / teste','Treinamento garagem','Reserva urbano','Reserva Itabirito','Desligado']],
+  ['status','Situação','sel',['Ativo','Férias','Afastado','Treinamento mina / teste','Contratação / teste','Treinamento garagem','Reserva urbano','Reserva Itabirito','Transferido','Desligado']],
   ['admissao','Data de admissão','date'],['deslig','Data de desligamento','date'],['telefone','Telefone','text'],
   ['obs','Observações','area']],
   cols:['nome','matricula','funcao','status','admissao','telefone']},
@@ -357,11 +357,12 @@ const fd=d=>d&&/^\d{4}-\d\d-\d\d/.test(d)?d.slice(8,10)+'/'+d.slice(5,7)+'/'+d.s
 const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return ld(d)};
 function venc(d){if(!d)return '';const t=today();return d<t?'Vencido':d<=addDays(30)?'Vence em 30 dias':'Válido'}
 const retDate=f=>{const d=new Date(f+'T12:00');d.setDate(d.getDate()+1);return ld(d)};
+const inat=m=>m.status==='Desligado'||m.status==='Transferido';
 const byId=(k,id)=>D[k].find(r=>r.id===id);
 const refName=(k,id)=>{const r=byId(k,id);if(!r)return '';return k==='veiculos'?[r.tag,r.placa,r.modelo].filter(Boolean).join(' · '):(r.nome||'')};
 const num=v=>{if(v===''||v==null)return '';if(typeof v==='number')return v;const s=String(v).trim().replace(/[R$\s]/g,'');const n=Number(s.includes(',')?s.replace(/\./g,'').replace(',','.'):s);return isFinite(n)?n:''};
 function toast(t){const m=$('msg');m.textContent=t;m.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>m.classList.remove('show'),2600)}
-const TAGC={'Sim':'ok','Não':'info','Sem pendências':'ok','Com pendências':'bad','Incompleta':'warn','Aprovado':'ok','Aprovado com ressalvas':'warn','Reprovado':'bad','Funcionando':'ok','Sem gravação':'warn','Com defeito':'bad','Com problema':'bad','OK':'ok','Vencido':'bad','Vence em 30 dias':'warn','Válido':'ok','Em gozo':'info','Programada':'warn','Concluída':'ok','Ativo':'ok','Férias':'info','Afastado':'warn','Desligado':'bad','Em operação':'ok','Em manutenção':'warn','Parado':'bad','Pendente':'warn','Aprovada':'ok','Recusada':'bad','Agendada':'warn','Treinamento mina / teste':'info','Contratação / teste':'warn','Treinamento garagem':'info','Reserva urbano':'info','Reserva Itabirito':'info','Em andamento':'info','Folga':'bad','Plantão':'warn','Manhã':'info','Tarde':'info','Noite':'info','Integral':'ok'};
+const TAGC={'Transferido':'info','Sim':'ok','Não':'info','Sem pendências':'ok','Com pendências':'bad','Incompleta':'warn','Aprovado':'ok','Aprovado com ressalvas':'warn','Reprovado':'bad','Funcionando':'ok','Sem gravação':'warn','Com defeito':'bad','Com problema':'bad','OK':'ok','Vencido':'bad','Vence em 30 dias':'warn','Válido':'ok','Em gozo':'info','Programada':'warn','Concluída':'ok','Ativo':'ok','Férias':'info','Afastado':'warn','Desligado':'bad','Em operação':'ok','Em manutenção':'warn','Parado':'bad','Pendente':'warn','Aprovada':'ok','Recusada':'bad','Agendada':'warn','Treinamento mina / teste':'info','Contratação / teste':'warn','Treinamento garagem':'info','Reserva urbano':'info','Reserva Itabirito':'info','Em andamento':'info','Folga':'bad','Plantão':'warn','Manhã':'info','Tarde':'info','Noite':'info','Integral':'ok'};
 const tag=v=>v?`<span class="tag t-${TAGC[v]||'info'}">${esc(v)}</span>`:'';
 function cell(k,c,r){
  const sc=S[k],cf=sc.calc?.[c];
@@ -400,7 +401,7 @@ function renderFrota(){
 }
 function renderOP(){
  const t=today(),cs=D.postos.map(p=>codeFor(p,t)).filter(Boolean),trab=cs.filter(c=>WORK.includes(c)).length,folga=cs.filter(c=>c==='F').length;
- const ppl=D.motoristas.filter(p=>p.status!=='Desligado');
+ const ppl=D.motoristas.filter(p=>!inat(p));
  const tiles=[['escala','Escala de motoristas',`${trab} escalados hoje`,`${folga} de folga hoje`],
   ['headcount','Headcount',`${ppl.length} ativos`,`${ppl.filter(p=>/Motorista/.test(p.funcao||'')).length} motoristas`]];
  $('view').innerHTML=`<div class="top"><div><h1>Operacional</h1><p>Escala de motoristas e headcount</p></div></div>
@@ -540,7 +541,7 @@ function renderHC(){
  const [yy,mm]=t.split('-');
  const IMP=[['TREINAMENTO MINA / TESTE','Treinamento mina / teste'],['AFASTADO','Afastado'],['CONTRATAÇÃO / TESTE','Contratação / teste'],['TREINAMENTO GARAGEM','Treinamento garagem'],['RESERVA URBANO','Reserva urbano'],['RESERVA ITABIRITO','Reserva Itabirito']];
  const imp=IMP.map(([l,st])=>[l,D.motoristas.filter(m=>m.status===st)]);
- const mots=D.motoristas.filter(m=>m.status!=='Desligado').sort((a,b)=>String(a.nome).localeCompare(b.nome,'pt-BR')),TNO=[['M','DIA'],['N','NOITE'],['T/N','TARDE/NOITE']];
+ const mots=D.motoristas.filter(m=>!inat(m)).sort((a,b)=>String(a.nome).localeCompare(b.nome,'pt-BR')),TNO=[['M','DIA'],['N','NOITE'],['T/N','TARDE/NOITE']];
  $('view').innerHTML=`<a class="crumb" href="#operacional">‹ Operacional</a>
  <div class="tools" style="margin:4px 0 14px"><button class="pri" id="bnv" ${canWrite?'':'disabled'}>+ Posto / vaga</button><button id="bexp">Exportar Excel</button><span class="note">${live.length} postos · ${live.length-vag} preenchidos · <b style="color:var(--bad)">${vag} falta contratar</b></span></div>
  <div class="scroll esc-wrap"><div class="xl">
@@ -602,7 +603,7 @@ function inspRes(r){const c=inspCount(r);return c.nok?'Com pendências':c.vazio?
 let IR=null,insList=false,REL=null;
 function openInsp(id){insList=false;REL=null;const r=id?byId('inspecoes',id):null;IR={id:id||null,data:r?.data||today(),veiculo:r?.veiculo||'',km:r?.km??'',km_prev:r?.km_prev??'',motorista:r?.motorista||'',obs:r?.obs||'',itens:{...(r?.itens||{})}};renderInsp()}
 function renderInsp(){
- const r=IR,vs=[...D.veiculos].sort((a,b)=>refName('veiculos',a.id).localeCompare(refName('veiculos',b.id),'pt-BR')),ms=D.motoristas.filter(m=>m.status!=='Desligado'||m.id===r.motorista).sort((a,b)=>String(a.nome).localeCompare(b.nome,'pt-BR'));
+ const r=IR,vs=[...D.veiculos].sort((a,b)=>refName('veiculos',a.id).localeCompare(refName('veiculos',b.id),'pt-BR')),ms=D.motoristas.filter(m=>!inat(m)||m.id===r.motorista).sort((a,b)=>String(a.nome).localeCompare(b.nome,'pt-BR'));
  const v=byId('veiculos',r.veiculo);
  const grp=(sn,g,its,yn)=>`<table class="ck"><tr><th>${esc(g)}${yn?'<small>Alguma luz acesa?</small>':''}</th><th class="o">${yn?'NÃO':'OK'}</th><th class="o">${yn?'SIM':'NÃO OK'}</th></tr>${its.map(i=>{const k=ikey(sn,g,i),val=r.itens[k];return `<tr><td>${esc(i)}</td><td class="o ${val==='ok'?'on-ok':''}" data-k="${esc(k)}" data-v="ok">${val==='ok'?'X':''}</td><td class="o ${val==='nok'?'on-nok':''}" data-k="${esc(k)}" data-v="nok">${val==='nok'?'X':''}</td></tr>`}).join('')}</table>`;
  const sec=([sn,cols,big])=>!cols?`<h2 class="ckh big">${esc(sn)}</h2>`:`<h2 class="ckh${big?' big':''}">${esc(sn)}</h2><div class="ckg">${cols.map(col=>`<div>${col.map(([g,its,yn])=>grp(sn,g,its,yn)).join('')}</div>`).join('')}</div>`;
@@ -647,7 +648,7 @@ let pRel=null,pTab='atual',pSel={};
 const cicloIni=d=>{const [y,m,dd]=d.split('-').map(Number);return +dd>=21?ld(new Date(y,m-1,21)):ld(new Date(y,m-2,21))};
 const cicloFim=c=>{const [y,m]=c.split('-').map(Number);return ld(new Date(y,m,20))};
 const faixaHoje=()=>{const dd=+today().slice(8,10);return dd>=21||dd<=4?'Verde':'Amarelo'};
-const pAtivos=()=>D.motoristas.filter(m=>m.status!=='Desligado').sort((a,b)=>String(a.nome).localeCompare(b.nome,'pt-BR'));
+const pAtivos=()=>D.motoristas.filter(m=>!inat(m)).sort((a,b)=>String(a.nome).localeCompare(b.nome,'pt-BR'));
 const pMarks=c=>D.ponto.filter(r=>r.ciclo===c);
 function pontoResumo(){const c=cicloIni(today()),mk=pMarks(c),at=pAtivos();return {ok:at.filter(m=>mk.some(r=>r.motorista===m.id)).length,tot:at.length}}
 function pLotes(c){const by={};for(const r of pMarks(c)){if(!r.lote)continue;(by[r.lote]=by[r.lote]||[]).push(r)}return Object.entries(by).map(([l,rs])=>({lote:l,rs,data:rs[0].gerado||rs[0].data})).sort((a,b)=>a.lote.localeCompare(b.lote))}
@@ -811,9 +812,9 @@ function renderRel(id){const r=byId('inspecoes',id);if(!r){REL=null;insList=true
 }
 
 function renderRH(){
- const t=today(),ppl=D.motoristas.filter(p=>p.status!=='Desligado'),fer=D.ferias.filter(f=>f.inicio<=t&&f.fim>=t).length,
+ const t=today(),ppl=D.motoristas.filter(p=>!inat(p)),fer=D.ferias.filter(f=>f.inicio<=t&&f.fim>=t).length,
   prox=D.ferias.filter(f=>f.inicio>t).length,heM=D.horas.filter(h=>inM(h.data,t.slice(0,7))&&h.aprov!=='Recusada').reduce((s,h)=>s+(+h.horas||0),0),heP=D.horas.filter(h=>h.aprov==='Pendente').length;
- const tiles=[['motoristas','Funcionários',`${ppl.length} no quadro`,`${D.motoristas.length-ppl.length} desligados`],
+ const tiles=[['motoristas','Funcionários',`${ppl.length} no quadro`,`${D.motoristas.length-ppl.length} inativos`],
   ['ferias','Férias',`${fer} em férias hoje`,`${prox} programadas`],
   ['horas','Horas extras',`${nf.format(heM)} h neste mês`,`${heP} pendentes de aprovação`],
   ['ponto','Cartão de ponto',`${pontoResumo().ok} de ${pontoResumo().tot} entregues`,`Ciclo ${fd(cicloIni(today()))} a ${fd(cicloFim(cicloIni(today())))}`]];
@@ -825,7 +826,7 @@ function renderRH(){
 function renderList(k){
  const sc=S[k],term=(q[k]||'').toLowerCase();
  let rows=sorted(k);
- const isIn=r=>r.status==='Desligado',nIn=D.motoristas.filter(isIn).length;
+ const isIn=r=>inat(r),nIn=D.motoristas.filter(isIn).length;
  if(k==='motoristas')rows=rows.filter(r=>fTab==='in'?isIn(r):!isIn(r));
  if(term)rows=rows.filter(r=>sc.cols.map(c=>cell(k,c,r).replace(/<[^>]+>/g,'')).join(' ').toLowerCase().includes(term));
  $('view').innerHTML=`${RHK.includes(k)?'<a class="crumb" href="#rh">‹ RH</a>':OPK.includes(k)?'<a class="crumb" href="#operacional">‹ Operacional</a>':FRK.includes(k)?'<a class="crumb" href="#frota">‹ Frota</a>':''}<div class="top"><div><h1>${esc(sc.t)}</h1><p>${esc(sc.sub)} · ${D[k].length} registro${D[k].length===1?'':'s'}</p></div>
@@ -834,7 +835,7 @@ function renderList(k){
  ${k==='motoristas'?`<div class="seg" role="tablist"><button role="tab" data-t="at" class="${fTab==='at'?'on':''}" aria-selected="${fTab==='at'}">Ativos <span>${D.motoristas.length-nIn}</span></button><button role="tab" data-t="in" class="${fTab==='in'?'on':''}" aria-selected="${fTab==='in'}">Inativos <span>${nIn}</span></button></div>`:''}
  ${rows.length?`<div class="scroll"><table class="stack"><thead><tr>${sc.cols.map(c=>`<th class="${isNum(k,c)?'n':''}">${esc(label(k,c))}</th>`).join('')}</tr></thead>
  <tbody>${rows.map(r=>`<tr data-id="${esc(r.id)}" tabindex="0">${sc.cols.map(c=>`<td class="${isNum(k,c)?'n':''}">${cell(k,c,r)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`
- :`<div class="empty">${term?'Nada encontrado para essa busca.':k==='motoristas'&&fTab==='in'?'Nenhum funcionário inativo. Para inativar, edite o funcionário e mude a Situação para “Desligado”.':`Nenhum ${esc(sc.one)} cadastrado ainda. Toque em “+ Novo” ou importe uma planilha.`}</div>`}
+ :`<div class="empty">${term?'Nada encontrado para essa busca.':k==='motoristas'&&fTab==='in'?'Nenhum funcionário inativo. Para inativar, edite o funcionário e mude a Situação para “Desligado” ou “Transferido”.':`Nenhum ${esc(sc.one)} cadastrado ainda. Toque em “+ Novo” ou importe uma planilha.`}</div>`}
  ${k==='abastecimentos'||k==='manutencoes'?'<p class="note">Ao salvar com km maior que o do veículo, o km atual do veículo é atualizado.</p>':''}
  <p class="note">Importar: a planilha deve ter na primeira linha os nomes das colunas iguais aos campos (ex.: ${esc(sc.f.slice(0,4).map(f=>f[1]).join(', '))}).</p>`;
  const sq=$('sq');sq.oninput=()=>{q[k]=sq.value;const p=sq.selectionStart;renderList(k);const n=$('sq');n.focus();n.setSelectionRange(p,p)};
@@ -895,7 +896,7 @@ function consumo(){ // km/l por veículo no mês, pelo método tanque cheio entr
   let km=0,l=0;for(let i=1;i<a.length;i++)if(inM(a[i].data,month)&&a[i].litros){km+=a[i].km-a[i-1].km;l+=a[i].litros}
   out[v.id]={km,kml:l?km/l:0}}return out}
 function renderDash(){
- const t=today(),ppl=D.motoristas.filter(p=>p.status!=='Desligado'),mot=ppl.filter(p=>/Motorista/.test(p.funcao||''));
+ const t=today(),ppl=D.motoristas.filter(p=>!inat(p)),mot=ppl.filter(p=>/Motorista/.test(p.funcao||''));
  const fer=D.ferias.filter(f=>f.inicio<=t&&f.fim>=t);
  const he=D.horas.filter(h=>inM(h.data,month)&&h.aprov!=='Recusada'),heT=he.reduce((s,h)=>s+(+h.horas||0),0),heP=D.horas.filter(h=>h.aprov==='Pendente').length;
  const ab=D.abastecimentos.filter(a=>inM(a.data,month)),abV=ab.reduce((s,a)=>s+(+a.valor||0),0),abL=ab.reduce((s,a)=>s+(+a.litros||0),0);
