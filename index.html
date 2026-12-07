@@ -282,7 +282,7 @@ const S={
   ['nome','Nome completo','text',{req:1}],['matricula','Matrícula','text'],
   ['funcao','Função','sel',['Motorista','Motorista líder','Mecânico','Supervisor','Administrativo','Outro']],
   ['status','Situação','sel',['Ativo','Férias','Afastado','Treinamento mina / teste','Contratação / teste','Treinamento garagem','Reserva urbano','Reserva Itabirito','Transferido','Desligado']],
-  ['admissao','Data de admissão','date'],['deslig','Data de desligamento','date'],['telefone','Telefone','text'],
+  ['admissao','Data de admissão','date'],['deslig','Data de saída (desligamento ou transferência)','date'],['telefone','Telefone','text'],
   ['obs','Observações','area']],
   cols:['nome','matricula','funcao','status','admissao','telefone']},
  veiculos:{t:'Veículos',sub:'Frota, quilometragem e documentação',one:'veículo',sort:'placa',f:[
@@ -811,6 +811,13 @@ function renderRel(id){const r=byId('inspecoes',id);if(!r){REL=null;insList=true
   saveX(wb,'relatorio-inspecao-'+((v?.tag||v?.placa||'veiculo').replace(/[^\w-]+/g,''))+'-'+r.data+'.xlsx')};
 }
 
+function turnover(m){const isMot=p=>/Motorista/i.test(p.funcao||'Motorista'),ini=m+'-01',fim=mEnd(m);
+ const ms=D.motoristas.filter(isMot),ent=ms.filter(p=>p.admissao&&p.admissao>=ini&&p.admissao<=fim).length,sai=ms.filter(p=>p.deslig&&p.deslig>=ini&&p.deslig<=fim).length;
+ const atv=ms.filter(p=>!inat(p)).length,pct=atv?((ent+sai)/2)/atv*100:0;return {ent,sai,atv,pct}}
+function rhKpis(){const t=today(),m=t.slice(0,7),fer=D.ferias.filter(f=>f.inicio<=t&&f.fim>=t).length,af=D.motoristas.filter(p=>p.status==='Afastado').length,tv=turnover(m);
+ return `<div class="kpi"><div class="l">Em férias hoje</div><div class="big">${fer}</div><div class="s">${D.ferias.filter(f=>f.inicio>t).length} programadas</div></div>
+  <div class="kpi"><div class="l">Afastados</div><div class="big">${af}</div><div class="s">${af===1?'funcionário afastado':'funcionários afastados'}</div></div>
+  <div class="kpi"><div class="l">Turnover motoristas · ${mName(m)}</div><div class="big">${nf.format(tv.pct)}%</div><div class="s">${tv.ent} entrada${tv.ent===1?'':'s'} · ${tv.sai} saída${tv.sai===1?'':'s'} · ${tv.atv} ativos</div></div>`}
 function renderRH(){
  const t=today(),ppl=D.motoristas.filter(p=>!inat(p)),fer=D.ferias.filter(f=>f.inicio<=t&&f.fim>=t).length,
   prox=D.ferias.filter(f=>f.inicio>t).length,heM=D.horas.filter(h=>inM(h.data,t.slice(0,7))&&h.aprov!=='Recusada').reduce((s,h)=>s+(+h.horas||0),0),heP=D.horas.filter(h=>h.aprov==='Pendente').length;
@@ -819,6 +826,7 @@ function renderRH(){
   ['horas','Horas extras',`${nf.format(heM)} h neste mês`,`${heP} pendentes de aprovação`],
   ['ponto','Cartão de ponto',`${pontoResumo().ok} de ${pontoResumo().tot} entregues`,`Ciclo ${fd(cicloIni(today()))} a ${fd(cicloFim(cicloIni(today())))}`]];
  $('view').innerHTML=`<div class="top"><div><h1>RH</h1><p>Funcionários, férias, horas extras e cartão de ponto</p></div></div>
+ <div class="kpis">${rhKpis()}</div>
  <div class="hub">${tiles.map(x=>`<a class="tile" href="#${x[0]}"><svg viewBox="0 0 24 24">${ICO[x[0]]}</svg><b>${x[1]}</b><span>${esc(x[2])}</span><small>${esc(x[3])}</small></a>`).join('')}</div>`;
 }
 
@@ -924,7 +932,7 @@ function renderDash(){
  <div class="tools"><select id="msel" aria-label="Mês" style="width:auto">${mopts}</select><button class="pri" id="bexpall">Exportar tudo (Excel)</button></div></div>
  <div class="kpis">
   <div class="kpi"><div class="l">Headcount ativo</div><div class="big">${ppl.length}</div><div class="s">${mot.length} motoristas · ${ppl.length-mot.length} outros</div></div>
-  <div class="kpi"><div class="l">Em férias hoje</div><div class="big">${fer.length}</div><div class="s">${D.motoristas.filter(p=>p.status==='Afastado').length} afastados</div></div>
+  ${rhKpis()}
   <div class="kpi"><div class="l">Horas extras em ${mName(month)}</div><div class="big">${nf.format(heT)} h</div><div class="s">${heP} lançamento${heP===1?'':'s'} pendente${heP===1?'':'s'}</div></div>
   <div class="kpi"><div class="l">Combustível em ${mName(month)}</div><div class="big">${bf.format(abV).replace(/,\d\d$/,'')}</div><div class="s">${nf.format(abL)} litros · ${lit} abastecimentos</div></div>
   <div class="kpi"><div class="l">Km rodados no mês</div><div class="big">${nf.format(kmT)}</div><div class="s">${kmlAll?'média '+nf.format(kmlAll)+' km/l':'consumo aparece com 2+ abastecimentos'}</div></div>
