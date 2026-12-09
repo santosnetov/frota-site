@@ -375,6 +375,10 @@ const fd=d=>d&&/^\d{4}-\d\d-\d\d/.test(d)?d.slice(8,10)+'/'+d.slice(5,7)+'/'+d.s
 const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return ld(d)};
 function venc(d){if(!d)return '';const t=today();return d<t?'Vencido':d<=addDays(30)?'Vence em 30 dias':'Válido'}
 const retDate=f=>{const d=new Date(f+'T12:00');d.setDate(d.getDate()+1);return ld(d)};
+const ativoSt=m=>!m.status||m.status==='Ativo'||m.status==='Férias';
+const emFerias=(id,d)=>D.ferias.some(f=>f.motorista===id&&f.inicio<=d&&f.fim>=d);
+const vis=(m,d)=>!!m&&ativoSt(m)&&!emFerias(m.id,d||today());
+const visP=(p,d)=>!p.motorista||vis(byId('motoristas',p.motorista),d);
 const inat=m=>m.status==='Desligado'||m.status==='Transferido';
 const byId=(k,id)=>D[k].find(r=>r.id===id);
 const refName=(k,id)=>{const r=byId(k,id);if(!r)return '';return k==='veiculos'?[r.tag,r.placa,r.modelo].filter(Boolean).join(' · '):(r.nome||'')};
@@ -448,7 +452,7 @@ const cc=c=>'c-'+(c==='T/N'?'TN':c||'vazio');
 function renderEscala(){
  if(eView==='dia')return renderEscDia();
  if(!em)em=today().slice(0,7);
- const ds=monthDays(em),t=today(),G=groups().map(g=>({...g,ps:g.ps.filter(p=>!(p.fim&&p.fim<ds[0])&&!(p.inicio&&p.inicio>ds[ds.length-1]))})).filter(g=>g.ps.length);
+ const ds=monthDays(em),t=today(),G=groups().map(g=>({...g,ps:g.ps.filter(p=>!(p.fim&&p.fim<ds[0])&&!(p.inicio&&p.inicio>ds[ds.length-1])&&(!p.motorista||ativoSt(byId('motoristas',p.motorista)||{})))})).filter(g=>g.ps.length);
  const wl=d=>WL[new Date(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10)).getDay()];
  const head=g=>`<tr class="gh"><th class="sx s3" colspan="3">${esc(g.n)}</th>${ds.map(d=>`<th class="${d===t?'hoje':''} ${wl(d)==='D'?'dom':''}">${wl(d)}<br>${+d.slice(8)}</th>`).join('')}</tr>`;
  const row=p=>`<tr class="${/^[BD]$/.test(p.turma||'')?'trb':'tra'}"><td class="sx c1">${esc(p.contrato||'')}</td><td class="sx c2">${esc(p.turma||'')}</td><th class="sx c3"><button class="pn" data-p="${esc(p.id)}" title="${esc(refName('motoristas',p.motorista))}">${p.motorista?esc(refName('motoristas',p.motorista)||'—'):'<span class="vaga">VAGA</span>'}</button></th>${ds.map(d=>{const c=codeFor(p,d),ex=D.escala.some(e=>e.motorista===p.motorista&&e.data===d),rt=p.motorista&&D.ferias.some(f=>f.motorista===p.motorista&&f.fim&&retDate(f.fim)===d);return `<td class="${d===t?'hoje':''}"><button class="cd ${cc(c)} ${ex?'ex':''} ${rt?'rt':''}" data-p="${esc(p.id)}" data-d="${d}" title="${esc((CODES[c]||'')+(rt?' · Retorno de férias':''))}">${esc(c)}</button></td>`}).join('')}</tr>`;
@@ -475,7 +479,7 @@ function renderEscala(){
 }
 function renderEscDia(){
  const t=today();if(!eDia)eDia=t;const d=eDia;
- const live=[...D.postos].filter(p=>!(p.fim&&p.fim<d)&&!(p.inicio&&p.inicio>d));
+ const live=[...D.postos].filter(p=>!(p.fim&&p.fim<d)&&!(p.inicio&&p.inicio>d)&&visP(p,d));
  const GM={};for(const g of groups()){const ps=g.ps.filter(p=>live.includes(p));if(!ps.length)continue;(GM[minaOf(g.n)]=GM[minaOf(g.n)]||[]).push({...g,ps})}
  const MS=[...MINAS,'OUTROS'].filter(m=>GM[m]);
  const dt=new Date(d+'T12:00'),DW=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
@@ -575,7 +579,7 @@ $('fileEsc').onchange=async e=>{const f=e.target.files[0];if(!f||!sb)return;toas
  try{if(!window.XLSX)throw 0;const msg=await importEscala(f);render();banner(msg)}catch(err){toast(err?.message==='mes'?'Não achei o mês no título da aba.':err?.code==='quota_exceeded'?'Limite do banco atingido.':'Não consegui ler essa planilha.')}};
 function renderHC(){
  const t=today(),side=g=>{if(/NOITE/i.test(g))return 'n';if(/\bDIA\b/i.test(g))return 'd';return ''},base=g=>String(g).replace(/\s*\b(DIA|NOITE)\b\s*/ig,' ').trim()||g;
- const live=D.postos.filter(p=>!(p.fim&&p.fim<t)).sort((a,b)=>(+a.ordem||0)-(+b.ordem||0));
+ const live=D.postos.filter(p=>!(p.fim&&p.fim<t)&&visP(p,t)).sort((a,b)=>(+a.ordem||0)-(+b.ordem||0));
  const nm=p=>p.motorista?esc(refName('motoristas',p.motorista)):'';
  // monta pares esquerda/direita como na planilha
  const order=[],by={};for(const p of live){const g=p.grupo||'Sem grupo';if(!by[g]){by[g]=[];order.push(g)}by[g].push(p)}
@@ -596,7 +600,7 @@ function renderHC(){
  const [yy,mm]=t.split('-');
  const IMP=[['TREINAMENTO MINA / TESTE','Treinamento mina / teste'],['AFASTADO','Afastado'],['CONTRATAÇÃO / TESTE','Contratação / teste'],['TREINAMENTO GARAGEM','Treinamento garagem'],['RESERVA URBANO','Reserva urbano'],['RESERVA ITABIRITO','Reserva Itabirito']];
  const imp=IMP.map(([l,st])=>[l,D.motoristas.filter(m=>m.status===st)]);
- const mots=D.motoristas.filter(m=>!inat(m)).sort((a,b)=>String(a.nome).localeCompare(b.nome,'pt-BR')),TNO=[['M','DIA'],['N','NOITE'],['T/N','TARDE/NOITE']];
+ const mots=D.motoristas.filter(m=>vis(m)).sort((a,b)=>String(a.nome).localeCompare(b.nome,'pt-BR')),TNO=[['M','DIA'],['N','NOITE'],['T/N','TARDE/NOITE']];
  $('view').innerHTML=`<a class="crumb" href="#operacional">‹ Operacional</a>
  <div class="tools" style="margin:4px 0 14px"><button class="pri" id="bnv" ${canWrite?'':'disabled'}>+ Posto / vaga</button><button id="bexp">Exportar Excel</button><span class="note">${live.length} postos · ${live.length-vag} preenchidos · <b style="color:var(--bad)">${vag} falta contratar</b></span></div>
  <div class="scroll esc-wrap"><div class="xl">
@@ -658,7 +662,7 @@ function inspRes(r){const c=inspCount(r);return c.nok?'Com pendências':c.vazio?
 let IR=null,insList=false,REL=null;
 function openInsp(id){insList=false;REL=null;const r=id?byId('inspecoes',id):null;IR={id:id||null,data:r?.data||today(),veiculo:r?.veiculo||'',km:r?.km??'',km_prev:r?.km_prev??'',motorista:r?.motorista||'',obs:r?.obs||'',itens:{...(r?.itens||{})}};renderInsp()}
 function renderInsp(){
- const r=IR,vs=[...D.veiculos].sort((a,b)=>refName('veiculos',a.id).localeCompare(refName('veiculos',b.id),'pt-BR')),ms=D.motoristas.filter(m=>!inat(m)||m.id===r.motorista).sort((a,b)=>String(a.nome).localeCompare(b.nome,'pt-BR'));
+ const r=IR,vs=[...D.veiculos].sort((a,b)=>refName('veiculos',a.id).localeCompare(refName('veiculos',b.id),'pt-BR')),ms=D.motoristas.filter(m=>vis(m)||m.id===r.motorista).sort((a,b)=>String(a.nome).localeCompare(b.nome,'pt-BR'));
  const v=byId('veiculos',r.veiculo);
  const grp=(sn,g,its,yn)=>`<table class="ck"><tr><th>${esc(g)}${yn?'<small>Alguma luz acesa?</small>':''}</th><th class="o">${yn?'NÃO':'OK'}</th><th class="o">${yn?'SIM':'NÃO OK'}</th></tr>${its.map(i=>{const k=ikey(sn,g,i),val=r.itens[k];return `<tr><td>${esc(i)}</td><td class="o ${val==='ok'?'on-ok':''}" data-k="${esc(k)}" data-v="ok">${val==='ok'?'X':''}</td><td class="o ${val==='nok'?'on-nok':''}" data-k="${esc(k)}" data-v="nok">${val==='nok'?'X':''}</td></tr>`}).join('')}</table>`;
  const sec=([sn,cols,big])=>!cols?`<h2 class="ckh big">${esc(sn)}</h2>`:`<h2 class="ckh${big?' big':''}">${esc(sn)}</h2><div class="ckg">${cols.map(col=>`<div>${col.map(([g,its,yn])=>grp(sn,g,its,yn)).join('')}</div>`).join('')}</div>`;
@@ -703,7 +707,7 @@ let pRel=null,pTab='atual',pSel={};
 const cicloIni=d=>{const [y,m,dd]=d.split('-').map(Number);return +dd>=21?ld(new Date(y,m-1,21)):ld(new Date(y,m-2,21))};
 const cicloFim=c=>{const [y,m]=c.split('-').map(Number);return ld(new Date(y,m,20))};
 const faixaHoje=()=>{const dd=+today().slice(8,10);return dd>=21||dd<=4?'Verde':'Amarelo'};
-const pAtivos=()=>D.motoristas.filter(m=>!inat(m)).sort((a,b)=>String(a.nome).localeCompare(b.nome,'pt-BR'));
+const pAtivos=()=>D.motoristas.filter(m=>vis(m)).sort((a,b)=>String(a.nome).localeCompare(b.nome,'pt-BR'));
 const pMarks=c=>D.ponto.filter(r=>r.ciclo===c);
 function pontoResumo(){const c=cicloIni(today()),mk=pMarks(c),at=pAtivos();return {ok:at.filter(m=>mk.some(r=>r.motorista===m.id)).length,tot:at.length}}
 function pLotes(c){const by={};for(const r of pMarks(c)){if(!r.lote)continue;(by[r.lote]=by[r.lote]||[]).push(r)}return Object.entries(by).map(([l,rs])=>({lote:l,rs,data:rs[0].gerado||rs[0].data})).sort((a,b)=>a.lote.localeCompare(b.lote))}
@@ -912,7 +916,7 @@ function renderList(k){
 let fk=null,fid=null,armed=false;
 function opts(f,v){
  if(f[2]==='sel')return f[3].map(o=>`<option ${o===v?'selected':''} value="${esc(o)}">${esc(o||'—')}</option>`).join('');
- const rs=[...D[f[3]]].sort((a,b)=>refName(f[3],a.id).localeCompare(refName(f[3],b.id),'pt-BR'));
+ const rs=[...D[f[3]]].filter(r=>f[3]!=='motoristas'||r.id===v||(fk==='ferias'?ativoSt(r):vis(r))).sort((a,b)=>refName(f[3],a.id).localeCompare(refName(f[3],b.id),'pt-BR'));
  return '<option value="">—</option>'+rs.map(r=>`<option ${r.id===v?'selected':''} value="${esc(r.id)}">${esc(refName(f[3],r.id))}</option>`).join('');
 }
 function openForm(k,id,pre){
