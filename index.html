@@ -126,13 +126,23 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .cd.ex{box-shadow:inset 0 0 0 2px var(--acc)}.cd.rt{box-shadow:inset 0 0 0 3px #2e9e5b;position:relative}.cd.rt::after{content:'';position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;background:#2e9e5b;border:1.5px solid #fff}
 .c-M{background:#ffe08a;color:#3d2e00}.c-N{background:#2c3f7a;color:#fff}.c-TN{background:#8e6bd1;color:#fff}.c-F{background:light-dark(#e9ecea,#2a3331);color:var(--mute)}
 .c-FE{background:#2e9e5b;color:#fff}.c-AT{background:#f2a33a;color:#2b1800}.c-FA{background:#d93b2b;color:#fff}.c-TR{background:#3a8fd9;color:#fff}.c-AF{background:#7d5a3c;color:#fff}
+.vsw{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}.vsw button{border:0;border-radius:0;min-width:64px}.vsw button.on{background:var(--acc);color:#fff}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px;align-items:start}
+.dcard{background:var(--panel);border-radius:16px;padding:14px;box-shadow:0 1px 3px #0001}.dcard header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.dcard h2{margin:0;font:700 26px "Barlow Condensed",sans-serif}.dcard header span{font-size:13px;color:var(--ok);font-weight:600}
+.dcard h3{display:flex;justify-content:space-between;font-size:14px;margin:12px 0 6px;padding:5px 10px;border-radius:8px}.dcard h3 span{font-weight:600}
+.dcard .sd{background:#ffe08a;color:#3d2e00}.dcard .sn{background:#2c3f7a;color:#fff}.dcard .sf{background:#f2a33a33;color:var(--warn)}
+.dl{list-style:none;margin:0;padding:0;display:grid;gap:4px}.dl li{display:grid;grid-template-columns:28px 1fr 34px;align-items:center;gap:6px;background:var(--bg);border-radius:8px;padding:3px 4px 3px 3px}
+.dl .lt{display:flex;align-items:center;justify-content:center;height:26px;border-radius:6px;background:#000;color:#fff;font-size:13px}.dl li.trb .lt{background:#4a4a4a}
+.dl .pn{font-size:13px}.dl .cd{width:32px;height:26px}.dz{margin:0;font-size:13px;color:var(--mute);padding:4px 10px}
+.dcard details{margin-top:10px}.dcard summary{cursor:pointer;font-size:14px;color:var(--mute);padding:4px 2px}
 .mchips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 16px}.mchips button{border-radius:999px;min-height:40px;padding:6px 18px;font-weight:700;letter-spacing:.3px}.mchips button span{font-weight:500;color:var(--mute);margin-left:4px}
 .mchips button.on{background:var(--acc);border-color:var(--acc);color:#fff}.mchips button.on span{color:#fff}
 .mina{background:var(--panel);border-radius:16px;padding:14px 14px 10px;margin-bottom:22px;box-shadow:0 1px 3px #0001}
 .mina header{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin:0 2px 12px}.mina h2{margin:0;font-size:24px;font-family:"Barlow Condensed",sans-serif;letter-spacing:.3px}
 .mina header span{font-size:13px;color:var(--mute);padding:3px 10px;border-radius:999px;background:var(--bg)}.mina header .ok{color:var(--ok);font-weight:600}.mina header .bad{color:var(--bad);font-weight:600}
 .mina .esc-wrap{border-radius:10px;background:var(--bg)}
-.mes tr.tb .c2{background:#4a4a4a}.mes tr.tb>.sx.c1,.mes tr.tb>.sx.c3{background:color-mix(in srgb,var(--panel) 60%,var(--bg))}
+.mes tr.trb .c2{background:#4a4a4a}.mes tr.trb>.sx.c1,.mes tr.trb>.sx.c3{background:color-mix(in srgb,var(--panel) 60%,var(--bg))}
 .leg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-bottom:12px;font-size:13px;color:var(--mute)}.leg span{display:inline-flex;align-items:center;gap:5px}.leg .cd{cursor:default;width:26px;height:22px}
 .pkb{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin:14px 0}
 .pkb .cd{width:auto;height:58px;flex-direction:column;font-size:16px;gap:2px}.pkb .cd small{font:500 12px Barlow,sans-serif;opacity:.9}
@@ -427,7 +437,7 @@ function codeFor(p,d){
  const ex=D.escala.find(e=>e.motorista===p.motorista&&e.data===d);if(ex)return ex.codigo||'';
  if(D.ferias.some(f=>f.motorista===p.motorista&&f.inicio<=d&&f.fim>=d))return 'FE';
  return patternFor(p,d)}
-let em=null,eMina='todas';
+let em=null,eMina='todas',eView='mes',eDia=null;
 const MINAS=['HZT','ABO','PICO'];
 const minaOf=g=>{const w=String(g).trim().split(/\s+/)[0].toUpperCase();return MINAS.includes(w)?w:'OUTROS'};
 function ilv(ps){const L=[...new Set(ps.map(p=>p.turma||''))];if(L.length!==2||!L.every(x=>/^[A-D]$/.test(x)))return ps;L.sort();const a=ps.filter(p=>p.turma===L[0]),b=ps.filter(p=>p.turma===L[1]),o=[];for(let i=0;i<Math.max(a.length,b.length);i++){if(a[i])o.push(a[i]);if(b[i])o.push(b[i])}return o}
@@ -436,14 +446,15 @@ function monthDays(m){const [y,mm]=m.split('-').map(Number),n=new Date(y,mm,0).g
 function groups(){const g=[];for(const p of [...D.postos].sort((a,b)=>(+a.ordem||0)-(+b.ordem||0)||String(a.turma||'').localeCompare(String(b.turma||'')))){let x=g.find(z=>z.n===(p.grupo||'Sem grupo'));if(!x)g.push(x={n:p.grupo||'Sem grupo',ps:[]});x.ps.push(p)}return g}
 const cc=c=>'c-'+(c==='T/N'?'TN':c||'vazio');
 function renderEscala(){
+ if(eView==='dia')return renderEscDia();
  if(!em)em=today().slice(0,7);
  const ds=monthDays(em),t=today(),G=groups().map(g=>({...g,ps:g.ps.filter(p=>!(p.fim&&p.fim<ds[0])&&!(p.inicio&&p.inicio>ds[ds.length-1]))})).filter(g=>g.ps.length);
  const wl=d=>WL[new Date(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10)).getDay()];
  const head=g=>`<tr class="gh"><th class="sx s3" colspan="3">${esc(g.n)}</th>${ds.map(d=>`<th class="${d===t?'hoje':''} ${wl(d)==='D'?'dom':''}">${wl(d)}<br>${+d.slice(8)}</th>`).join('')}</tr>`;
- const row=p=>`<tr class="${/^[BD]$/.test(p.turma||'')?'tb':'ta'}"><td class="sx c1">${esc(p.contrato||'')}</td><td class="sx c2">${esc(p.turma||'')}</td><th class="sx c3"><button class="pn" data-p="${esc(p.id)}" title="${esc(refName('motoristas',p.motorista))}">${p.motorista?esc(refName('motoristas',p.motorista)||'—'):'<span class="vaga">VAGA</span>'}</button></th>${ds.map(d=>{const c=codeFor(p,d),ex=D.escala.some(e=>e.motorista===p.motorista&&e.data===d),rt=p.motorista&&D.ferias.some(f=>f.motorista===p.motorista&&f.fim&&retDate(f.fim)===d);return `<td class="${d===t?'hoje':''}"><button class="cd ${cc(c)} ${ex?'ex':''} ${rt?'rt':''}" data-p="${esc(p.id)}" data-d="${d}" title="${esc((CODES[c]||'')+(rt?' · Retorno de férias':''))}">${esc(c)}</button></td>`}).join('')}</tr>`;
+ const row=p=>`<tr class="${/^[BD]$/.test(p.turma||'')?'trb':'tra'}"><td class="sx c1">${esc(p.contrato||'')}</td><td class="sx c2">${esc(p.turma||'')}</td><th class="sx c3"><button class="pn" data-p="${esc(p.id)}" title="${esc(refName('motoristas',p.motorista))}">${p.motorista?esc(refName('motoristas',p.motorista)||'—'):'<span class="vaga">VAGA</span>'}</button></th>${ds.map(d=>{const c=codeFor(p,d),ex=D.escala.some(e=>e.motorista===p.motorista&&e.data===d),rt=p.motorista&&D.ferias.some(f=>f.motorista===p.motorista&&f.fim&&retDate(f.fim)===d);return `<td class="${d===t?'hoje':''}"><button class="cd ${cc(c)} ${ex?'ex':''} ${rt?'rt':''}" data-p="${esc(p.id)}" data-d="${d}" title="${esc((CODES[c]||'')+(rt?' · Retorno de férias':''))}">${esc(c)}</button></td>`}).join('')}</tr>`;
  const [y,mm]=em.split('-'),GM={};for(const g of G)(GM[minaOf(g.n)]=GM[minaOf(g.n)]||[]).push(g);const MS=[...MINAS,'OUTROS'].filter(m=>GM[m]);if(eMina!=='todas'&&!GM[eMina])eMina='todas';
  $('view').innerHTML=`<a class="crumb" href="#operacional">‹ Operacional</a><div class="top"><div><h1>Escala de ${mName(em).split('/')[0]}/${y}</h1><p>${D.postos.length} motoristas na escala · ${G.length} roteiros</p></div>
- <div class="tools"><button id="wp">‹ Mês anterior</button><button id="wt">Este mês</button><button id="wn">Próximo ›</button></div></div>
+ <div class="tools"><span class="vsw"><button class="on">Mês</button><button id="vdia">Dia</button></span><button id="wp">‹ Mês anterior</button><button id="wt">Este mês</button><button id="wn">Próximo ›</button></div></div>
  <div class="tools" style="margin:-8px 0 16px"><button class="pri" id="bnp" ${canWrite?'':'disabled'}>+ Motorista na escala</button><button id="bimpx" ${canWrite?'':'disabled'}>Importar escala do Excel</button><button id="bexpx">Exportar Excel</button><a class="btn" href="#postos" style="display:inline-flex;align-items:center;text-decoration:none">Escala fixa (lista)</a></div>
  <div class="leg">${Object.entries(CODES).map(([k,v])=>`<span><i class="cd ${cc(k)}">${k}</i>${v}</span>`).join('')}<span><i class="cd c-M rt">M</i>Retorno de férias</span></div>
  ${D.postos.length?`<div class="mchips" role="tablist">${[['todas','Todas'],...MS.map(m=>[m,m==='OUTROS'?'Outros':m])].map(([k,l])=>`<button role="tab" data-m="${k}" class="${eMina===k?'on':''}" aria-selected="${eMina===k}">${l}${k!=='todas'?` <span>${GM[k].reduce((n,g)=>n+g.ps.length,0)}</span>`:''}</button>`).join('')}</div>
@@ -453,6 +464,7 @@ function renderEscala(){
  <p class="note">Toque num dia para trocar o código (falta, atestado, troca de turno…). Toque no nome para mudar roteiro, turma, regime ou início do ciclo. Férias lançadas em RH aparecem sozinhas como FE.</p>`
  :`<div class="empty">A escala ainda está vazia. Use “Importar escala do Excel” para trazer a sua planilha (ex.: a aba da escala do mês), ou “+ Motorista na escala”.</div>`}`;
  const mv=n=>{const d=new Date(+y,+mm-1+n,1);em=ld(d).slice(0,7);renderEscala()};
+ $('vdia').onclick=()=>{eView='dia';eDia=null;renderEscala()};
  $('wp').onclick=()=>mv(-1);$('wn').onclick=()=>mv(1);$('wt').onclick=()=>{em=today().slice(0,7);renderEscala()};
  $('bnp').onclick=()=>openForm('postos');$('bexpx').onclick=()=>exportEscala(G,ds);
  $('bimpx').onclick=()=>{$('fileEsc').value='';$('fileEsc').click()};
@@ -461,6 +473,34 @@ function renderEscala(){
  for(const b of document.querySelectorAll('.mchips button'))b.onclick=()=>{eMina=b.dataset.m;renderEscala()};
  for(const b of document.querySelectorAll('.mes .cd'))b.onclick=()=>pickCode(byId('postos',b.dataset.p),b.dataset.d);
 }
+function renderEscDia(){
+ const t=today();if(!eDia)eDia=t;const d=eDia;
+ const live=[...D.postos].filter(p=>!(p.fim&&p.fim<d)&&!(p.inicio&&p.inicio>d));
+ const GM={};for(const g of groups()){const ps=g.ps.filter(p=>live.includes(p));if(!ps.length)continue;(GM[minaOf(g.n)]=GM[minaOf(g.n)]||[]).push({...g,ps})}
+ const MS=[...MINAS,'OUTROS'].filter(m=>GM[m]);
+ const dt=new Date(d+'T12:00'),DW=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
+ const nm=p=>p.motorista?esc(refName('motoristas',p.motorista)):'<span class="vaga">VAGA</span>';
+ const pill=(p,c)=>`<li class="${/^[BD]$/.test(p.turma||'')?'trb':'tra'}"><b class="lt">${esc(p.turma||'·')}</b><button class="pn" data-p="${esc(p.id)}">${nm(p)}</button><button class="cd ${cc(c)}" data-p="${esc(p.id)}" data-d="${d}" title="${esc(CODES[c]||'')}">${esc(c)}</button></li>`;
+ const card=m=>{const ps=GM[m].flatMap(g=>g.ps),all=ps.map(p=>[p,codeFor(p,d)]);
+  const dia=all.filter(([,c])=>c==='M'||c==='T/N'),noi=all.filter(([,c])=>c==='N'),fora=all.filter(([,c])=>c&&!WORK.includes(c)&&c!=='F'),fol=all.filter(([,c])=>c==='F'||!c);
+  const lst=(xs)=>xs.length?`<ul class="dl">${ilv(xs.map(x=>x[0])).map(p=>pill(p,xs.find(x=>x[0]===p)[1])).join('')}</ul>`:'<p class="dz">Ninguém</p>';
+  return `<section class="dcard"><header><h2>${m==='OUTROS'?'Outros':m}</h2><span>${dia.length+noi.length} trabalhando</span></header>
+   <h3 class="sd">☀️ DIA <span>${dia.length}</span></h3>${lst(dia)}
+   <h3 class="sn">🌙 NOITE <span>${noi.length}</span></h3>${lst(noi)}
+   ${fora.length?`<h3 class="sf">Ausentes <span>${fora.length}</span></h3>${lst(fora)}`:''}
+   <details><summary>Folga (${fol.length})</summary>${lst(fol)}</details></section>`};
+ $('view').innerHTML=`<a class="crumb" href="#operacional">‹ Operacional</a><div class="top"><div><h1>Escala do dia</h1><p>${DW[dt.getDay()]}, ${fd(d)}${d===t?' · hoje':''}</p></div>
+ <div class="tools"><span class="vsw"><button id="vmes">Mês</button><button class="on">Dia</button></span><button id="dp">‹ Dia anterior</button><button id="dt">Hoje</button><button id="dn">Próximo dia ›</button><input type="date" id="dd" value="${d}" style="width:auto"></div></div>
+ <div class="leg">${Object.entries(CODES).map(([k,v])=>`<span><i class="cd ${cc(k)}">${k}</i>${v}</span>`).join('')}</div>
+ ${MS.length?`<div class="dgrid">${MS.map(card).join('')}</div>`:'<div class="empty">A escala ainda está vazia.</div>'}
+ <p class="note">Toque no código ao lado do nome para trocar (falta, atestado, troca de turno…). Toque no nome para editar o posto. A turma A/C fica na barra preta e B/D na cinza.</p>`;
+ const go=n=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()+n);eDia=ld(x);renderEscDia()};
+ $('vmes').onclick=()=>{eView='mes';em=d.slice(0,7);renderEscala()};
+ $('dp').onclick=()=>go(-1);$('dn').onclick=()=>go(1);$('dt').onclick=()=>{eDia=t;renderEscDia()};$('dd').onchange=e=>{if(e.target.value){eDia=e.target.value;renderEscDia()}};
+ for(const b of document.querySelectorAll('.dcard .pn'))b.onclick=()=>openForm('postos',b.dataset.p);
+ for(const b of document.querySelectorAll('.dcard .cd'))b.onclick=()=>pickCode(byId('postos',b.dataset.p),b.dataset.d);
+}
+
 let dg=null,dgMoved=false;
 window.addEventListener('pointermove',e=>{if(!dg)return;const dx=e.clientX-dg.x,dy=e.clientY-dg.y;if(!dgMoved&&Math.hypot(dx,dy)>5){dgMoved=true;dg.el.classList.add('drag')}
  if(dgMoved){dg.el.scrollLeft=dg.sl-dx;window.scrollTo(0,dg.sy-dy);e.preventDefault()}});
