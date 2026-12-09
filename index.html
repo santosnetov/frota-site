@@ -96,6 +96,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .note{color:var(--mute);font-size:14px}
 .seg{display:inline-flex;background:var(--panel);border-radius:10px;padding:4px;gap:4px;margin:-6px 0 16px}
 .seg button{border:0;background:none;min-width:120px}.seg button.on{background:var(--bg);box-shadow:0 1px 3px #0002;color:var(--acc)}
+.seg.segw{display:flex;flex-wrap:wrap}.seg.segw button{min-width:0;flex:0 0 auto}
 .seg span{font-size:13px;color:var(--mute);margin-left:4px}
 .esc-wrap{cursor:grab;user-select:none}.esc-wrap.drag{cursor:grabbing}.esc-wrap.drag *{cursor:grabbing}
 .mes{border-collapse:separate;border-spacing:0;font-size:13px;min-width:100%}
@@ -281,7 +282,7 @@ const S={
  motoristas:{t:'Funcionários',sub:'Quadro de funcionários e headcount',one:'pessoa',sort:'nome',f:[
   ['nome','Nome completo','text',{req:1}],['matricula','Matrícula','text'],
   ['funcao','Função','sel',['Motorista','Motorista líder','Mecânico','Supervisor','Administrativo','Outro']],
-  ['status','Situação','sel',['Ativo','Férias','Afastado','Treinamento mina / teste','Contratação / teste','Treinamento garagem','Reserva urbano','Reserva Itabirito','Transferido','Desligado']],
+  ['status','Situação','sel',['Ativo','Afastado','Treinamento mina / teste','Contratação / teste','Treinamento garagem','Reserva urbano','Reserva Itabirito','Transferido','Desligado']],
   ['admissao','Data de admissão','date'],['deslig','Data de saída (desligamento ou transferência)','date'],['telefone','Telefone','text'],
   ['obs','Observações','area']],
   cols:['nome','matricula','funcao','status','admissao','telefone']},
@@ -834,16 +835,16 @@ function renderRH(){
 function renderList(k){
  const sc=S[k],term=(q[k]||'').toLowerCase();
  let rows=sorted(k);
- const isIn=r=>inat(r),nIn=D.motoristas.filter(isIn).length;
- if(k==='motoristas')rows=rows.filter(r=>fTab==='in'?isIn(r):!isIn(r));
+ const STS=S.motoristas.f.find(f=>f[0]==='status')[3],isIn=r=>inat(r),nIn=D.motoristas.filter(isIn).length;
+ if(k==='motoristas')rows=rows.filter(r=>fTab.startsWith('s:')?(r.status||'Ativo')===fTab.slice(2):fTab==='in'?isIn(r):!isIn(r));
  if(term)rows=rows.filter(r=>sc.cols.map(c=>cell(k,c,r).replace(/<[^>]+>/g,'')).join(' ').toLowerCase().includes(term));
  $('view').innerHTML=`${RHK.includes(k)?'<a class="crumb" href="#rh">‹ RH</a>':OPK.includes(k)?'<a class="crumb" href="#operacional">‹ Operacional</a>':FRK.includes(k)?'<a class="crumb" href="#frota">‹ Frota</a>':''}<div class="top"><div><h1>${esc(sc.t)}</h1><p>${esc(sc.sub)} · ${D[k].length} registro${D[k].length===1?'':'s'}</p></div>
  <div class="tools"><input class="search" id="sq" type="search" placeholder="Buscar…" value="${esc(q[k]||'')}" aria-label="Buscar">
  <button id="bimp" ${canWrite?'':'disabled'}>Importar planilha</button><button id="bexp">Exportar Excel</button><button class="pri" id="bnew" ${canWrite?'':'disabled'}>+ Novo</button></div></div>
- ${k==='motoristas'?`<div class="seg" role="tablist"><button role="tab" data-t="at" class="${fTab==='at'?'on':''}" aria-selected="${fTab==='at'}">Ativos <span>${D.motoristas.length-nIn}</span></button><button role="tab" data-t="in" class="${fTab==='in'?'on':''}" aria-selected="${fTab==='in'}">Inativos <span>${nIn}</span></button></div>`:''}
+ ${k==='motoristas'?`<div class="seg segw" role="tablist">${[['at','Ativos',D.motoristas.length-nIn],['in','Inativos',nIn],...STS.map(x=>['s:'+x,x,D.motoristas.filter(r=>(r.status||'Ativo')===x).length])].map(([t,l,n])=>`<button role="tab" data-t="${esc(t)}" class="${fTab===t?'on':''}" aria-selected="${fTab===t}">${esc(l)} <span>${n}</span></button>`).join('')}</div>`:''}
  ${rows.length?`<div class="scroll"><table class="stack"><thead><tr>${sc.cols.map(c=>`<th class="${isNum(k,c)?'n':''}">${esc(label(k,c))}</th>`).join('')}</tr></thead>
  <tbody>${rows.map(r=>`<tr data-id="${esc(r.id)}" tabindex="0">${sc.cols.map(c=>`<td class="${isNum(k,c)?'n':''}">${cell(k,c,r)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`
- :`<div class="empty">${term?'Nada encontrado para essa busca.':k==='motoristas'&&fTab==='in'?'Nenhum funcionário inativo. Para inativar, edite o funcionário e mude a Situação para “Desligado” ou “Transferido”.':`Nenhum ${esc(sc.one)} cadastrado ainda. Toque em “+ Novo” ou importe uma planilha.`}</div>`}
+ :`<div class="empty">${term?'Nada encontrado para essa busca.':k==='motoristas'&&fTab.startsWith('s:')?`Nenhum funcionário com a situação “${esc(fTab.slice(2))}”.`:k==='motoristas'&&fTab==='in'?'Nenhum funcionário inativo. Para inativar, edite o funcionário e mude a Situação para “Desligado” ou “Transferido”.':`Nenhum ${esc(sc.one)} cadastrado ainda. Toque em “+ Novo” ou importe uma planilha.`}</div>`}
  ${k==='abastecimentos'||k==='manutencoes'?'<p class="note">Ao salvar com km maior que o do veículo, o km atual do veículo é atualizado.</p>':''}
  <p class="note">Importar: a planilha deve ter na primeira linha os nomes das colunas iguais aos campos (ex.: ${esc(sc.f.slice(0,4).map(f=>f[1]).join(', '))}).</p>`;
  const sq=$('sq');sq.oninput=()=>{q[k]=sq.value;const p=sq.selectionStart;renderList(k);const n=$('sq');n.focus();n.setSelectionRange(p,p)};
