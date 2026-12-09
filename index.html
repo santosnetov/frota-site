@@ -134,7 +134,9 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .dcard .sd{background:#ffe08a;color:#3d2e00}.dcard .sn{background:#2c3f7a;color:#fff}.dcard .sf{background:#f2a33a33;color:var(--warn)}
 .dl{list-style:none;margin:0;padding:0;display:grid;gap:4px}.dl li{display:grid;grid-template-columns:28px 1fr 34px;align-items:center;gap:6px;background:var(--bg);border-radius:8px;padding:3px 4px 3px 3px}
 .dl .lt{display:flex;align-items:center;justify-content:center;height:26px;border-radius:6px;background:#000;color:#fff;font-size:13px}.dl li.trb .lt{background:#4a4a4a}
-.dl .pn{font-size:13px}.dl .cd{width:32px;height:26px}.dz{margin:0;font-size:13px;color:var(--mute);padding:4px 10px}
+.dl .pn{font-size:13px}.dl .cd{width:32px;height:26px}.dl li.aus{background:#f2a33a22}.dl li.aus .pn{color:var(--warn);font-weight:600}.dl li.aus .pn small{display:block;font-weight:500;color:var(--mute);font-size:11px}
+.mes tr.raus .pn{color:var(--warn);font-weight:700}.mes .caus{display:flex;align-items:center;justify-content:center;height:28px;color:var(--warn);background:#f2a33a1a}
+.dz{margin:0;font-size:13px;color:var(--mute);padding:4px 10px}
 .dcard details{margin-top:10px}.dcard summary{cursor:pointer;font-size:14px;color:var(--mute);padding:4px 2px}
 .hsec{margin-bottom:26px}.hsec>h2{display:flex;justify-content:space-between;align-items:center;font:700 22px "Barlow Condensed",sans-serif;padding:8px 14px;border-radius:12px;margin:0 0 12px}.hsec>h2 span{font-size:16px}
 .hsec>h2.sd{background:#ffe08a;color:#3d2e00}.hsec>h2.sn{background:#2c3f7a;color:#fff}.hsec>h2.sf{background:#f2a33a33;color:var(--warn)}
@@ -464,10 +466,11 @@ const cc=c=>'c-'+(c==='T/N'?'TN':c||'vazio');
 function renderEscala(){
  if(eView==='dia')return renderEscDia();
  if(!em)em=today().slice(0,7);
- const ds=monthDays(em),t=today(),G=groups().map(g=>({...g,ps:g.ps.filter(p=>!(p.fim&&p.fim<ds[0])&&!(p.inicio&&p.inicio>ds[ds.length-1])&&(!p.motorista||ativoSt(byId('motoristas',p.motorista)||{})))})).filter(g=>g.ps.length);
+ const ds=monthDays(em),t=today(),G=groups().map(g=>({...g,ps:g.ps.filter(p=>!(p.fim&&p.fim<ds[0])&&!(p.inicio&&p.inicio>ds[ds.length-1]))})).filter(g=>g.ps.length);
  const wl=d=>WL[new Date(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10)).getDay()];
  const head=g=>`<tr class="gh"><th class="sx s3" colspan="3">${esc(g.n)}</th>${ds.map(d=>`<th class="${d===t?'hoje':''} ${wl(d)==='D'?'dom':''}">${wl(d)}<br>${+d.slice(8)}</th>`).join('')}</tr>`;
- const row=p=>`<tr class="${/^[BD]$/.test(p.turma||'')?'trb':'tra'}"><td class="sx c1">${esc(p.contrato||'')}</td><td class="sx c2">${esc(p.turma||'')}</td><th class="sx c3"><button class="pn" data-p="${esc(p.id)}" title="${esc(refName('motoristas',p.motorista))}">${p.motorista?esc(refName('motoristas',p.motorista)||'—'):'<span class="vaga">VAGA</span>'}</button></th>${ds.map(d=>{const c=codeFor(p,d),ex=D.escala.some(e=>e.motorista===p.motorista&&e.data===d),rt=p.motorista&&D.ferias.some(f=>f.motorista===p.motorista&&f.fim&&retDate(f.fim)===d);return `<td class="${d===t?'hoje':''}"><button class="cd ${cc(c)} ${ex?'ex':''} ${rt?'rt':''}" data-p="${esc(p.id)}" data-d="${d}" title="${esc((CODES[c]||'')+(rt?' · Retorno de férias':''))}">${esc(c)}</button></td>`}).join('')}</tr>`;
+ const row=p=>{const mo=p.motorista&&byId('motoristas',p.motorista);if(mo&&!ativoSt(mo))return `<tr class="${/^[BD]$/.test(p.turma||'')?'trb':'tra'} raus"><td class="sx c1">${esc(p.contrato||'')}</td><td class="sx c2">${esc(p.turma||'')}</td><th class="sx c3"><button class="pn" data-p="${esc(p.id)}">TITULAR AUSENTE · ${esc(mo.status)}</button></th>${ds.map(d=>`<td class="${d===t?'hoje':''}"><span class="cd caus">—</span></td>`).join('')}</tr>`;return rowN(p)};
+ const rowN=p=>`<tr class="${/^[BD]$/.test(p.turma||'')?'trb':'tra'}"><td class="sx c1">${esc(p.contrato||'')}</td><td class="sx c2">${esc(p.turma||'')}</td><th class="sx c3"><button class="pn" data-p="${esc(p.id)}" title="${esc(refName('motoristas',p.motorista))}">${p.motorista?esc(refName('motoristas',p.motorista)||'—'):'<span class="vaga">VAGA</span>'}</button></th>${ds.map(d=>{const c=codeFor(p,d),ex=D.escala.some(e=>e.motorista===p.motorista&&e.data===d),rt=p.motorista&&D.ferias.some(f=>f.motorista===p.motorista&&f.fim&&retDate(f.fim)===d);return `<td class="${d===t?'hoje':''}"><button class="cd ${cc(c)} ${ex?'ex':''} ${rt?'rt':''}" data-p="${esc(p.id)}" data-d="${d}" title="${esc((CODES[c]||'')+(rt?' · Retorno de férias':''))}">${esc(c)}</button></td>`}).join('')}</tr>`;
  const [y,mm]=em.split('-'),GM={};for(const g of G)(GM[minaOf(g.n)]=GM[minaOf(g.n)]||[]).push(g);const MS=[...MINAS,'OUTROS'].filter(m=>GM[m]);if(eMina!=='todas'&&!GM[eMina])eMina='todas';
  $('view').innerHTML=`<a class="crumb" href="#operacional">‹ Operacional</a><div class="top"><div><h1>Escala de ${mName(em).split('/')[0]}/${y}</h1><p>${D.postos.length} motoristas na escala · ${G.length} roteiros</p></div>
  <div class="tools"><span class="vsw"><button class="on">Mês</button><button id="vdia">Dia</button></span><button id="wp">‹ Mês anterior</button><button id="wt">Este mês</button><button id="wn">Próximo ›</button></div></div>
@@ -491,19 +494,21 @@ function renderEscala(){
 }
 function renderEscDia(){
  const t=today();if(!eDia)eDia=t;const d=eDia;
- const live=[...D.postos].filter(p=>!(p.fim&&p.fim<d)&&!(p.inicio&&p.inicio>d)&&visP(p,d));
+ const live=[...D.postos].filter(p=>!(p.fim&&p.fim<d)&&!(p.inicio&&p.inicio>d));
  const GM={};for(const g of groups()){const ps=g.ps.filter(p=>live.includes(p));if(!ps.length)continue;(GM[minaOf(g.n)]=GM[minaOf(g.n)]||[]).push({...g,ps})}
  const MS=[...MINAS,'OUTROS'].filter(m=>GM[m]);
  const dt=new Date(d+'T12:00'),DW=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
  const nm=p=>p.motorista?esc(refName('motoristas',p.motorista)):'<span class="vaga">VAGA</span>';
  const pill=(p,c)=>`<li class="${/^[BD]$/.test(p.turma||'')?'trb':'tra'}"><b class="lt">${esc(p.turma||'·')}</b><button class="pn" data-p="${esc(p.id)}">${nm(p)}</button><button class="cd ${cc(c)}" data-p="${esc(p.id)}" data-d="${d}" title="${esc(CODES[c]||'')}">${esc(c)}</button></li>`;
- const card=m=>{const ps=GM[m].flatMap(g=>g.ps),all=ps.map(p=>[p,codeFor(p,d)]);
+ const ausM=p=>{const m=byId('motoristas',p.motorista);if(!m)return null;if(emFerias(m.id,d))return ['Férias','FE'];if(!ativoSt(m))return [m.status,/Afast/.test(m.status)?'AF':/Trein/.test(m.status)?'TR':'—'];return null};
+ const ausPill=(p,[mot,c])=>`<li class="${/^[BD]$/.test(p.turma||'')?'trb':'tra'} aus"><b class="lt">${esc(p.turma||'·')}</b><button class="pn" data-p="${esc(p.id)}">Titular ausente · ${esc(mot)}<small>${esc(p.contrato||'')}</small></button><i class="cd ${cc(c==='—'?'':c)}">${esc(c)}</i></li>`;
+ const card=m=>{const ps0=GM[m].flatMap(g=>g.ps),aus=ps0.filter(p=>p.motorista&&ausM(p)),ps=ps0.filter(p=>!aus.includes(p)),all=ps.map(p=>[p,codeFor(p,d)]);
   const dia=all.filter(([,c])=>c==='M'||c==='T/N'),noi=all.filter(([,c])=>c==='N'),fora=all.filter(([,c])=>c&&!WORK.includes(c)&&c!=='F'),fol=all.filter(([,c])=>c==='F'||!c);
   const lst=(xs)=>xs.length?`<ul class="dl">${ilv(xs.map(x=>x[0])).map(p=>pill(p,xs.find(x=>x[0]===p)[1])).join('')}</ul>`:'<p class="dz">Ninguém</p>';
   return `<section class="dcard"><header><h2>${m==='OUTROS'?'Outros':m}</h2><span>${dia.length+noi.length} trabalhando</span></header>
    <h3 class="sd">☀️ DIA <span>${dia.length}</span></h3>${lst(dia)}
    <h3 class="sn">🌙 NOITE <span>${noi.length}</span></h3>${lst(noi)}
-   ${fora.length?`<h3 class="sf">Ausentes <span>${fora.length}</span></h3>${lst(fora)}`:''}
+   ${fora.length||aus.length?`<h3 class="sf">Ausentes <span>${fora.length+aus.length}</span></h3>${fora.length?lst(fora):''}${aus.length?`<ul class="dl">${ilv(aus).map(p=>ausPill(p,ausM(p))).join('')}</ul>`:''}`:''}
    <details><summary>Folga (${fol.length})</summary>${lst(fol)}</details></section>`};
  $('view').innerHTML=`<a class="crumb" href="#operacional">‹ Operacional</a><div class="top"><div><h1>Escala do dia</h1><p>${DW[dt.getDay()]}, ${fd(d)}${d===t?' · hoje':''}</p></div>
  <div class="tools"><span class="vsw"><button id="vmes">Mês</button><button class="on">Dia</button></span><button id="dp">‹ Dia anterior</button><button id="dt">Hoje</button><button id="dn">Próximo dia ›</button><input type="date" id="dd" value="${d}" style="width:auto"></div></div>
