@@ -136,6 +136,17 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .dl .lt{display:flex;align-items:center;justify-content:center;height:26px;border-radius:6px;background:#000;color:#fff;font-size:13px}.dl li.trb .lt{background:#4a4a4a}
 .dl .pn{font-size:13px}.dl .cd{width:32px;height:26px}.dz{margin:0;font-size:13px;color:var(--mute);padding:4px 10px}
 .dcard details{margin-top:10px}.dcard summary{cursor:pointer;font-size:14px;color:var(--mute);padding:4px 2px}
+.hsec{margin-bottom:26px}.hsec>h2{display:flex;justify-content:space-between;align-items:center;font:700 22px "Barlow Condensed",sans-serif;padding:8px 14px;border-radius:12px;margin:0 0 12px}.hsec>h2 span{font-size:16px}
+.hsec>h2.sd{background:#ffe08a;color:#3d2e00}.hsec>h2.sn{background:#2c3f7a;color:#fff}.hsec>h2.sf{background:#f2a33a33;color:var(--warn)}
+.hgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;align-items:start}
+.hmina{background:var(--panel);border-radius:16px;padding:12px;box-shadow:0 1px 3px #0001}.hmina h3{margin:0 2px 10px;font:700 20px "Barlow Condensed",sans-serif}
+.hcols{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hcol{display:grid;gap:6px;align-content:start}
+.hl{background:#000;color:#fff;font-weight:700;font-size:13px;text-align:center;padding:5px;border-radius:8px;letter-spacing:.5px}.hl.trb{background:#4a4a4a}
+.hs{display:grid;gap:1px;text-align:left;padding:7px 9px;border-radius:9px;border:1px solid var(--line);background:var(--bg);min-height:0;cursor:pointer;width:100%}
+.hs small{font-size:10.5px;font-weight:700;letter-spacing:.5px;color:var(--mute)}.hs b{font-size:12.5px;line-height:1.2}
+.hs:hover{border-color:var(--acc2)}.hs.vag{background:#ff000014;border-color:#d93b2b}.hs.vag b{color:#d93b2b}.hs.aus{background:#f2a33a22;border-color:#f2a33a}.hs.aus b{color:var(--warn)}
+.hextra{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.hpl{display:grid;gap:6px;max-height:50vh;overflow:auto}.hpl button{display:grid;text-align:left;gap:2px;padding:8px 12px;min-height:0}.hpl button small{color:var(--mute);font-size:12px;font-weight:400}.hpl button.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--bg))}
 .mchips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 16px}.mchips button{border-radius:999px;min-height:40px;padding:6px 18px;font-weight:700;letter-spacing:.3px}.mchips button span{font-weight:500;color:var(--mute);margin-left:4px}
 .mchips button.on{background:var(--acc);border-color:var(--acc);color:#fff}.mchips button.on span{color:#fff}
 .mina{background:var(--panel);border-radius:16px;padding:14px 14px 10px;margin-bottom:22px;box-shadow:0 1px 3px #0001}
@@ -286,6 +297,7 @@ nav a.out{margin-top:auto;opacity:.8}
 </main>
 </div>
 <div class="ov" id="ov"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mt"><form id="mf"><h2 id="mt"></h2><div class="form" id="mfields"></div><div class="mfoot"><div><button type="button" class="danger" id="mdel">Excluir</button></div><div class="tools"><button type="button" id="mcancel">Cancelar</button><button class="pri" id="msave">Salvar</button></div></div></form></div></div>
+<div class="ov" id="hp"><div class="modal"><h2 id="hpT"></h2><p class="note" id="hpN"></p><input class="search" id="hpQ" type="search" placeholder="Buscar motorista…" style="width:100%;margin:6px 0 10px"><div class="hpl" id="hpL"></div><div class="mfoot"><button type="button" class="danger" id="hpV">Deixar vaga</button><button type="button" id="hpX">Fechar</button></div></div></div>
 <div class="ov" id="pk"><div class="modal"><h2 id="pkT"></h2><p class="note" id="pkN"></p><div class="pkb" id="pkB"></div><div class="mfoot"><button type="button" id="pkR">Voltar ao padrão</button><button type="button" id="pkX">Fechar</button></div></div></div>
 <input type="file" id="fileEsc" accept=".xlsx,.xls" hidden>
 <input type="file" id="fileIn" accept=".xlsx,.xls,.csv" hidden>
@@ -577,7 +589,8 @@ async function importEscala(file){
 }
 $('fileEsc').onchange=async e=>{const f=e.target.files[0];if(!f||!sb)return;toast('Importando escala…');
  try{if(!window.XLSX)throw 0;const msg=await importEscala(f);render();banner(msg)}catch(err){toast(err?.message==='mes'?'Não achei o mês no título da aba.':err?.code==='quota_exceeded'?'Limite do banco atingido.':'Não consegui ler essa planilha.')}};
-function renderHC(){
+function renderHC(){if(hcView==='painel')return renderHCPanel();renderHCPlan()}
+function renderHCPlan(){
  const t=today(),side=g=>{if(/NOITE/i.test(g))return 'n';if(/\bDIA\b/i.test(g))return 'd';return ''},base=g=>String(g).replace(/\s*\b(DIA|NOITE)\b\s*/ig,' ').trim()||g;
  const live=D.postos.filter(p=>!(p.fim&&p.fim<t)&&visP(p,t)).sort((a,b)=>(+a.ordem||0)-(+b.ordem||0));
  const nm=p=>p.motorista?esc(refName('motoristas',p.motorista)):'';
@@ -602,7 +615,7 @@ function renderHC(){
  const imp=IMP.map(([l,st])=>[l,D.motoristas.filter(m=>m.status===st)]);
  const mots=D.motoristas.filter(m=>vis(m)).sort((a,b)=>String(a.nome).localeCompare(b.nome,'pt-BR')),TNO=[['M','DIA'],['N','NOITE'],['T/N','TARDE/NOITE']];
  $('view').innerHTML=`<a class="crumb" href="#operacional">‹ Operacional</a>
- <div class="tools" style="margin:4px 0 14px"><button class="pri" id="bnv" ${canWrite?'':'disabled'}>+ Posto / vaga</button><button id="bexp">Exportar Excel</button><span class="note">${live.length} postos · ${live.length-vag} preenchidos · <b style="color:var(--bad)">${vag} falta contratar</b></span></div>
+ <div class="tools" style="margin:4px 0 14px"><span class="vsw"><button id="hcvp">Painel</button><button class="on">Planilha</button></span><button class="pri" id="bnv" ${canWrite?'':'disabled'}>+ Posto / vaga</button><button id="bexp">Exportar Excel</button><span class="note">${live.length} postos · ${live.length-vag} preenchidos · <b style="color:var(--bad)">${vag} falta contratar</b></span></div>
  <div class="scroll esc-wrap"><div class="xl">
  <table class="xs"><colgroup><col class="c-ct"><col class="c-tu"><col class="c-nm"><col class="c-ct"><col class="c-tu"><col class="c-nm"></colgroup>
  <thead><tr><th colspan="6" class="tt">PREVISÃO ESCALA OFF ROAD - ${mm}/${yy}</th></tr><tr><th colspan="3" class="dn">DIA</th><th colspan="3" class="dn">NOITE</th></tr></thead>
@@ -616,7 +629,7 @@ function renderHC(){
   <td class="tn2"><select class="cs" data-f="turno" ${canWrite?'':'disabled'}>${p?'':'<option value=""></option>'}${TNO.map(([v,l])=>`<option value="${v}" ${p&&(p.turno||'')===v?'selected':''}>${l}</option>`).join('')}</select></td></tr>`}).join('')}</table>
  </div></div>
  <p class="note">Toque num motorista ou numa vaga (vermelho) para editar o posto. Na tabela de Feristas dá para mudar Mina, Motorista e Turno direto na célula.</p>`;
- $('bnv').onclick=()=>openForm('postos');
+ $('bnv').onclick=()=>openForm('postos');$('hcvp').onclick=()=>{hcView='painel';renderHC()};
  for(const td of document.querySelectorAll('.xl td[data-p]'))td.onclick=()=>openForm('postos',td.dataset.p);
  for(const tr of document.querySelectorAll('.fer tr[data-fp]'))fedit(tr);
  const wr=document.querySelector('.esc-wrap');if(wr)dragScroll(wr);
@@ -877,6 +890,51 @@ function rhKpis(){const t=today(),m=t.slice(0,7),fer=D.ferias.filter(f=>f.inicio
  return `<div class="kpi"><div class="l">Em férias hoje</div><div class="big">${fer}</div><div class="s">${D.ferias.filter(f=>f.inicio>t).length} programadas</div></div>
   <div class="kpi"><div class="l">Afastados</div><div class="big">${af}</div><div class="s">${af===1?'funcionário afastado':'funcionários afastados'}</div></div>
   <div class="kpi"><div class="l">Turnover motoristas · ${mName(m)}</div><div class="big">${nf.format(tv.pct)}%</div><div class="s">${tv.ent} entrada${tv.ent===1?'':'s'} · ${tv.sai} saída${tv.sai===1?'':'s'} · ${tv.atv} ativos</div></div>`}
+/* ---------- headcount: painel da estrutura (manda na escala) ---------- */
+let hcView='painel';
+const HCS=[['DIA',['A','B'],'M'],['NOITE',['C','D'],'N']];
+const HCM=[['HZT',['MINA','INFRA']],['ABO',['MINA','INFRA']],['PICO',['MINA','MINA','MINA','INFRA','DEDICADO']]];
+function hcSlots(){const t=today(),used=new Set(),out=[];
+ for(const [tn,ls,cod] of HCS)for(const [mina,cts] of HCM)for(const l of ls){const g=mina+' '+tn;
+  const ps=D.postos.filter(p=>!(p.fim&&p.fim<t)&&String(p.grupo||'').trim().toUpperCase()===g&&(p.turma||'')===l).sort((a,b)=>(+a.ordem||0)-(+b.ordem||0));
+  cts.forEach((ct,i)=>{const p=ps.find(x=>!used.has(x.id)&&String(x.contrato||'').toUpperCase()===ct);if(p)used.add(p.id);out.push({tn,mina,l,ct,i,g,cod,p})})}
+ const extra=D.postos.filter(p=>!(p.fim&&p.fim<t)&&!used.has(p.id)&&HCM.some(([m])=>HCS.some(([tn])=>String(p.grupo||'').trim().toUpperCase()===m+' '+tn)));
+ return {out,extra}}
+function renderHCPanel(){
+ const t=today(),{out,extra}=hcSlots();
+ const nmOf=p=>{if(!p||!p.motorista)return null;const m=byId('motoristas',p.motorista);if(!m)return null;return vis(m,t)?m.nome:false};
+ const tot=out.length,fill=out.filter(x=>nmOf(x.p)).length,aus=out.filter(x=>nmOf(x.p)===false).length,vag=tot-fill-aus;
+ const slot=x=>{const n=nmOf(x.p);return `<button class="hs ${n?'':n===false?'aus':'vag'}" data-k="${out.indexOf(x)}"><small>${esc(x.ct)}</small><b>${n?esc(n):n===false?'Titular ausente':'VAGA'}</b></button>`};
+ const sec=([tn,ls])=>`<section class="hsec"><h2 class="${tn==='DIA'?'sd':'sn'}">${tn==='DIA'?'☀️':'🌙'} ${tn}<span>${out.filter(x=>x.tn===tn&&nmOf(x.p)).length}/${out.filter(x=>x.tn===tn).length}</span></h2>
+  <div class="hgrid">${HCM.map(([mina])=>`<div class="hmina"><h3>Mina ${mina}</h3><div class="hcols">${ls.map(l=>`<div class="hcol"><div class="hl ${/[BD]/.test(l)?'trb':''}">LETRA ${l}</div>${out.filter(x=>x.tn===tn&&x.mina===mina&&x.l===l).map(slot).join('')}</div>`).join('')}</div></div>`).join('')}</div></section>`;
+ $('view').innerHTML=`<a class="crumb" href="#operacional">‹ Operacional</a><div class="top"><div><h1>Headcount</h1><p>Estrutura da operação · ${tot} postos · ${fill} preenchidos · <b style="color:var(--bad)">${vag} vaga${vag===1?'':'s'}</b>${aus?` · ${aus} titular${aus===1?'':'es'} ausente${aus===1?'':'s'}`:''}</p></div>
+ <div class="tools"><span class="vsw"><button class="on">Painel</button><button id="hcvl">Planilha</button></span></div></div>
+ ${HCS.map(sec).join('')}
+ ${extra.length?`<section class="hsec"><h2 class="sf">Fora da estrutura <span>${extra.length}</span></h2><p class="note">Postos dessas minas que não cabem nas vagas acima (sobrando). Toque para editar ou excluir.</p><div class="hextra">${extra.map(p=>`<button class="hs" data-x="${esc(p.id)}"><small>${esc(p.grupo)} · ${esc(p.turma||'')} · ${esc(p.contrato||'')}</small><b>${p.motorista&&byId('motoristas',p.motorista)?esc(refName('motoristas',p.motorista)):'VAGA'}</b></button>`).join('')}</div></section>`:''}
+ <p class="note">Toque num posto para escolher o motorista ou deixar vaga. A escala segue o que estiver aqui: o motorista entra na escala da mina, do turno e da letra do posto, no 3x3 da letra. “Titular ausente” é quem está de férias ou não está Ativo.</p>`;
+ $('hcvl').onclick=()=>{hcView='planilha';renderHC()};
+ for(const b of document.querySelectorAll('.hs[data-k]'))b.onclick=()=>hcPick(out[+b.dataset.k]);
+ for(const b of document.querySelectorAll('.hs[data-x]'))b.onclick=()=>openForm('postos',b.dataset.x);
+}
+function hcBase(l,g){const ps=D.postos.filter(p=>p.turma===l&&p.base);const same=ps.find(p=>String(p.grupo||'').trim().toUpperCase()===g);return (same||ps[0])?.base||today()}
+function hcPick(x){if(!canWrite)return;const t=today(),{out}=hcSlots();
+ const where=id=>{const o=out.find(y=>y.p&&y.p.motorista===id);return o?`${o.mina} ${o.tn} · ${o.l} · ${o.ct}`:''};
+ const ms=D.motoristas.filter(m=>vis(m,t)).sort((a,b)=>String(a.nome).localeCompare(b.nome,'pt-BR'));
+ $('hpT').textContent=`Mina ${x.mina} · ${x.tn} · Letra ${x.l} · ${x.ct}`;
+ $('hpN').textContent=x.p&&x.p.motorista?'Agora: '+(refName('motoristas',x.p.motorista)||'—'):'Posto vago. Escolha quem vai ocupar.';
+ const draw=()=>{const q=$('hpQ').value.trim().toLowerCase();$('hpL').innerHTML=ms.filter(m=>!q||String(m.nome).toLowerCase().includes(q)).map(m=>{const w=where(m.id);return `<button data-m="${esc(m.id)}" class="${x.p&&x.p.motorista===m.id?'on':''}"><b>${esc(m.nome)}</b><small>${w?'Hoje em: '+esc(w):'Sem posto'}</small></button>`}).join('')||'<p class="note">Ninguém encontrado.</p>';
+  for(const b of $('hpL').querySelectorAll('button'))b.onclick=()=>save(b.dataset.m)};
+ const close=()=>$('hp').classList.remove('show');
+ const save=async mid=>{const w=mid&&where(mid);if(w&&!(x.p&&x.p.motorista===mid)&&!confirm(refName('motoristas',mid)+' está em '+w+'. Mover para este posto? O posto antigo fica vago.'))return;
+  try{if(mid){const old=D.postos.find(p=>p.motorista===mid&&p.id!==x.p?.id&&!(p.fim&&p.fim<t));if(old)await api.patch('postos',old.id,{motorista:'',atualizado:new Date().toISOString()})}
+   if(x.p)await api.patch('postos',x.p.id,{motorista:mid||'',atualizado:new Date().toISOString()});
+   else{const mx=Math.max(0,...D.postos.map(p=>+p.ordem||0));await api.add('postos',{grupo:x.g,contrato:x.ct,turma:x.l,motorista:mid||'',turno:x.cod,regime:'3x3',base:hcBase(x.l,x.g),inicio:'',fim:'',ordem:mx+1,obs:'',atualizado:new Date().toISOString()})}
+   close();toast(mid?'Posto preenchido. A escala já foi atualizada.':'Posto deixado vago.');renderHC()}catch(e){toast('Não foi possível salvar.')}};
+ $('hpQ').value='';$('hpQ').oninput=draw;draw();
+ $('hpV').style.visibility=x.p&&x.p.motorista?'visible':'hidden';$('hpV').onclick=()=>save('');
+ $('hpX').onclick=close;$('hp').onclick=e=>{if(e.target===$('hp'))close()};
+ $('hp').classList.add('show');setTimeout(()=>$('hpQ').focus(),30)}
+
 function renderRH(){
  const t=today(),ppl=D.motoristas.filter(p=>!inat(p)),fer=D.ferias.filter(f=>f.inicio<=t&&f.fim>=t).length,
   prox=D.ferias.filter(f=>f.inicio>t).length,heM=D.horas.filter(h=>inM(h.data,t.slice(0,7))&&h.aprov!=='Recusada').reduce((s,h)=>s+(+h.horas||0),0),heP=D.horas.filter(h=>h.aprov==='Pendente').length;
