@@ -126,6 +126,13 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .cd.ex{box-shadow:inset 0 0 0 2px var(--acc)}.cd.rt{box-shadow:inset 0 0 0 3px #2e9e5b;position:relative}.cd.rt::after{content:'';position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;background:#2e9e5b;border:1.5px solid #fff}
 .c-M{background:#ffe08a;color:#3d2e00}.c-N{background:#2c3f7a;color:#fff}.c-TN{background:#8e6bd1;color:#fff}.c-F{background:light-dark(#e9ecea,#2a3331);color:var(--mute)}
 .c-FE{background:#2e9e5b;color:#fff}.c-AT{background:#f2a33a;color:#2b1800}.c-FA{background:#d93b2b;color:#fff}.c-TR{background:#3a8fd9;color:#fff}.c-AF{background:#7d5a3c;color:#fff}
+.mchips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 16px}.mchips button{border-radius:999px;min-height:40px;padding:6px 18px;font-weight:700;letter-spacing:.3px}.mchips button span{font-weight:500;color:var(--mute);margin-left:4px}
+.mchips button.on{background:var(--acc);border-color:var(--acc);color:#fff}.mchips button.on span{color:#fff}
+.mina{background:var(--panel);border-radius:16px;padding:14px 14px 10px;margin-bottom:22px;box-shadow:0 1px 3px #0001}
+.mina header{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin:0 2px 12px}.mina h2{margin:0;font-size:24px;font-family:"Barlow Condensed",sans-serif;letter-spacing:.3px}
+.mina header span{font-size:13px;color:var(--mute);padding:3px 10px;border-radius:999px;background:var(--bg)}.mina header .ok{color:var(--ok);font-weight:600}.mina header .bad{color:var(--bad);font-weight:600}
+.mina .esc-wrap{border-radius:10px;background:var(--bg)}
+.mes tr.tb .c2{background:#4a4a4a}.mes tr.tb>.sx.c1,.mes tr.tb>.sx.c3{background:color-mix(in srgb,var(--panel) 60%,var(--bg))}
 .leg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-bottom:12px;font-size:13px;color:var(--mute)}.leg span{display:inline-flex;align-items:center;gap:5px}.leg .cd{cursor:default;width:26px;height:22px}
 .pkb{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin:14px 0}
 .pkb .cd{width:auto;height:58px;flex-direction:column;font-size:16px;gap:2px}.pkb .cd small{font:500 12px Barlow,sans-serif;opacity:.9}
@@ -420,7 +427,10 @@ function codeFor(p,d){
  const ex=D.escala.find(e=>e.motorista===p.motorista&&e.data===d);if(ex)return ex.codigo||'';
  if(D.ferias.some(f=>f.motorista===p.motorista&&f.inicio<=d&&f.fim>=d))return 'FE';
  return patternFor(p,d)}
-let em=null;
+let em=null,eMina='todas';
+const MINAS=['HZT','ABO','PICO'];
+const minaOf=g=>{const w=String(g).trim().split(/\s+/)[0].toUpperCase();return MINAS.includes(w)?w:'OUTROS'};
+function ilv(ps){const L=[...new Set(ps.map(p=>p.turma||''))];if(L.length!==2||!L.every(x=>/^[A-D]$/.test(x)))return ps;L.sort();const a=ps.filter(p=>p.turma===L[0]),b=ps.filter(p=>p.turma===L[1]),o=[];for(let i=0;i<Math.max(a.length,b.length);i++){if(a[i])o.push(a[i]);if(b[i])o.push(b[i])}return o}
 const WL=['D','S','T','Q','Q','S','S'];
 function monthDays(m){const [y,mm]=m.split('-').map(Number),n=new Date(y,mm,0).getDate();return [...Array(n)].map((_,i)=>m+'-'+String(i+1).padStart(2,'0'))}
 function groups(){const g=[];for(const p of [...D.postos].sort((a,b)=>(+a.ordem||0)-(+b.ordem||0)||String(a.turma||'').localeCompare(String(b.turma||'')))){let x=g.find(z=>z.n===(p.grupo||'Sem grupo'));if(!x)g.push(x={n:p.grupo||'Sem grupo',ps:[]});x.ps.push(p)}return g}
@@ -430,13 +440,16 @@ function renderEscala(){
  const ds=monthDays(em),t=today(),G=groups().map(g=>({...g,ps:g.ps.filter(p=>!(p.fim&&p.fim<ds[0])&&!(p.inicio&&p.inicio>ds[ds.length-1]))})).filter(g=>g.ps.length);
  const wl=d=>WL[new Date(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10)).getDay()];
  const head=g=>`<tr class="gh"><th class="sx s3" colspan="3">${esc(g.n)}</th>${ds.map(d=>`<th class="${d===t?'hoje':''} ${wl(d)==='D'?'dom':''}">${wl(d)}<br>${+d.slice(8)}</th>`).join('')}</tr>`;
- const row=p=>`<tr><td class="sx c1">${esc(p.contrato||'')}</td><td class="sx c2">${esc(p.turma||'')}</td><th class="sx c3"><button class="pn" data-p="${esc(p.id)}" title="${esc(refName('motoristas',p.motorista))}">${p.motorista?esc(refName('motoristas',p.motorista)||'—'):'<span class="vaga">VAGA</span>'}</button></th>${ds.map(d=>{const c=codeFor(p,d),ex=D.escala.some(e=>e.motorista===p.motorista&&e.data===d),rt=p.motorista&&D.ferias.some(f=>f.motorista===p.motorista&&f.fim&&retDate(f.fim)===d);return `<td class="${d===t?'hoje':''}"><button class="cd ${cc(c)} ${ex?'ex':''} ${rt?'rt':''}" data-p="${esc(p.id)}" data-d="${d}" title="${esc((CODES[c]||'')+(rt?' · Retorno de férias':''))}">${esc(c)}</button></td>`}).join('')}</tr>`;
- const [y,mm]=em.split('-');
+ const row=p=>`<tr class="${/^[BD]$/.test(p.turma||'')?'tb':'ta'}"><td class="sx c1">${esc(p.contrato||'')}</td><td class="sx c2">${esc(p.turma||'')}</td><th class="sx c3"><button class="pn" data-p="${esc(p.id)}" title="${esc(refName('motoristas',p.motorista))}">${p.motorista?esc(refName('motoristas',p.motorista)||'—'):'<span class="vaga">VAGA</span>'}</button></th>${ds.map(d=>{const c=codeFor(p,d),ex=D.escala.some(e=>e.motorista===p.motorista&&e.data===d),rt=p.motorista&&D.ferias.some(f=>f.motorista===p.motorista&&f.fim&&retDate(f.fim)===d);return `<td class="${d===t?'hoje':''}"><button class="cd ${cc(c)} ${ex?'ex':''} ${rt?'rt':''}" data-p="${esc(p.id)}" data-d="${d}" title="${esc((CODES[c]||'')+(rt?' · Retorno de férias':''))}">${esc(c)}</button></td>`}).join('')}</tr>`;
+ const [y,mm]=em.split('-'),GM={};for(const g of G)(GM[minaOf(g.n)]=GM[minaOf(g.n)]||[]).push(g);const MS=[...MINAS,'OUTROS'].filter(m=>GM[m]);if(eMina!=='todas'&&!GM[eMina])eMina='todas';
  $('view').innerHTML=`<a class="crumb" href="#operacional">‹ Operacional</a><div class="top"><div><h1>Escala de ${mName(em).split('/')[0]}/${y}</h1><p>${D.postos.length} motoristas na escala · ${G.length} roteiros</p></div>
  <div class="tools"><button id="wp">‹ Mês anterior</button><button id="wt">Este mês</button><button id="wn">Próximo ›</button></div></div>
  <div class="tools" style="margin:-8px 0 16px"><button class="pri" id="bnp" ${canWrite?'':'disabled'}>+ Motorista na escala</button><button id="bimpx" ${canWrite?'':'disabled'}>Importar escala do Excel</button><button id="bexpx">Exportar Excel</button><a class="btn" href="#postos" style="display:inline-flex;align-items:center;text-decoration:none">Escala fixa (lista)</a></div>
  <div class="leg">${Object.entries(CODES).map(([k,v])=>`<span><i class="cd ${cc(k)}">${k}</i>${v}</span>`).join('')}<span><i class="cd c-M rt">M</i>Retorno de férias</span></div>
- ${D.postos.length?`<div class="scroll esc-wrap"><table class="mes">${G.map(g=>head(g)+g.ps.map(row).join('')).join('<tr class="sp"><td colspan="3"></td></tr>')}</table></div>
+ ${D.postos.length?`<div class="mchips" role="tablist">${[['todas','Todas'],...MS.map(m=>[m,m==='OUTROS'?'Outros':m])].map(([k,l])=>`<button role="tab" data-m="${k}" class="${eMina===k?'on':''}" aria-selected="${eMina===k}">${l}${k!=='todas'?` <span>${GM[k].reduce((n,g)=>n+g.ps.length,0)}</span>`:''}</button>`).join('')}</div>
+ ${MS.filter(m=>eMina==='todas'||eMina===m).map(m=>{const ps=GM[m].flatMap(g=>g.ps),cs=ps.map(p=>codeFor(p,t)).filter(Boolean),tr=cs.filter(c=>WORK.includes(c)).length,fo=cs.filter(c=>c==='F').length,vg=ps.filter(p=>!p.motorista).length;
+  return `<section class="mina"><header><h2>${m==='OUTROS'?'Outros roteiros':'Mina '+m}</h2><span>${ps.length} motoristas</span>${em===t.slice(0,7)?`<span class="ok">${tr} trabalhando hoje</span><span>${fo} de folga</span>`:''}${vg?`<span class="bad">${vg} vaga${vg>1?'s':''}</span>`:''}</header>
+  <div class="scroll esc-wrap"><table class="mes">${GM[m].map(g=>head(g)+ilv(g.ps).map(row).join('')).join('<tr class="sp"><td colspan="3"></td></tr>')}</table></div></section>`}).join('')}
  <p class="note">Toque num dia para trocar o código (falta, atestado, troca de turno…). Toque no nome para mudar roteiro, turma, regime ou início do ciclo. Férias lançadas em RH aparecem sozinhas como FE.</p>`
  :`<div class="empty">A escala ainda está vazia. Use “Importar escala do Excel” para trazer a sua planilha (ex.: a aba da escala do mês), ou “+ Motorista na escala”.</div>`}`;
  const mv=n=>{const d=new Date(+y,+mm-1+n,1);em=ld(d).slice(0,7);renderEscala()};
@@ -444,7 +457,8 @@ function renderEscala(){
  $('bnp').onclick=()=>openForm('postos');$('bexpx').onclick=()=>exportEscala(G,ds);
  $('bimpx').onclick=()=>{$('fileEsc').value='';$('fileEsc').click()};
  for(const b of document.querySelectorAll('.pn'))b.onclick=()=>openForm('postos',b.dataset.p);
- const wr=document.querySelector('.esc-wrap');if(wr)dragScroll(wr);
+ for(const wr of document.querySelectorAll('.esc-wrap'))dragScroll(wr);
+ for(const b of document.querySelectorAll('.mchips button'))b.onclick=()=>{eMina=b.dataset.m;renderEscala()};
  for(const b of document.querySelectorAll('.mes .cd'))b.onclick=()=>pickCode(byId('postos',b.dataset.p),b.dataset.d);
 }
 let dg=null,dgMoved=false;
