@@ -835,13 +835,13 @@ function renderRH(){
 function renderList(k){
  const sc=S[k],term=(q[k]||'').toLowerCase();
  let rows=sorted(k);
- const STS=S.motoristas.f.find(f=>f[0]==='status')[3],isIn=r=>inat(r),nIn=D.motoristas.filter(isIn).length;
- if(k==='motoristas')rows=rows.filter(r=>fTab.startsWith('s:')?(r.status||'Ativo')===fTab.slice(2):fTab==='in'?isIn(r):!isIn(r));
+ if(fTab==='at')fTab='s:Ativo';const STS=S.motoristas.f.find(f=>f[0]==='status')[3],stOf=r=>STS.includes(r.status)?r.status:'Ativo',isIn=r=>inat(r),nIn=D.motoristas.filter(isIn).length;
+ if(k==='motoristas')rows=rows.filter(r=>fTab.startsWith('s:')?stOf(r)===fTab.slice(2):fTab==='in'?isIn(r):!isIn(r));
  if(term)rows=rows.filter(r=>sc.cols.map(c=>cell(k,c,r).replace(/<[^>]+>/g,'')).join(' ').toLowerCase().includes(term));
  $('view').innerHTML=`${RHK.includes(k)?'<a class="crumb" href="#rh">‹ RH</a>':OPK.includes(k)?'<a class="crumb" href="#operacional">‹ Operacional</a>':FRK.includes(k)?'<a class="crumb" href="#frota">‹ Frota</a>':''}<div class="top"><div><h1>${esc(sc.t)}</h1><p>${esc(sc.sub)} · ${D[k].length} registro${D[k].length===1?'':'s'}</p></div>
  <div class="tools"><input class="search" id="sq" type="search" placeholder="Buscar…" value="${esc(q[k]||'')}" aria-label="Buscar">
  <button id="bimp" ${canWrite?'':'disabled'}>Importar planilha</button><button id="bexp">Exportar Excel</button><button class="pri" id="bnew" ${canWrite?'':'disabled'}>+ Novo</button></div></div>
- ${k==='motoristas'?`<div class="seg segw" role="tablist">${[['at','Ativos',D.motoristas.length-nIn],['in','Inativos',nIn],...STS.map(x=>['s:'+x,x,D.motoristas.filter(r=>(r.status||'Ativo')===x).length])].map(([t,l,n])=>`<button role="tab" data-t="${esc(t)}" class="${fTab===t?'on':''}" aria-selected="${fTab===t}">${esc(l)} <span>${n}</span></button>`).join('')}</div>`:''}
+ ${k==='motoristas'?`<div class="seg segw" role="tablist">${[...STS.map(x=>['s:'+x,x,D.motoristas.filter(r=>stOf(r)===x).length]),['in','Inativos (todos)',nIn]].map(([t,l,n])=>`<button role="tab" data-t="${esc(t)}" class="${fTab===t?'on':''}" aria-selected="${fTab===t}">${esc(l)} <span>${n}</span></button>`).join('')}</div>`:''}
  ${rows.length?`<div class="scroll"><table class="stack"><thead><tr>${sc.cols.map(c=>`<th class="${isNum(k,c)?'n':''}">${esc(label(k,c))}</th>`).join('')}</tr></thead>
  <tbody>${rows.map(r=>`<tr data-id="${esc(r.id)}" tabindex="0">${sc.cols.map(c=>`<td class="${isNum(k,c)?'n':''}">${cell(k,c,r)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`
  :`<div class="empty">${term?'Nada encontrado para essa busca.':k==='motoristas'&&fTab.startsWith('s:')?`Nenhum funcionário com a situação “${esc(fTab.slice(2))}”.`:k==='motoristas'&&fTab==='in'?'Nenhum funcionário inativo. Para inativar, edite o funcionário e mude a Situação para “Desligado” ou “Transferido”.':`Nenhum ${esc(sc.one)} cadastrado ainda. Toque em “+ Novo” ou importe uma planilha.`}</div>`}
