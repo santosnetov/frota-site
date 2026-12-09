@@ -399,7 +399,7 @@ function sorted(k){const s=S[k].sort,desc=s[0]==='-',f=desc?s.slice(1):s;return 
 
 /* ---------- navegação ---------- */
 $('nav').insertAdjacentHTML('beforeend',NAV.map(k=>`<a href="#${k}" id="nv-${k}"><svg viewBox="0 0 24 24">${ICO[k]}</svg><span>${k==='painel'?'Painel':k==='rh'?'RH':k==='operacional'?'Operacional':k==='frota'?'Frota':S[k].t}</span></a>`).join('')+'<a href="#sair" class="out" id="nv-sair"><svg viewBox="0 0 24 24"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg><span>Sair</span></a>');
-function route(){IR=null;pRel=null;pTab='atual';pSel={};fTabF='mes';fRel=null;insList=false;REL=null;const h=location.hash.slice(1);if(h==='sair'){history.replaceState(null,'',location.pathname);logout();return}cur=ORDER.includes(h)?h:'painel';for(const k of NAV)$('nv-'+k).classList.toggle('on',k===cur||(k==='rh'&&RHK.includes(cur))||(k==='operacional'&&OPK.includes(cur))||(k==='frota'&&FRK.includes(cur)));render();window.scrollTo(0,0)}
+function route(){if(location.hash!=='#escala'){eView='dia';eDia=null}IR=null;pRel=null;pTab='atual';pSel={};fTabF='mes';fRel=null;insList=false;REL=null;const h=location.hash.slice(1);if(h==='sair'){history.replaceState(null,'',location.pathname);logout();return}cur=ORDER.includes(h)?h:'painel';for(const k of NAV)$('nv-'+k).classList.toggle('on',k===cur||(k==='rh'&&RHK.includes(cur))||(k==='operacional'&&OPK.includes(cur))||(k==='frota'&&FRK.includes(cur)));render();window.scrollTo(0,0)}
 window.addEventListener('hashchange',route);
 const menu=o=>{document.body.classList.toggle('menu',o);$('mbtn').setAttribute('aria-expanded',o)};
 $('mbtn').onclick=()=>menu(!document.body.classList.contains('menu'));$('scrim').onclick=()=>menu(false);
@@ -437,7 +437,7 @@ function codeFor(p,d){
  const ex=D.escala.find(e=>e.motorista===p.motorista&&e.data===d);if(ex)return ex.codigo||'';
  if(D.ferias.some(f=>f.motorista===p.motorista&&f.inicio<=d&&f.fim>=d))return 'FE';
  return patternFor(p,d)}
-let em=null,eMina='todas',eView='mes',eDia=null;
+let em=null,eMina='todas',eView='dia',eDia=null;
 const MINAS=['HZT','ABO','PICO'];
 const minaOf=g=>{const w=String(g).trim().split(/\s+/)[0].toUpperCase();return MINAS.includes(w)?w:'OUTROS'};
 function ilv(ps){const L=[...new Set(ps.map(p=>p.turma||''))];if(L.length!==2||!L.every(x=>/^[A-D]$/.test(x)))return ps;L.sort();const a=ps.filter(p=>p.turma===L[0]),b=ps.filter(p=>p.turma===L[1]),o=[];for(let i=0;i<Math.max(a.length,b.length);i++){if(a[i])o.push(a[i]);if(b[i])o.push(b[i])}return o}
