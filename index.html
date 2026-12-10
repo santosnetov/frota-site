@@ -162,6 +162,8 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .leg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-bottom:12px;font-size:13px;color:var(--mute)}.leg span{display:inline-flex;align-items:center;gap:5px}.leg .cd{cursor:default;width:26px;height:22px}
 .pkb{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin:14px 0}
 .pkb .cd{width:auto;height:58px;flex-direction:column;font-size:16px;gap:2px}.pkb .cd small{font:500 12px Barlow,sans-serif;opacity:.9}
+.pp{font-size:10px;font-weight:700;letter-spacing:.3px;padding:1px 5px;border-radius:3px;vertical-align:1px}.pp-f{background:#f2a33a33;color:#9a5a00}.pp-r{background:#3a7bd522;color:#245a9e}
+.sfl td{cursor:pointer}.sfl .sb{white-space:nowrap}
 .vaga{color:#fff;background:#d93b2b;font-weight:700;font-size:11px;padding:1px 6px;border-radius:3px;letter-spacing:.3px}
 .kpi.alert .big{color:var(--bad)}
 .hcgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px}
@@ -309,7 +311,7 @@ nav a.out{margin-top:auto;opacity:.8}
 <div class="msg" id="msg" role="status"></div>
 <script>
 {
-const ICO={ponto:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h5M8.5 16.5l1.5 1.5 3-3"/><circle cx="16.5" cy="16" r="0"/>',frota:'<path d="M2 7h11v9H2zM13 10h4.5L21 13.5V16h-8"/><circle cx="6" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>',inspecoes:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.5h6V4M8.5 12.5l2.2 2.2 4.8-4.8"/>',cftv:'<path d="M3 7l13 4-1.5 4.5L2 11.5zM14.5 15.5l1.5 3.5h4M20 15v8M6 12.5V17"/>',escala:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h3M14 14h3M7 17.5h3"/>',headcount:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',operacional:'<path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/><circle cx="12" cy="12" r="3.5"/>',rh:'<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M9 6V4h6v2M3 12h18M11 12v2h2v-2"/>',painel:'<path d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-4H4zM14 4v4h6V4z"/>',motoristas:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 4.5a3.5 3.5 0 010 7M18 14.8c2 .7 3.2 2.5 3.5 5.2"/>',veiculos:'<path d="M3 16V9l2.5-4h9L18 9h2.5L22 12v4M3 16h19M6.5 19a2 2 0 100-4 2 2 0 000 4zM17.5 19a2 2 0 100-4 2 2 0 000 4zM5.5 9H18"/>',abastecimentos:'<path d="M4 21V5a2 2 0 012-2h6a2 2 0 012 2v16M3 21h12M6 8h6M14 10h2.5a1.5 1.5 0 011.5 1.5V17a1.5 1.5 0 003 0V8l-3-3"/>',manutencoes:'<path d="M14.5 6.5a4 4 0 00-5.3 5.3L3.5 17.5l3 3 5.7-5.7a4 4 0 005.3-5.3l-2.5 2.5-2.5-.5-.5-2.5z"/>',horas:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',ferias:'<path d="M4 20h16M12 20V9M12 9c-3-4-7-3-8-1 3-1 5 0 8 1zM12 9c3-4 7-3 8-1-3-1-5 0-8 1zM12 9c0-3 2-5 4-5"/>',treinamentos:'<path d="M2 9l10-5 10 5-10 5zM6 11v5c3 2.5 9 2.5 12 0v-5M22 9v6"/>'};
+const ICO={sesmt:'<path d="M12 2.5l7.5 3v6c0 4.6-3.2 8.4-7.5 10-4.3-1.6-7.5-5.4-7.5-10v-6z"/><path d="M12 8v7M8.5 11.5h7"/>',sesmtf:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.4 3-5.5 6-5.5s5.4 2.1 6 5.5"/><path d="M16 4.5l4 1.6v3c0 2.3-1.6 4.2-4 5-1-.3-1.9-.9-2.5-1.6"/>',ponto:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h5M8.5 16.5l1.5 1.5 3-3"/><circle cx="16.5" cy="16" r="0"/>',frota:'<path d="M2 7h11v9H2zM13 10h4.5L21 13.5V16h-8"/><circle cx="6" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>',inspecoes:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.5h6V4M8.5 12.5l2.2 2.2 4.8-4.8"/>',cftv:'<path d="M3 7l13 4-1.5 4.5L2 11.5zM14.5 15.5l1.5 3.5h4M20 15v8M6 12.5V17"/>',escala:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h3M14 14h3M7 17.5h3"/>',headcount:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',operacional:'<path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/><circle cx="12" cy="12" r="3.5"/>',rh:'<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M9 6V4h6v2M3 12h18M11 12v2h2v-2"/>',painel:'<path d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-4H4zM14 4v4h6V4z"/>',motoristas:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 4.5a3.5 3.5 0 010 7M18 14.8c2 .7 3.2 2.5 3.5 5.2"/>',veiculos:'<path d="M3 16V9l2.5-4h9L18 9h2.5L22 12v4M3 16h19M6.5 19a2 2 0 100-4 2 2 0 000 4zM17.5 19a2 2 0 100-4 2 2 0 000 4zM5.5 9H18"/>',abastecimentos:'<path d="M4 21V5a2 2 0 012-2h6a2 2 0 012 2v16M3 21h12M6 8h6M14 10h2.5a1.5 1.5 0 011.5 1.5V17a1.5 1.5 0 003 0V8l-3-3"/>',manutencoes:'<path d="M14.5 6.5a4 4 0 00-5.3 5.3L3.5 17.5l3 3 5.7-5.7a4 4 0 005.3-5.3l-2.5 2.5-2.5-.5-.5-2.5z"/>',horas:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',ferias:'<path d="M4 20h16M12 20V9M12 9c-3-4-7-3-8-1 3-1 5 0 8 1zM12 9c3-4 7-3 8-1-3-1-5 0-8 1zM12 9c0-3 2-5 4-5"/>',treinamentos:'<path d="M2 9l10-5 10 5-10 5zM6 11v5c3 2.5 9 2.5 12 0v-5M22 9v6"/>'};
 const ld=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const today=()=>ld(new Date());
 const S={
@@ -364,12 +366,12 @@ const S={
   calc:{retorno:['Retorno',r=>r.fim?fd(retDate(r.fim)):'','txt'],dias:['Dias',r=>r.inicio&&r.fim?Math.round((new Date(r.fim)-new Date(r.inicio))/864e5)+1:'','num'],
         sit:['Situação',r=>{const t=today();return !r.inicio?'':t<r.inicio?'Programada':t>r.fim?'Concluída':'Em gozo'},'tag']}},
  postos:{t:'Escala fixa',sub:'Quem está em cada roteiro, turma e regime',one:'posto na escala',sort:'ordem',f:[
-  ['grupo','Roteiro / grupo (ex.: PICO DIA)','text',{req:1}],['contrato','Contrato (ex.: MINA, INFRA)','text'],
-  ['turma','Turma','sel',['A','B','C','D','A/B','C/D','']],['motorista','Motorista (deixe vazio se for vaga)','ref','motoristas'],
+  ['grupo','Mina e turno (ex.: PICO DIA)','text',{req:1,list:()=>[...new Set([...HCS.flatMap(([tn])=>HCM.map(([m])=>m+' '+tn)),...D.postos.map(p=>p.grupo).filter(Boolean)])]}],['contrato','Posto (MINA, INFRA ou DEDICADO)','text',{list:()=>['MINA','INFRA','DEDICADO']}],
+  ['turma','Turma','sel',['A','B','C','D','A/B','C/D','']],['motorista','Motorista (deixe vazio se for vaga)','ref','motoristas'],['papel','Função na escala','sel',['TITULAR','FERISTA','RESERVA']],
   ['turno','Turno quando trabalha','sel',['M','N','T/N']],['regime','Regime','sel',['3x3','2x2','4x4','5x2','6x1','1x1']],
   ['base','Início do ciclo (um dia que foi o 1º de trabalho)','date',{req:1}],['inicio','Entrou na escala em','date'],['fim','Saiu da escala em','date'],
   ['ordem','Ordem na tela','num'],['obs','Observações','area']],
-  cols:['grupo','contrato','turma','motorista','turno','regime','base']},
+  cols:['grupo','contrato','turma','motorista','papel','turno','regime','base']},
  escala:{t:'Alterações na escala',sub:'Trocas, faltas, atestados e folgas fora do padrão',one:'alteração',sort:'-data',f:[
   ['data','Data','date',{req:1,def:today}],['motorista','Motorista','ref','motoristas',{req:1}],
   ['codigo','Código','sel',['M','N','T/N','F','FE','AT','FA','TR','AF']],['obs','Observações','area']],
@@ -381,8 +383,8 @@ const S={
   cols:['motorista','curso','data','validade','sit'],
   calc:{sit:['Situação',r=>venc(r.validade),'tag']}}
 };
-const ORDER=['painel','rh','operacional','frota','inspecoes','cftv','escala','postos','headcount','motoristas','veiculos','abastecimentos','manutencoes','horas','ferias','ponto','treinamentos'];
-const NAV=['painel','rh','operacional','frota','abastecimentos','treinamentos'],RHK=['motoristas','ferias','horas','ponto'],OPK=['escala','postos','headcount'],FRK=['veiculos','manutencoes','inspecoes','cftv'];
+const ORDER=['painel','rh','operacional','sesmt','sesmtf','frota','inspecoes','cftv','escala','postos','headcount','motoristas','veiculos','abastecimentos','manutencoes','horas','ferias','ponto','treinamentos'];
+const NAV=['painel','rh','operacional','sesmt','frota','abastecimentos','treinamentos'],RHK=['motoristas','ferias','horas','ponto'],OPK=['escala','postos','headcount'],FRK=['veiculos','manutencoes','inspecoes','cftv'],SSK=['sesmtf'];
 const D={};for(const k in S)D[k]=[];
 let sb=null,user=null,canWrite=true,loaded=0,cur='painel',month=today().slice(0,7);
 const $=id=>document.getElementById(id);
@@ -401,7 +403,7 @@ const byId=(k,id)=>D[k].find(r=>r.id===id);
 const refName=(k,id)=>{const r=byId(k,id);if(!r)return '';return k==='veiculos'?[r.tag,r.placa,r.modelo].filter(Boolean).join(' · '):(r.nome||'')};
 const num=v=>{if(v===''||v==null)return '';if(typeof v==='number')return v;const s=String(v).trim().replace(/[R$\s]/g,'');const n=Number(s.includes(',')?s.replace(/\./g,'').replace(',','.'):s);return isFinite(n)?n:''};
 function toast(t){const m=$('msg');m.textContent=t;m.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>m.classList.remove('show'),2600)}
-const TAGC={'Transferido':'info','Sim':'ok','Não':'info','Sem pendências':'ok','Com pendências':'bad','Incompleta':'warn','Aprovado':'ok','Aprovado com ressalvas':'warn','Reprovado':'bad','Funcionando':'ok','Sem gravação':'warn','Com defeito':'bad','Com problema':'bad','OK':'ok','Vencido':'bad','Vence em 30 dias':'warn','Válido':'ok','Em gozo':'info','Programada':'warn','Concluída':'ok','Ativo':'ok','Férias':'info','Afastado':'warn','Desligado':'bad','Em operação':'ok','Em manutenção':'warn','Parado':'bad','Pendente':'warn','Aprovada':'ok','Recusada':'bad','Agendada':'warn','Treinamento mina / teste':'info','Contratação / teste':'warn','Treinamento garagem':'info','Reserva urbano':'info','Reserva Itabirito':'info','Em andamento':'info','Folga':'bad','Plantão':'warn','Manhã':'info','Tarde':'info','Noite':'info','Integral':'ok'};
+const TAGC={'Transferido':'info','TITULAR':'ok','FERISTA':'warn','RESERVA':'info','Sim':'ok','Não':'info','Sem pendências':'ok','Com pendências':'bad','Incompleta':'warn','Aprovado':'ok','Aprovado com ressalvas':'warn','Reprovado':'bad','Funcionando':'ok','Sem gravação':'warn','Com defeito':'bad','Com problema':'bad','OK':'ok','Vencido':'bad','Vence em 30 dias':'warn','Válido':'ok','Em gozo':'info','Programada':'warn','Concluída':'ok','Ativo':'ok','Férias':'info','Afastado':'warn','Desligado':'bad','Em operação':'ok','Em manutenção':'warn','Parado':'bad','Pendente':'warn','Aprovada':'ok','Recusada':'bad','Agendada':'warn','Treinamento mina / teste':'info','Contratação / teste':'warn','Treinamento garagem':'info','Reserva urbano':'info','Reserva Itabirito':'info','Em andamento':'info','Folga':'bad','Plantão':'warn','Manhã':'info','Tarde':'info','Noite':'info','Integral':'ok'};
 const tag=v=>v?`<span class="tag t-${TAGC[v]||'info'}">${esc(v)}</span>`:'';
 function cell(k,c,r){
  const sc=S[k],cf=sc.calc?.[c];
@@ -419,14 +421,14 @@ const label=(k,c)=>S[k].calc?.[c]?.[0]||S[k].f.find(x=>x[0]===c)?.[1]||c;
 function sorted(k){const s=S[k].sort,desc=s[0]==='-',f=desc?s.slice(1):s;return [...D[k]].sort((a,b)=>String(a[f]??'').localeCompare(String(b[f]??''),'pt-BR')*(desc?-1:1))}
 
 /* ---------- navegação ---------- */
-$('nav').insertAdjacentHTML('beforeend',NAV.map(k=>`<a href="#${k}" id="nv-${k}"><svg viewBox="0 0 24 24">${ICO[k]}</svg><span>${k==='painel'?'Painel':k==='rh'?'RH':k==='operacional'?'Operacional':k==='frota'?'Frota':S[k].t}</span></a>`).join('')+'<a href="#sair" class="out" id="nv-sair"><svg viewBox="0 0 24 24"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg><span>Sair</span></a>');
-function route(){if(location.hash!=='#escala'){eView='dia';eDia=null}IR=null;pRel=null;pTab='atual';pSel={};fTabF='mes';fRel=null;insList=false;REL=null;const h=location.hash.slice(1);if(h==='sair'){history.replaceState(null,'',location.pathname);logout();return}cur=ORDER.includes(h)?h:'painel';for(const k of NAV)$('nv-'+k).classList.toggle('on',k===cur||(k==='rh'&&RHK.includes(cur))||(k==='operacional'&&OPK.includes(cur))||(k==='frota'&&FRK.includes(cur)));render();window.scrollTo(0,0)}
+$('nav').insertAdjacentHTML('beforeend',NAV.map(k=>`<a href="#${k}" id="nv-${k}"><svg viewBox="0 0 24 24">${ICO[k]}</svg><span>${k==='painel'?'Painel':k==='rh'?'RH':k==='operacional'?'Operacional':k==='sesmt'?'SESMT':k==='frota'?'Frota':S[k].t}</span></a>`).join('')+'<a href="#sair" class="out" id="nv-sair"><svg viewBox="0 0 24 24"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg><span>Sair</span></a>');
+function route(){if(location.hash!=='#escala'){eView='dia';eDia=null}IR=null;pRel=null;pTab='atual';pSel={};fTabF='mes';fRel=null;insList=false;REL=null;const h=location.hash.slice(1);if(h==='sair'){history.replaceState(null,'',location.pathname);logout();return}cur=ORDER.includes(h)?h:'painel';for(const k of NAV)$('nv-'+k).classList.toggle('on',k===cur||(k==='rh'&&RHK.includes(cur))||(k==='operacional'&&OPK.includes(cur))||(k==='frota'&&FRK.includes(cur))||(k==='sesmt'&&SSK.includes(cur)));render();window.scrollTo(0,0)}
 window.addEventListener('hashchange',route);
 const menu=o=>{document.body.classList.toggle('menu',o);$('mbtn').setAttribute('aria-expanded',o)};
 $('mbtn').onclick=()=>menu(!document.body.classList.contains('menu'));$('scrim').onclick=()=>menu(false);
 $('nav').addEventListener('click',e=>{if(e.target.closest('a'))menu(false)});
 const q={};let fTab='at';
-function render(){cur==='ponto'?renderPonto():cur==='ferias'?renderFerias():cur==='painel'?renderDash():cur==='rh'?renderRH():cur==='operacional'?renderOP():cur==='frota'?renderFrota():cur==='escala'?renderEscala():cur==='headcount'?renderHC():cur==='inspecoes'&&REL?renderRel(REL):cur==='inspecoes'&&!insList?(IR?renderInsp():openInsp(null)):renderList(cur)}
+function render(){cur==='ponto'?renderPonto():cur==='ferias'?renderFerias():cur==='painel'?renderDash():cur==='rh'?renderRH():cur==='operacional'?renderOP():cur==='frota'?renderFrota():cur==='sesmt'?renderSesmt():cur==='sesmtf'?renderSesmtF():cur==='escala'?renderEscala():cur==='headcount'?renderHC():cur==='inspecoes'&&REL?renderRel(REL):cur==='inspecoes'&&!insList?(IR?renderInsp():openInsp(null)):renderList(cur)}
 function renderFrota(){
  const vs=D.veiculos,op=vs.filter(v=>v.status==='Em operação'||!v.status).length,mt=vs.filter(v=>v.status==='Em manutenção').length;
  const m=today().slice(0,7),ins=D.inspecoes.filter(r=>(r.data||'').slice(0,7)===m),rep=D.inspecoes.filter(r=>inspRes(r)==='Com pendências').length;
@@ -437,6 +439,31 @@ function renderFrota(){
   ['cftv','CFTV',`${cOk} funcionando`,`${cBad} com problema`]];
  $('view').innerHTML=`<div class="top"><div><h1>Frota</h1><p>Veículos, manutenções, inspeção 360 e CFTV</p></div></div>
  <div class="hub">${tiles.map(x=>`<a class="tile" href="#${x[0]}"><svg viewBox="0 0 24 24">${ICO[x[0]]}</svg><b>${x[1]}</b><span>${esc(x[2])}</span><small>${esc(x[3])}</small></a>`).join('')}</div>`;
+}
+let sfTab='todos';
+const postoDe=id=>{const t=today();return D.postos.filter(p=>p.motorista===id&&!(p.fim&&p.fim<t)).sort((a,b)=>(isTit(a)?0:1)-(isTit(b)?0:1))[0]};
+const sAtivos=()=>D.motoristas.filter(m=>!m.status||m.status==='Ativo').sort((a,b)=>String(a.nome).localeCompare(b.nome,'pt-BR'));
+function renderSesmt(){
+ const ms=sAtivos(),sp=ms.filter(m=>!postoDe(m.id)).length;
+ $('view').innerHTML=`<div class="top"><div><h1>SESMT</h1><p>Segurança e saúde do trabalho</p></div></div>
+ <div class="hub"><a class="tile" href="#sesmtf"><svg viewBox="0 0 24 24">${ICO.sesmtf}</svg><b>Funcionários</b><span>${ms.length} ativos</span><small>${sp?sp+' sem posto na escala':'todos com posto na escala'}</small></a></div>`}
+function renderSesmtF(){
+ const ms=sAtivos(),term=(q.sesmtf||'').toLowerCase(),pp=m=>{const p=postoDe(m.id);return p?(p.papel||'TITULAR'):''};
+ const TB=[['todos','Todos'],['TITULAR','Titular'],['FERISTA','Ferista'],['RESERVA','Reserva'],['sem','Sem posto']];
+ const cnt=k=>k==='todos'?ms.length:k==='sem'?ms.filter(m=>!pp(m)).length:ms.filter(m=>pp(m)===k).length;
+ let rows=ms.filter(m=>sfTab==='todos'||(sfTab==='sem'?!pp(m):pp(m)===sfTab));
+ if(term)rows=rows.filter(m=>[m.nome,m.matricula,m.funcao,postoDe(m.id)?.grupo].join(' ').toLowerCase().includes(term));
+ $('view').innerHTML=`<a class="crumb" href="#sesmt">‹ SESMT</a><div class="top"><div><h1>Funcionários</h1><p>Somente os ativos do RH · ${ms.length} pessoa${ms.length===1?'':'s'}</p></div>
+ <div class="tools"><input class="search" id="sq" type="search" placeholder="Buscar…" value="${esc(q.sesmtf||'')}" aria-label="Buscar"></div></div>
+ <div class="seg segw" role="tablist">${TB.map(([k,l])=>`<button role="tab" data-t="${k}" class="${sfTab===k?'on':''}" aria-selected="${sfTab===k}">${l} <span>${cnt(k)}</span></button>`).join('')}</div>
+ ${rows.length?`<div class="scroll"><table class="stack sfl"><thead><tr><th>Nome</th><th>Função</th><th>Mina e turno</th><th>Letra</th><th>Posto</th><th>Na escala</th><th></th></tr></thead><tbody>
+ ${rows.map(m=>{const p=postoDe(m.id),fe=emFerias(m.id,today());return `<tr data-m="${esc(m.id)}" tabindex="0"><td><b>${esc(m.nome)}</b>${fe?' '+tag('Férias'):''}</td><td>${esc(m.funcao||'')}</td><td>${p?esc(p.grupo||''):'<span class="note">sem posto</span>'}</td><td>${p?esc(p.turma||''):''}</td><td>${p?esc(p.contrato||''):''}</td><td>${p?tag(p.papel||'TITULAR'):''}</td><td class="sb"><button class="${p?'':'pri'}" data-m="${esc(m.id)}" ${canWrite?'':'disabled'}>${p?'Editar posto':'Colocar na escala'}</button></td></tr>`}).join('')}
+ </tbody></table></div>`:`<div class="empty">${term?'Nada encontrado para essa busca.':'Ninguém nesta aba.'}</div>`}
+ <p class="note">A lista vem do quadro de funcionários do RH e mostra só quem está com situação Ativo. Toque na pessoa para editar o posto na escala: mina e turno, letra, posto (MINA, INFRA ou DEDICADO) e se é TITULAR, FERISTA ou RESERVA. Só o TITULAR ocupa a vaga do Headcount. Ferista e reserva aparecem na escala com a etiqueta.</p>`;
+ const sq=$('sq');sq.oninput=()=>{q.sesmtf=sq.value;const c=sq.selectionStart;renderSesmtF();const n=$('sq');n.focus();n.setSelectionRange(c,c)};
+ for(const b of document.querySelectorAll('.seg button'))b.onclick=()=>{sfTab=b.dataset.t;renderSesmtF()};
+ const ed=id=>{if(!canWrite)return;const p=postoDe(id);if(p)openForm('postos',p.id);else openForm('postos',null,{motorista:id,papel:'TITULAR',turno:'M',regime:'3x3',base:today()})};
+ for(const tr of document.querySelectorAll('.sfl tbody tr')){tr.onclick=()=>ed(tr.dataset.m);tr.onkeydown=e=>{if(e.key==='Enter')ed(tr.dataset.m)}}
 }
 function renderOP(){
  const t=today(),cs=D.postos.map(p=>codeFor(p,t)).filter(Boolean),trab=cs.filter(c=>WORK.includes(c)).length,folga=cs.filter(c=>c==='F').length;
@@ -471,6 +498,7 @@ function escPostos(){VP={};const {out}=hcSlots(),gn={};for(const p of D.postos)g
 const pOf=id=>VP[id]||byId('postos',id);
 function vagaOpen(id,after){const v=VP[id];if(v)return hcPick(v._v,after);const {out}=hcSlots(),x=out.find(o=>o.p&&o.p.id===id);if(x)return hcPick(x,after);openForm('postos',id)}
 function groups(L=D.postos){const g=[];for(const p of [...L].sort((a,b)=>(+a.ordem||0)-(+b.ordem||0)||String(a.turma||'').localeCompare(String(b.turma||'')))){let x=g.find(z=>z.n===(p.grupo||'Sem grupo'));if(!x)g.push(x={n:p.grupo||'Sem grupo',ps:[]});x.ps.push(p)}return g}
+const ppB=p=>isTit(p)?'':` <span class="pp pp-${p.papel==='FERISTA'?'f':'r'}">${p.papel}</span>`;
 const cc=c=>'c-'+(c==='T/N'?'TN':c||'vazio');
 function renderEscala(){
  if(eView==='dia')return renderEscDia();
@@ -479,7 +507,7 @@ function renderEscala(){
  const wl=d=>WL[new Date(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10)).getDay()];
  const head=g=>`<tr class="gh"><th class="sx s3" colspan="3">${esc(g.n)}</th>${ds.map(d=>`<th class="${d===t?'hoje':''} ${wl(d)==='D'?'dom':''}">${wl(d)}<br>${+d.slice(8)}</th>`).join('')}</tr>`;
  const row=p=>{const mo=p.motorista&&byId('motoristas',p.motorista);if(mo&&!ativoSt(mo))return `<tr class="${/^[BD]$/.test(p.turma||'')?'trb':'tra'} raus"><td class="sx c1">${esc(p.contrato||'')}</td><td class="sx c2">${esc(p.turma||'')}</td><th class="sx c3"><button class="pn" data-p="${esc(p.id)}">TITULAR AUSENTE · ${esc(mo.status)}</button></th>${ds.map(d=>`<td class="${d===t?'hoje':''}"><span class="cd caus">—</span></td>`).join('')}</tr>`;return rowN(p)};
- const rowN=p=>`<tr class="${/^[BD]$/.test(p.turma||'')?'trb':'tra'} ${p.motorista?'':'rvg'}"><td class="sx c1">${esc(p.contrato||'')}</td><td class="sx c2">${esc(p.turma||'')}</td><th class="sx c3"><button class="pn" data-p="${esc(p.id)}" title="${esc(refName('motoristas',p.motorista))}">${p.motorista?esc(refName('motoristas',p.motorista)||'—'):'<span class="vaga">VAGA</span>'}</button></th>${ds.map(d=>{const c=p.motorista?codeFor(p,d):patternFor(p,d),ex=D.escala.some(e=>e.motorista===p.motorista&&e.data===d),rt=p.motorista&&D.ferias.some(f=>f.motorista===p.motorista&&f.fim&&retDate(f.fim)===d);return `<td class="${d===t?'hoje':''}"><button class="cd ${cc(c)} ${ex?'ex':''} ${rt?'rt':''}" data-p="${esc(p.id)}" data-d="${d}" title="${esc((CODES[c]||'')+(rt?' · Retorno de férias':''))}">${esc(c)}</button></td>`}).join('')}</tr>`;
+ const rowN=p=>`<tr class="${/^[BD]$/.test(p.turma||'')?'trb':'tra'} ${p.motorista?'':'rvg'}"><td class="sx c1">${esc(p.contrato||'')}</td><td class="sx c2">${esc(p.turma||'')}</td><th class="sx c3"><button class="pn" data-p="${esc(p.id)}" title="${esc(refName('motoristas',p.motorista))}">${p.motorista?esc(refName('motoristas',p.motorista)||'—')+ppB(p):'<span class="vaga">VAGA</span>'}</button></th>${ds.map(d=>{const c=p.motorista?codeFor(p,d):patternFor(p,d),ex=D.escala.some(e=>e.motorista===p.motorista&&e.data===d),rt=p.motorista&&D.ferias.some(f=>f.motorista===p.motorista&&f.fim&&retDate(f.fim)===d);return `<td class="${d===t?'hoje':''}"><button class="cd ${cc(c)} ${ex?'ex':''} ${rt?'rt':''}" data-p="${esc(p.id)}" data-d="${d}" title="${esc((CODES[c]||'')+(rt?' · Retorno de férias':''))}">${esc(c)}</button></td>`}).join('')}</tr>`;
  const [y,mm]=em.split('-'),GM={};for(const g of G)(GM[minaOf(g.n)]=GM[minaOf(g.n)]||[]).push(g);const MS=[...MINAS,'OUTROS'].filter(m=>GM[m]);if(eMina!=='todas'&&!GM[eMina])eMina='todas';
  $('view').innerHTML=`<a class="crumb" href="#operacional">‹ Operacional</a><div class="top"><div><h1>Escala de ${mName(em).split('/')[0]}/${y}</h1><p>${D.postos.filter(p=>p.motorista).length} motoristas na escala · ${G.length} roteiros${Object.keys(VP).length+D.postos.filter(p=>!p.motorista).length?` · <b style="color:var(--bad)">${Object.keys(VP).length+D.postos.filter(p=>!p.motorista).length} posto(s) vago(s)</b>`:''}</p></div>
  <div class="tools"><span class="vsw"><button class="on">Mês</button><button id="vdia">Dia</button></span><button id="wp">‹ Mês anterior</button><button id="wt">Este mês</button><button id="wn">Próximo ›</button></div></div>
@@ -507,7 +535,7 @@ function renderEscDia(){
  const GM={};for(const g of groups(live)){const ps=g.ps;if(!ps.length)continue;(GM[minaOf(g.n)]=GM[minaOf(g.n)]||[]).push({...g,ps})}
  const MS=[...MINAS,'OUTROS'].filter(m=>GM[m]);
  const dt=new Date(d+'T12:00'),DW=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
- const nm=p=>p.motorista?esc(refName('motoristas',p.motorista)):'<span class="vaga">VAGA</span>';
+ const nm=p=>p.motorista?esc(refName('motoristas',p.motorista))+ppB(p):'<span class="vaga">VAGA</span>';
  const ctB=p=>`<small class="ct">${esc(p.contrato||'—')}</small>`;
  const pill=(p,c)=>`<li class="${/^[BD]$/.test(p.turma||'')?'trb':'tra'} ${p.motorista?'':'vg'}"><b class="lt">${esc(p.turma||'·')}</b>${ctB(p)}<button class="pn" data-p="${esc(p.id)}">${nm(p)}</button><button class="cd ${cc(c)}" data-p="${esc(p.id)}" data-d="${d}" title="${esc(CODES[c]||'')}">${esc(c)}</button></li>`;
  const ausM=p=>{const m=byId('motoristas',p.motorista);if(!m)return null;if(emFerias(m.id,d))return ['Férias','FE'];if(!ativoSt(m))return [m.status,/Afast/.test(m.status)?'AF':/Trein/.test(m.status)?'TR':'—'];return null};
@@ -909,11 +937,12 @@ function rhKpis(){const t=today(),m=t.slice(0,7),fer=D.ferias.filter(f=>f.inicio
 let hcView='painel';
 const HCS=[['DIA',['A','B'],'M'],['NOITE',['C','D'],'N']];
 const HCM=[['HZT',['MINA','INFRA']],['ABO',['MINA','INFRA']],['PICO',['MINA','MINA','MINA','INFRA','DEDICADO']]];
+const isTit=p=>!p.papel||p.papel==='TITULAR';
 function hcSlots(){const t=today(),used=new Set(),out=[];
  for(const [tn,ls,cod] of HCS)for(const [mina,cts] of HCM)for(const l of ls){const g=mina+' '+tn;
-  const ps=D.postos.filter(p=>!(p.fim&&p.fim<t)&&String(p.grupo||'').trim().toUpperCase()===g&&(p.turma||'')===l).sort((a,b)=>(+a.ordem||0)-(+b.ordem||0));
+  const ps=D.postos.filter(p=>!(p.fim&&p.fim<t)&&isTit(p)&&String(p.grupo||'').trim().toUpperCase()===g&&(p.turma||'')===l).sort((a,b)=>(+a.ordem||0)-(+b.ordem||0));
   cts.forEach((ct,i)=>{const p=ps.find(x=>!used.has(x.id)&&String(x.contrato||'').toUpperCase()===ct);if(p)used.add(p.id);out.push({tn,mina,l,ct,i,g,cod,p})})}
- const extra=D.postos.filter(p=>!(p.fim&&p.fim<t)&&!used.has(p.id)&&HCM.some(([m])=>HCS.some(([tn])=>String(p.grupo||'').trim().toUpperCase()===m+' '+tn)));
+ const extra=D.postos.filter(p=>!(p.fim&&p.fim<t)&&isTit(p)&&!used.has(p.id)&&HCM.some(([m])=>HCS.some(([tn])=>String(p.grupo||'').trim().toUpperCase()===m+' '+tn)));
  return {out,extra}}
 function renderHCPanel(){
  const t=today(),{out,extra}=hcSlots();
@@ -943,7 +972,7 @@ function hcPick(x,after){if(!canWrite)return;const t=today(),{out}=hcSlots();
  const save=async mid=>{const w=mid&&where(mid);if(w&&!(x.p&&x.p.motorista===mid)&&!confirm(refName('motoristas',mid)+' está em '+w+'. Mover para este posto? O posto antigo fica vago.'))return;
   try{if(mid){const old=D.postos.find(p=>p.motorista===mid&&p.id!==x.p?.id&&!(p.fim&&p.fim<t));if(old)await api.patch('postos',old.id,{motorista:'',atualizado:new Date().toISOString()})}
    if(x.p)await api.patch('postos',x.p.id,{motorista:mid||'',atualizado:new Date().toISOString()});
-   else{const mx=Math.max(0,...D.postos.map(p=>+p.ordem||0));await api.add('postos',{grupo:x.g,contrato:x.ct,turma:x.l,motorista:mid||'',turno:x.cod,regime:'3x3',base:hcBase(x.l,x.g),inicio:'',fim:'',ordem:mx+1,obs:'',atualizado:new Date().toISOString()})}
+   else{const mx=Math.max(0,...D.postos.map(p=>+p.ordem||0));await api.add('postos',{grupo:x.g,contrato:x.ct,turma:x.l,motorista:mid||'',papel:'TITULAR',turno:x.cod,regime:'3x3',base:hcBase(x.l,x.g),inicio:'',fim:'',ordem:mx+1,obs:'',atualizado:new Date().toISOString()})}
    close();toast(mid?'Posto preenchido. A escala já foi atualizada.':'Posto deixado vago.');(after||renderHC)()}catch(e){toast('Não foi possível salvar.')}};
  $('hpQ').value='';$('hpQ').oninput=draw;draw();
  $('hpV').style.visibility=x.p&&x.p.motorista?'visible':'hidden';$('hpV').onclick=()=>save('');
@@ -1002,7 +1031,7 @@ function openForm(k,id,pre){
   if(f[2]==='yn'){const vv=v||'Não';return `<fieldset class="yn"><legend>${lab}</legend>${['Sim','Não'].map(o=>`<label><input type="radio" name="${f[0]}" value="${o}" ${vv===o?'checked':''}> ${o}</label>`).join('')}<input type="hidden" id="${idn}" value="${esc(vv)}"></fieldset>`}
   const ctl=f[2]==='area'?`<textarea id="${idn}" name="${f[0]}">${esc(v)}</textarea>`
    :f[2]==='sel'||f[2]==='ref'?`<select id="${idn}" name="${f[0]}" ${req}>${opts(f,v)}</select>`
-   :`<input id="${idn}" name="${f[0]}" ${req} type="${f[2]==='date'?'date':f[2]==='time'?'time':'text'}" ${f[2]==='num'||f[2]==='brl'?'inputmode="decimal"':''} value="${esc(f[2]==='brl'||f[2]==='num'?(v===''?'':String(v).replace('.',',')):v)}">`;
+   :`${o.list?`<datalist id="dl-${f[0]}">${o.list().map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`:''}<input ${o.list?`list="dl-${f[0]}" autocomplete="off"`:''} id="${idn}" name="${f[0]}" ${req} type="${f[2]==='date'?'date':f[2]==='time'?'time':'text'}" ${f[2]==='num'||f[2]==='brl'?'inputmode="decimal"':''} value="${esc(f[2]==='brl'||f[2]==='num'?(v===''?'':String(v).replace('.',',')):v)}">`;
   return `<label class="${f[2]==='area'?'w':''}">${lab}${ctl}</label>`}).join('');
  $('mdel').style.visibility=id&&canWrite?'visible':'hidden';$('mdel').textContent='Excluir';$('mdel').classList.remove('arm');
  $('msave').disabled=!canWrite;
