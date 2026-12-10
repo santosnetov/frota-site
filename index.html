@@ -132,10 +132,13 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .dcard h2{margin:0;font:700 26px "Barlow Condensed",sans-serif}.dcard header span{font-size:13px;color:var(--ok);font-weight:600}
 .dcard h3{display:flex;justify-content:space-between;font-size:14px;margin:12px 0 6px;padding:5px 10px;border-radius:8px}.dcard h3 span{font-weight:600}
 .dcard .sd{background:#ffe08a;color:#3d2e00}.dcard .sn{background:#2c3f7a;color:#fff}.dcard .sf{background:#f2a33a33;color:var(--warn)}
-.dl{list-style:none;margin:0;padding:0;display:grid;gap:4px}.dl li{display:grid;grid-template-columns:28px 1fr 34px;align-items:center;gap:6px;background:var(--bg);border-radius:8px;padding:3px 4px 3px 3px}
+.dl{list-style:none;margin:0;padding:0;display:grid;gap:4px}.dl li{display:grid;grid-template-columns:28px 62px 1fr 34px;align-items:center;gap:6px;background:var(--bg);border-radius:8px;padding:3px 4px 3px 3px}
 .dl .lt{display:flex;align-items:center;justify-content:center;height:26px;border-radius:6px;background:#000;color:#fff;font-size:13px}.dl li.trb .lt{background:#4a4a4a}
 .dl .pn{font-size:13px}.dl .cd{width:32px;height:26px}.dl li.aus{background:#f2a33a22}.dl li.aus .pn{color:var(--warn);font-weight:600}.dl li.aus .pn small{display:block;font-weight:500;color:var(--mute);font-size:11px}
 .mes tr.raus .pn{color:var(--warn);font-weight:700}.mes .caus{display:flex;align-items:center;justify-content:center;height:28px;color:var(--warn);background:#f2a33a1a}
+.dl .ct{font-size:10px;font-weight:700;letter-spacing:.3px;color:var(--mute);background:var(--panel);border:1px solid #0002;border-radius:5px;text-align:center;padding:3px 2px;white-space:nowrap;overflow:hidden}
+.dl li.vg{background:#d93b2b14;box-shadow:inset 0 0 0 1px #d93b2b55}.dl li.vg .cd{opacity:.55}
+.dcard header .bad{color:var(--bad)}.mes tr.rvg .cd{opacity:.45}.mes tr.rvg td:not(.c2),.mes tr.rvg th{background:#d93b2b0d}
 .dz{margin:0;font-size:13px;color:var(--mute);padding:4px 10px}
 .dcard details{margin-top:10px}.dcard summary{cursor:pointer;font-size:14px;color:var(--mute);padding:4px 2px}
 .hsec{margin-bottom:26px}.hsec>h2{display:flex;justify-content:space-between;align-items:center;font:700 22px "Barlow Condensed",sans-serif;padding:8px 14px;border-radius:12px;margin:0 0 12px}.hsec>h2 span{font-size:16px}
@@ -461,24 +464,30 @@ const minaOf=g=>{const w=String(g).trim().split(/\s+/)[0].toUpperCase();return M
 function ilv(ps){const L=[...new Set(ps.map(p=>p.turma||''))];if(L.length!==2||!L.every(x=>/^[A-D]$/.test(x)))return ps;L.sort();const a=ps.filter(p=>p.turma===L[0]),b=ps.filter(p=>p.turma===L[1]),o=[];for(let i=0;i<Math.max(a.length,b.length);i++){if(a[i])o.push(a[i]);if(b[i])o.push(b[i])}return o}
 const WL=['D','S','T','Q','Q','S','S'];
 function monthDays(m){const [y,mm]=m.split('-').map(Number),n=new Date(y,mm,0).getDate();return [...Array(n)].map((_,i)=>m+'-'+String(i+1).padStart(2,'0'))}
-function groups(){const g=[];for(const p of [...D.postos].sort((a,b)=>(+a.ordem||0)-(+b.ordem||0)||String(a.turma||'').localeCompare(String(b.turma||'')))){let x=g.find(z=>z.n===(p.grupo||'Sem grupo'));if(!x)g.push(x={n:p.grupo||'Sem grupo',ps:[]});x.ps.push(p)}return g}
+let VP={};
+function escPostos(){VP={};const {out}=hcSlots(),gn={};for(const p of D.postos)gn[String(p.grupo||'').trim().toUpperCase()]=gn[String(p.grupo||'').trim().toUpperCase()]||p.grupo;
+ out.forEach((x,i)=>{if(x.p)return;const v={id:'vg'+i,_v:x,grupo:gn[x.g]||x.g,contrato:x.ct,turma:x.l,motorista:'',turno:x.cod,regime:'3x3',base:hcBase(x.l,x.g),ordem:99999+i};VP[v.id]=v});
+ return [...D.postos,...Object.values(VP)]}
+const pOf=id=>VP[id]||byId('postos',id);
+function vagaOpen(id,after){const v=VP[id];if(v)return hcPick(v._v,after);const {out}=hcSlots(),x=out.find(o=>o.p&&o.p.id===id);if(x)return hcPick(x,after);openForm('postos',id)}
+function groups(L=D.postos){const g=[];for(const p of [...L].sort((a,b)=>(+a.ordem||0)-(+b.ordem||0)||String(a.turma||'').localeCompare(String(b.turma||'')))){let x=g.find(z=>z.n===(p.grupo||'Sem grupo'));if(!x)g.push(x={n:p.grupo||'Sem grupo',ps:[]});x.ps.push(p)}return g}
 const cc=c=>'c-'+(c==='T/N'?'TN':c||'vazio');
 function renderEscala(){
  if(eView==='dia')return renderEscDia();
  if(!em)em=today().slice(0,7);
- const ds=monthDays(em),t=today(),G=groups().map(g=>({...g,ps:g.ps.filter(p=>!(p.fim&&p.fim<ds[0])&&!(p.inicio&&p.inicio>ds[ds.length-1]))})).filter(g=>g.ps.length);
+ const ds=monthDays(em),t=today(),G=groups(escPostos()).map(g=>({...g,ps:g.ps.filter(p=>!(p.fim&&p.fim<ds[0])&&!(p.inicio&&p.inicio>ds[ds.length-1]))})).filter(g=>g.ps.length);
  const wl=d=>WL[new Date(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10)).getDay()];
  const head=g=>`<tr class="gh"><th class="sx s3" colspan="3">${esc(g.n)}</th>${ds.map(d=>`<th class="${d===t?'hoje':''} ${wl(d)==='D'?'dom':''}">${wl(d)}<br>${+d.slice(8)}</th>`).join('')}</tr>`;
  const row=p=>{const mo=p.motorista&&byId('motoristas',p.motorista);if(mo&&!ativoSt(mo))return `<tr class="${/^[BD]$/.test(p.turma||'')?'trb':'tra'} raus"><td class="sx c1">${esc(p.contrato||'')}</td><td class="sx c2">${esc(p.turma||'')}</td><th class="sx c3"><button class="pn" data-p="${esc(p.id)}">TITULAR AUSENTE · ${esc(mo.status)}</button></th>${ds.map(d=>`<td class="${d===t?'hoje':''}"><span class="cd caus">—</span></td>`).join('')}</tr>`;return rowN(p)};
- const rowN=p=>`<tr class="${/^[BD]$/.test(p.turma||'')?'trb':'tra'}"><td class="sx c1">${esc(p.contrato||'')}</td><td class="sx c2">${esc(p.turma||'')}</td><th class="sx c3"><button class="pn" data-p="${esc(p.id)}" title="${esc(refName('motoristas',p.motorista))}">${p.motorista?esc(refName('motoristas',p.motorista)||'—'):'<span class="vaga">VAGA</span>'}</button></th>${ds.map(d=>{const c=codeFor(p,d),ex=D.escala.some(e=>e.motorista===p.motorista&&e.data===d),rt=p.motorista&&D.ferias.some(f=>f.motorista===p.motorista&&f.fim&&retDate(f.fim)===d);return `<td class="${d===t?'hoje':''}"><button class="cd ${cc(c)} ${ex?'ex':''} ${rt?'rt':''}" data-p="${esc(p.id)}" data-d="${d}" title="${esc((CODES[c]||'')+(rt?' · Retorno de férias':''))}">${esc(c)}</button></td>`}).join('')}</tr>`;
+ const rowN=p=>`<tr class="${/^[BD]$/.test(p.turma||'')?'trb':'tra'} ${p.motorista?'':'rvg'}"><td class="sx c1">${esc(p.contrato||'')}</td><td class="sx c2">${esc(p.turma||'')}</td><th class="sx c3"><button class="pn" data-p="${esc(p.id)}" title="${esc(refName('motoristas',p.motorista))}">${p.motorista?esc(refName('motoristas',p.motorista)||'—'):'<span class="vaga">VAGA</span>'}</button></th>${ds.map(d=>{const c=p.motorista?codeFor(p,d):patternFor(p,d),ex=D.escala.some(e=>e.motorista===p.motorista&&e.data===d),rt=p.motorista&&D.ferias.some(f=>f.motorista===p.motorista&&f.fim&&retDate(f.fim)===d);return `<td class="${d===t?'hoje':''}"><button class="cd ${cc(c)} ${ex?'ex':''} ${rt?'rt':''}" data-p="${esc(p.id)}" data-d="${d}" title="${esc((CODES[c]||'')+(rt?' · Retorno de férias':''))}">${esc(c)}</button></td>`}).join('')}</tr>`;
  const [y,mm]=em.split('-'),GM={};for(const g of G)(GM[minaOf(g.n)]=GM[minaOf(g.n)]||[]).push(g);const MS=[...MINAS,'OUTROS'].filter(m=>GM[m]);if(eMina!=='todas'&&!GM[eMina])eMina='todas';
- $('view').innerHTML=`<a class="crumb" href="#operacional">‹ Operacional</a><div class="top"><div><h1>Escala de ${mName(em).split('/')[0]}/${y}</h1><p>${D.postos.length} motoristas na escala · ${G.length} roteiros</p></div>
+ $('view').innerHTML=`<a class="crumb" href="#operacional">‹ Operacional</a><div class="top"><div><h1>Escala de ${mName(em).split('/')[0]}/${y}</h1><p>${D.postos.filter(p=>p.motorista).length} motoristas na escala · ${G.length} roteiros${Object.keys(VP).length+D.postos.filter(p=>!p.motorista).length?` · <b style="color:var(--bad)">${Object.keys(VP).length+D.postos.filter(p=>!p.motorista).length} posto(s) vago(s)</b>`:''}</p></div>
  <div class="tools"><span class="vsw"><button class="on">Mês</button><button id="vdia">Dia</button></span><button id="wp">‹ Mês anterior</button><button id="wt">Este mês</button><button id="wn">Próximo ›</button></div></div>
  <div class="tools" style="margin:-8px 0 16px"><button class="pri" id="bnp" ${canWrite?'':'disabled'}>+ Motorista na escala</button><button id="bimpx" ${canWrite?'':'disabled'}>Importar escala do Excel</button><button id="bexpx">Exportar Excel</button><a class="btn" href="#postos" style="display:inline-flex;align-items:center;text-decoration:none">Escala fixa (lista)</a></div>
  <div class="leg">${Object.entries(CODES).map(([k,v])=>`<span><i class="cd ${cc(k)}">${k}</i>${v}</span>`).join('')}<span><i class="cd c-M rt">M</i>Retorno de férias</span></div>
  ${D.postos.length?`<div class="mchips" role="tablist">${[['todas','Todas'],...MS.map(m=>[m,m==='OUTROS'?'Outros':m])].map(([k,l])=>`<button role="tab" data-m="${k}" class="${eMina===k?'on':''}" aria-selected="${eMina===k}">${l}${k!=='todas'?` <span>${GM[k].reduce((n,g)=>n+g.ps.length,0)}</span>`:''}</button>`).join('')}</div>
  ${MS.filter(m=>eMina==='todas'||eMina===m).map(m=>{const ps=GM[m].flatMap(g=>g.ps),cs=ps.map(p=>codeFor(p,t)).filter(Boolean),tr=cs.filter(c=>WORK.includes(c)).length,fo=cs.filter(c=>c==='F').length,vg=ps.filter(p=>!p.motorista).length;
-  return `<section class="mina"><header><h2>${m==='OUTROS'?'Outros roteiros':'Mina '+m}</h2><span>${ps.length} motoristas</span>${em===t.slice(0,7)?`<span class="ok">${tr} trabalhando hoje</span><span>${fo} de folga</span>`:''}${vg?`<span class="bad">${vg} vaga${vg>1?'s':''}</span>`:''}</header>
+  return `<section class="mina"><header><h2>${m==='OUTROS'?'Outros roteiros':'Mina '+m}</h2><span>${ps.filter(p=>p.motorista).length} motoristas</span>${em===t.slice(0,7)?`<span class="ok">${tr} trabalhando hoje</span><span>${fo} de folga</span>`:''}${vg?`<span class="bad">${vg} vaga${vg>1?'s':''}</span>`:''}</header>
   <div class="scroll esc-wrap"><table class="mes">${GM[m].map(g=>head(g)+ilv(g.ps).map(row).join('')).join('<tr class="sp"><td colspan="3"></td></tr>')}</table></div></section>`}).join('')}
  <p class="note">Toque num dia para trocar o código (falta, atestado, troca de turno…). Toque no nome para mudar roteiro, turma, regime ou início do ciclo. Férias lançadas em RH aparecem sozinhas como FE.</p>`
  :`<div class="empty">A escala ainda está vazia. Use “Importar escala do Excel” para trazer a sua planilha (ex.: a aba da escala do mês), ou “+ Motorista na escala”.</div>`}`;
@@ -487,25 +496,26 @@ function renderEscala(){
  $('wp').onclick=()=>mv(-1);$('wn').onclick=()=>mv(1);$('wt').onclick=()=>{em=today().slice(0,7);renderEscala()};
  $('bnp').onclick=()=>openForm('postos');$('bexpx').onclick=()=>exportEscala(G,ds);
  $('bimpx').onclick=()=>{$('fileEsc').value='';$('fileEsc').click()};
- for(const b of document.querySelectorAll('.pn'))b.onclick=()=>openForm('postos',b.dataset.p);
+ for(const b of document.querySelectorAll('.pn'))b.onclick=()=>{const p=pOf(b.dataset.p);if(p&&!p.motorista)return vagaOpen(p.id,renderEscala);openForm('postos',b.dataset.p)};
  for(const wr of document.querySelectorAll('.esc-wrap'))dragScroll(wr);
  for(const b of document.querySelectorAll('.mchips button'))b.onclick=()=>{eMina=b.dataset.m;renderEscala()};
- for(const b of document.querySelectorAll('.mes .cd'))b.onclick=()=>pickCode(byId('postos',b.dataset.p),b.dataset.d);
+ for(const b of document.querySelectorAll('.mes .cd'))b.onclick=()=>{const p=pOf(b.dataset.p);if(p&&!p.motorista)return vagaOpen(p.id,renderEscala);pickCode(p,b.dataset.d)};
 }
 function renderEscDia(){
  const t=today();if(!eDia)eDia=t;const d=eDia;
- const live=[...D.postos].filter(p=>!(p.fim&&p.fim<d)&&!(p.inicio&&p.inicio>d));
- const GM={};for(const g of groups()){const ps=g.ps.filter(p=>live.includes(p));if(!ps.length)continue;(GM[minaOf(g.n)]=GM[minaOf(g.n)]||[]).push({...g,ps})}
+ const live=escPostos().filter(p=>!(p.fim&&p.fim<d)&&!(p.inicio&&p.inicio>d));
+ const GM={};for(const g of groups(live)){const ps=g.ps;if(!ps.length)continue;(GM[minaOf(g.n)]=GM[minaOf(g.n)]||[]).push({...g,ps})}
  const MS=[...MINAS,'OUTROS'].filter(m=>GM[m]);
  const dt=new Date(d+'T12:00'),DW=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
  const nm=p=>p.motorista?esc(refName('motoristas',p.motorista)):'<span class="vaga">VAGA</span>';
- const pill=(p,c)=>`<li class="${/^[BD]$/.test(p.turma||'')?'trb':'tra'}"><b class="lt">${esc(p.turma||'·')}</b><button class="pn" data-p="${esc(p.id)}">${nm(p)}</button><button class="cd ${cc(c)}" data-p="${esc(p.id)}" data-d="${d}" title="${esc(CODES[c]||'')}">${esc(c)}</button></li>`;
+ const ctB=p=>`<small class="ct">${esc(p.contrato||'—')}</small>`;
+ const pill=(p,c)=>`<li class="${/^[BD]$/.test(p.turma||'')?'trb':'tra'} ${p.motorista?'':'vg'}"><b class="lt">${esc(p.turma||'·')}</b>${ctB(p)}<button class="pn" data-p="${esc(p.id)}">${nm(p)}</button><button class="cd ${cc(c)}" data-p="${esc(p.id)}" data-d="${d}" title="${esc(CODES[c]||'')}">${esc(c)}</button></li>`;
  const ausM=p=>{const m=byId('motoristas',p.motorista);if(!m)return null;if(emFerias(m.id,d))return ['Férias','FE'];if(!ativoSt(m))return [m.status,/Afast/.test(m.status)?'AF':/Trein/.test(m.status)?'TR':'—'];return null};
- const ausPill=(p,[mot,c])=>`<li class="${/^[BD]$/.test(p.turma||'')?'trb':'tra'} aus"><b class="lt">${esc(p.turma||'·')}</b><button class="pn" data-p="${esc(p.id)}">Titular ausente · ${esc(mot)}<small>${esc(p.contrato||'')}</small></button><i class="cd ${cc(c==='—'?'':c)}">${esc(c)}</i></li>`;
- const card=m=>{const ps0=GM[m].flatMap(g=>g.ps),aus=ps0.filter(p=>p.motorista&&ausM(p)),ps=ps0.filter(p=>!aus.includes(p)),all=ps.map(p=>[p,codeFor(p,d)]);
+ const ausPill=(p,[mot,c])=>`<li class="${/^[BD]$/.test(p.turma||'')?'trb':'tra'} aus"><b class="lt">${esc(p.turma||'·')}</b>${ctB(p)}<button class="pn" data-p="${esc(p.id)}">Titular ausente<small>${esc(mot)}</small></button><i class="cd ${cc(c==='—'?'':c)}">${esc(c)}</i></li>`;
+ const card=m=>{const ps0=GM[m].flatMap(g=>g.ps),aus=ps0.filter(p=>p.motorista&&ausM(p)),ps=ps0.filter(p=>!aus.includes(p)),all=ps.map(p=>[p,p.motorista?codeFor(p,d):patternFor(p,d)]);
   const dia=all.filter(([,c])=>c==='M'||c==='T/N'),noi=all.filter(([,c])=>c==='N'),fora=all.filter(([,c])=>c&&!WORK.includes(c)&&c!=='F'),fol=all.filter(([,c])=>c==='F'||!c);
   const lst=(xs)=>xs.length?`<ul class="dl">${ilv(xs.map(x=>x[0])).map(p=>pill(p,xs.find(x=>x[0]===p)[1])).join('')}</ul>`:'<p class="dz">Ninguém</p>';
-  return `<section class="dcard"><header><h2>${m==='OUTROS'?'Outros':m}</h2><span>${dia.length+noi.length} trabalhando</span></header>
+  return `<section class="dcard"><header><h2>${m==='OUTROS'?'Outros':m}</h2><span>${[...dia,...noi].filter(([p])=>p.motorista).length} trabalhando</span>${[...dia,...noi].some(([p])=>!p.motorista)?`<span class="bad">${[...dia,...noi].filter(([p])=>!p.motorista).length} vaga(s) hoje</span>`:''}</header>
    <h3 class="sd">☀️ DIA <span>${dia.length}</span></h3>${lst(dia)}
    <h3 class="sn">🌙 NOITE <span>${noi.length}</span></h3>${lst(noi)}
    ${fora.length||aus.length?`<h3 class="sf">Ausentes <span>${fora.length+aus.length}</span></h3>${fora.length?lst(fora):''}${aus.length?`<ul class="dl">${ilv(aus).map(p=>ausPill(p,ausM(p))).join('')}</ul>`:''}`:''}
@@ -518,8 +528,8 @@ function renderEscDia(){
  const go=n=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()+n);eDia=ld(x);renderEscDia()};
  $('vmes').onclick=()=>{eView='mes';em=d.slice(0,7);renderEscala()};
  $('dp').onclick=()=>go(-1);$('dn').onclick=()=>go(1);$('dt').onclick=()=>{eDia=t;renderEscDia()};$('dd').onchange=e=>{if(e.target.value){eDia=e.target.value;renderEscDia()}};
- for(const b of document.querySelectorAll('.dcard .pn'))b.onclick=()=>openForm('postos',b.dataset.p);
- for(const b of document.querySelectorAll('.dcard .cd'))b.onclick=()=>pickCode(byId('postos',b.dataset.p),b.dataset.d);
+ for(const b of document.querySelectorAll('.dcard .pn'))b.onclick=()=>{const p=pOf(b.dataset.p);if(p&&!p.motorista)return vagaOpen(p.id,renderEscDia);openForm('postos',b.dataset.p)};
+ for(const b of document.querySelectorAll('.dcard .cd'))b.onclick=()=>{const p=pOf(b.dataset.p);if(p&&!p.motorista)return vagaOpen(p.id,renderEscDia);pickCode(p,b.dataset.d)};
 }
 
 let dg=null,dgMoved=false;
@@ -922,7 +932,7 @@ function renderHCPanel(){
  for(const b of document.querySelectorAll('.hs[data-x]'))b.onclick=()=>openForm('postos',b.dataset.x);
 }
 function hcBase(l,g){const ps=D.postos.filter(p=>p.turma===l&&p.base);const same=ps.find(p=>String(p.grupo||'').trim().toUpperCase()===g);return (same||ps[0])?.base||today()}
-function hcPick(x){if(!canWrite)return;const t=today(),{out}=hcSlots();
+function hcPick(x,after){if(!canWrite)return;const t=today(),{out}=hcSlots();
  const where=id=>{const o=out.find(y=>y.p&&y.p.motorista===id);return o?`${o.mina} ${o.tn} · ${o.l} · ${o.ct}`:''};
  const ms=D.motoristas.filter(m=>vis(m,t)).sort((a,b)=>String(a.nome).localeCompare(b.nome,'pt-BR'));
  $('hpT').textContent=`Mina ${x.mina} · ${x.tn} · Letra ${x.l} · ${x.ct}`;
@@ -934,7 +944,7 @@ function hcPick(x){if(!canWrite)return;const t=today(),{out}=hcSlots();
   try{if(mid){const old=D.postos.find(p=>p.motorista===mid&&p.id!==x.p?.id&&!(p.fim&&p.fim<t));if(old)await api.patch('postos',old.id,{motorista:'',atualizado:new Date().toISOString()})}
    if(x.p)await api.patch('postos',x.p.id,{motorista:mid||'',atualizado:new Date().toISOString()});
    else{const mx=Math.max(0,...D.postos.map(p=>+p.ordem||0));await api.add('postos',{grupo:x.g,contrato:x.ct,turma:x.l,motorista:mid||'',turno:x.cod,regime:'3x3',base:hcBase(x.l,x.g),inicio:'',fim:'',ordem:mx+1,obs:'',atualizado:new Date().toISOString()})}
-   close();toast(mid?'Posto preenchido. A escala já foi atualizada.':'Posto deixado vago.');renderHC()}catch(e){toast('Não foi possível salvar.')}};
+   close();toast(mid?'Posto preenchido. A escala já foi atualizada.':'Posto deixado vago.');(after||renderHC)()}catch(e){toast('Não foi possível salvar.')}};
  $('hpQ').value='';$('hpQ').oninput=draw;draw();
  $('hpV').style.visibility=x.p&&x.p.motorista?'visible':'hidden';$('hpV').onclick=()=>save('');
  $('hpX').onclick=close;$('hp').onclick=e=>{if(e.target===$('hp'))close()};
